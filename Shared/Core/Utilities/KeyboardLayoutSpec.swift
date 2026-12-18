@@ -83,7 +83,7 @@ public enum KeyboardLayoutProvider {
     public static let englishLetterRow2 = ["a", "s", "d", "f", "g", "h", "j", "k", "l"]
     public static let englishLetterRow3 = ["z", "x", "c", "v", "b", "n", "m"]
 
-    public static let arabicLetterRow1 = ["ض", "ص", "ث", "ق", "ف", "غ", "ع", "ه", "خ", "ح", "ج", "د"]
+    public static let arabicLetterRow1 = ["ض", "ص", "ث", "ق", "ف", "غ", "ع", "ه", "خ", "ح", "ج"]
     public static let arabicLetterRow2 = ["ش", "س", "ي", "ب", "ل", "ا", "ت", "ن", "م", "ك", "ط"]
     public static let arabicLetterRow3 = ["ذ", "ئ", "ء", "ؤ", "ر", "ى", "و", "ز", "ظ"]
 
@@ -211,8 +211,10 @@ public enum KeyboardLayoutProvider {
     private static func arabicLetterRows() -> [KeyboardRowSpec] {
         let row1 = characterKeys(arabicLetterRow1)
         let row2 = characterKeys(arabicLetterRow2)
+        // Backspace is wider so the shortest row fills the same total width as
+        // the 11-key rows above it (no side gaps).
         let row3: [KeySpec] = characterKeys(arabicLetterRow3)
-            + [KeySpec(kind: .backspace, label: "delete", widthWeight: 1.3)]
+            + [KeySpec(kind: .backspace, label: "delete", widthWeight: 2.0)]
         return [KeyboardRowSpec(row1), KeyboardRowSpec(row2), KeyboardRowSpec(row3)]
     }
 
@@ -222,7 +224,7 @@ public enum KeyboardLayoutProvider {
         let row1 = characterKeys(arabicDiacriticRow1)
         let row2 = characterKeys(arabicDiacriticRow2)
         let row3: [KeySpec] = characterKeys(arabicDiacriticRow3)
-            + [KeySpec(kind: .backspace, label: "delete", widthWeight: 1.3)]
+            + [KeySpec(kind: .backspace, label: "delete", widthWeight: 1.0)]
         return [KeyboardRowSpec(row1), KeyboardRowSpec(row2), KeyboardRowSpec(row3)]
     }
 

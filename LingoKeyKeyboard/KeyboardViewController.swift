@@ -272,14 +272,6 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         )
     }
 
-    func toolbarDidTapDismiss() {
-        cancelClipboardCheck()
-        hideBanner()
-        translationController.cancel()
-        stopBackspaceRepeat()
-        dismissKeyboard()
-    }
-
     private func languagePairDidChange() {
         pendingAutoReplace = false
         refreshToolbar()

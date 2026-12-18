@@ -60,7 +60,7 @@ struct LanguagesView: View {
         Picker("المصدر", selection: sourceBinding) {
             Text("الكشف التلقائي").tag("__auto__")
             ForEach(TranslationLanguage.catalog) { language in
-                Text("\(language.flagEmoji) \(language.arabicName)").tag(language.id)
+                Label(language.arabicName, image: language.flagAssetName ?? "globe").tag(language.id)
             }
         }
     }
@@ -68,7 +68,7 @@ struct LanguagesView: View {
     private var targetPicker: some View {
         Picker("الهدف", selection: targetBinding) {
             ForEach(TranslationLanguage.catalog) { language in
-                Text("\(language.flagEmoji) \(language.arabicName)").tag(language.id)
+                Label(language.arabicName, image: language.flagAssetName ?? "globe").tag(language.id)
             }
         }
     }

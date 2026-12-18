@@ -184,11 +184,20 @@ struct LanguageFlag: View {
     var size: CGFloat = 22
 
     var body: some View {
-        Text(TranslationLanguage.language(for: languageID)?.flagEmoji ?? "🌐")
-            .font(.system(size: size * 0.56))
-            .frame(width: size, height: size)
-            .background(Circle().fill(Color(uiColor: .tertiarySystemFill)))
-            .clipShape(Circle())
-            .accessibilityHidden(true)
+        Group {
+            if let assetName = TranslationLanguage.language(for: languageID)?.flagAssetName {
+                Image(assetName)
+                    .resizable()
+                    .scaledToFill()
+            } else {
+                Image(systemName: "globe")
+                    .font(.system(size: size * 0.55))
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .frame(width: size, height: size)
+        .background(Circle().fill(Color(uiColor: .tertiarySystemFill)))
+        .clipShape(Circle())
+        .accessibilityHidden(true)
     }
 }

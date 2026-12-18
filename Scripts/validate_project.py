@@ -405,7 +405,11 @@ def main() -> int:
     )
     expect_equal(
         sorted(keyboard_resources),
-        ["LingoKeyKeyboard/PrivacyInfo.xcprivacy", "Shared/Core/Resources/phrasebook.json"],
+        [
+            "LingoKeyKeyboard/Assets.xcassets",
+            "LingoKeyKeyboard/PrivacyInfo.xcprivacy",
+            "Shared/Core/Resources/phrasebook.json",
+        ],
         "keyboard resources",
     )
     expect_equal(sorted(test_resources), [], "test resources")

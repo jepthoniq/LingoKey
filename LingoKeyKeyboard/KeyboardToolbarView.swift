@@ -5,7 +5,6 @@ protocol KeyboardToolbarViewDelegate: AnyObject {
     func toolbarDidSelectTarget(_ languageID: String)
     func toolbarDidTapSwap()
     func toolbarDidTapTranslate()
-    func toolbarDidTapDismiss()
 }
 
 /// Compact toolbar shown above the keyboard: source/target phrasebook menus,
@@ -18,7 +17,6 @@ final class KeyboardToolbarView: UIView {
     private let targetButton = UIButton(type: .system)
     private let swapButton = UIButton(type: .system)
     private let translateButton = UIButton(type: .system)
-    private let dismissButton = UIButton(type: .system)
 
     private var sourceID = "en"
     private var targetID = "ar"
@@ -45,24 +43,28 @@ final class KeyboardToolbarView: UIView {
 
         sourceButton.configuration = makeConfiguration(
             title: shortCode(sourceID),
-            systemImage: "chevron.down",
+            systemImage: nil,
             background: KeyboardTheme.specialKeyBackground,
             foreground: KeyboardTheme.keyText,
             font: UIFont.systemFont(ofSize: 13, weight: .bold),
-            imagePlacement: .trailing,
+            imagePlacement: .leading,
             leadingInset: 6,
-            trailingInset: 5
+            trailingInset: 6
         )
+        sourceButton.configuration?.image = circularFlagImage(for: sourceID)
+        sourceButton.configuration?.imagePadding = 3
         targetButton.configuration = makeConfiguration(
             title: shortCode(targetID),
-            systemImage: "chevron.down",
+            systemImage: nil,
             background: KeyboardTheme.specialKeyBackground,
             foreground: KeyboardTheme.keyText,
             font: UIFont.systemFont(ofSize: 13, weight: .bold),
-            imagePlacement: .trailing,
+            imagePlacement: .leading,
             leadingInset: 6,
-            trailingInset: 5
+            trailingInset: 6
         )
+        targetButton.configuration?.image = circularFlagImage(for: targetID)
+        targetButton.configuration?.imagePadding = 3
         sourceButton.menu = makeLanguageMenu(selectedID: sourceID, title: "الترجمة من", isSource: true)
         targetButton.menu = makeLanguageMenu(selectedID: targetID, title: "الترجمة إلى", isSource: false)
         sourceButton.accessibilityLabel = "لغة المصدر: \(longTitle(sourceID))"
@@ -113,18 +115,9 @@ final class KeyboardToolbarView: UIView {
             trailingInset: 8
         )
         translateButton.accessibilityLabel = "ترجمة"
-        translateButton.accessibilityHint = "يترجم النص قبل المؤشر بكتاب العبارات دون اتصال، أو يترجم نص الحافظة المحدد"
+        translateButton.accessibilityHint = "يترجم النص قبل المؤشر ويستبدله، أو يترجم نص الحافظة المحدد"
 
-        dismissButton.configuration = makeConfiguration(
-            title: nil,
-            systemImage: "chevron.down",
-            background: KeyboardTheme.specialKeyBackground,
-            foreground: KeyboardTheme.keyText,
-            font: UIFont.systemFont(ofSize: 13, weight: .bold)
-        )
-        dismissButton.accessibilityLabel = "إخفاء لوحة المفاتيح"
-
-        let buttons = [sourceButton, swapButton, targetButton, translateButton, dismissButton]
+        let buttons = [sourceButton, swapButton, targetButton, translateButton]
         for button in buttons {
             button.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -138,7 +131,6 @@ final class KeyboardToolbarView: UIView {
         }
         stack.addArrangedSubview(spacer)
         stack.addArrangedSubview(translateButton)
-        stack.addArrangedSubview(dismissButton)
 
         for button in buttons {
             button.setContentHuggingPriority(.required, for: .horizontal)
@@ -147,7 +139,6 @@ final class KeyboardToolbarView: UIView {
 
         swapButton.addTarget(self, action: #selector(swapTapped), for: .touchUpInside)
         translateButton.addTarget(self, action: #selector(translateTapped), for: .touchUpInside)
-        dismissButton.addTarget(self, action: #selector(dismissTapped), for: .touchUpInside)
 
         update(sourceID: sourceID, targetID: targetID)
     }
@@ -192,7 +183,11 @@ final class KeyboardToolbarView: UIView {
     private func makeLanguageMenu(selectedID: String, title: String, isSource: Bool) -> UIMenu {
         let actions = availableLanguageIDs.map { languageID -> UIAction in
             let state: UIMenuElement.State = languageID == selectedID ? .on : .off
-            return UIAction(title: longTitle(languageID), state: state) { [weak self] _ in
+            return UIAction(
+                title: longTitle(languageID),
+                image: circularFlagImage(for: languageID),
+                state: state
+            ) { [weak self] _ in
                 guard let self else { return }
                 if isSource {
                     self.delegate?.toolbarDidSelectSource(languageID)
@@ -214,8 +209,32 @@ final class KeyboardToolbarView: UIView {
     }
 
     private func longTitle(_ languageID: String) -> String {
-        guard let language = TranslationLanguage.language(for: languageID) else { return languageID }
-        return "\(language.flagEmoji) \(language.arabicName)"
+        TranslationLanguage.language(for: languageID)?.arabicName ?? languageID
+    }
+
+    /// Round flag image used by the language pills and their menus. FlagKit
+    /// assets are rectangular, so the center square is cropped and clipped to
+    /// a circle here.
+    private func circularFlagImage(for languageID: String, size: CGFloat = 16) -> UIImage? {
+        guard let assetName = TranslationLanguage.language(for: languageID)?.flagAssetName,
+              let flag = UIImage(named: assetName) else {
+            return nil
+        }
+        let renderer = UIGraphicsImageRenderer(size: CGSize(width: size, height: size))
+        let image = renderer.image { _ in
+            UIBezierPath(ovalIn: CGRect(x: 0, y: 0, width: size, height: size)).addClip()
+            let aspect = flag.size.width / max(flag.size.height, 1)
+            var drawRect = CGRect(x: 0, y: 0, width: size, height: size)
+            if aspect > 1 {
+                drawRect.size.width = size * aspect
+                drawRect.origin.x = -(drawRect.size.width - size) / 2
+            } else if aspect < 1 {
+                drawRect.size.height = size / aspect
+                drawRect.origin.y = -(drawRect.size.height - size) / 2
+            }
+            flag.draw(in: drawRect)
+        }
+        return image.withRenderingMode(.alwaysOriginal)
     }
 
     // MARK: Actions
@@ -226,9 +245,5 @@ final class KeyboardToolbarView: UIView {
 
     @objc private func translateTapped() {
         delegate?.toolbarDidTapTranslate()
-    }
-
-    @objc private func dismissTapped() {
-        delegate?.toolbarDidTapDismiss()
     }
 }

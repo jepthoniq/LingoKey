@@ -95,6 +95,7 @@ APP_RESOURCES = [
     "Shared/Core/Resources/phrasebook.json",
 ]
 KEYBOARD_RESOURCES = [
+    "LingoKeyKeyboard/Assets.xcassets",
     "LingoKeyKeyboard/PrivacyInfo.xcprivacy",
     "Shared/Core/Resources/phrasebook.json",
 ]
@@ -127,6 +128,7 @@ for required in (
     "LingoKeyKeyboard/Info.plist",
     "LingoKeyKeyboard/LingoKeyKeyboard.entitlements",
     "LingoKeyKeyboard/PrivacyInfo.xcprivacy",
+    "LingoKeyKeyboard/Assets.xcassets",
     "LingoKey/Assets.xcassets",
     "Shared/Core/Resources/phrasebook.json",
 ):

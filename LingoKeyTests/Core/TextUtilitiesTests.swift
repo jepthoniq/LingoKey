@@ -199,15 +199,15 @@ final class TextUtilitiesTests: XCTestCase {
         XCTAssertEqual(KeyAlternates.alternates(for: "q", language: .english), [])
         XCTAssertEqual(KeyAlternates.alternates(for: "ا", language: .arabic), ["ا", "أ", "إ", "آ", "ٱ"])
         XCTAssertTrue(KeyAlternates.alternates(for: "و", language: .arabic).contains("ؤ"))
-        XCTAssertEqual(TranslationLanguage.language(for: "en")?.flagEmoji, "🇬🇧")
-        XCTAssertEqual(TranslationLanguage.language(for: "ar-IQ")?.flagEmoji, "🇮🇶")
+        XCTAssertEqual(TranslationLanguage.language(for: "en")?.flagAssetName, "flag_GB")
+        XCTAssertEqual(TranslationLanguage.language(for: "ar-IQ")?.flagAssetName, "flag_IQ")
     }
 
     func testArabicLetterLayoutContainsExpectedLetters() {
         let layout = KeyboardLayoutProvider.layout(language: .arabic, page: .letters, needsGlobe: true)
         XCTAssertFalse(layout.contentIsRTL)
         XCTAssertEqual(layout.rows.count, 4)
-        XCTAssertEqual(layout.rows[0].keys.count, 12)
+        XCTAssertEqual(layout.rows[0].keys.count, 11)
         XCTAssertEqual(layout.rows[0].keys.first?.label, "ض")
         XCTAssertEqual(layout.rows[1].keys.count, 11)
         XCTAssertEqual(layout.rows[2].keys.count, 10)

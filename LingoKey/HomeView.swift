@@ -148,12 +148,11 @@ struct HomeView: View {
                         Button {
                             selectSource(language.id)
                         } label: {
-                            let title = "\(language.flagEmoji) \(language.arabicName)"
-                            if !model.settings.autoDetectSource && model.settings.sourceLanguageID == language.id {
-                                Label(title, systemImage: "checkmark")
-                            } else {
-                                Text(title)
-                            }
+                            let isSelected = !model.settings.autoDetectSource && model.settings.sourceLanguageID == language.id
+                            Label(
+                                language.arabicName + (isSelected ? "  ✓" : ""),
+                                image: language.flagAssetName ?? "globe"
+                            )
                         }
                     }
                 }
@@ -180,12 +179,11 @@ struct HomeView: View {
                         Button {
                             selectTarget(language.id)
                         } label: {
-                            let title = "\(language.flagEmoji) \(language.arabicName)"
-                            if model.settings.targetLanguageID == language.id {
-                                Label(title, systemImage: "checkmark")
-                            } else {
-                                Text(title)
-                            }
+                            let isSelected = model.settings.targetLanguageID == language.id
+                            Label(
+                                language.arabicName + (isSelected ? "  ✓" : ""),
+                                image: language.flagAssetName ?? "globe"
+                            )
                         }
                     }
                 }

@@ -76,26 +76,31 @@ public struct TranslationLanguage: Codable, Hashable, Identifiable, Sendable {
         }
     }
 
-    /// Decorative flag shown next to the language name. Flags are only a visual
-    /// label for a language, not a claim about where it is spoken.
-    public var flagEmoji: String {
+    /// Country whose flag is shown next to the language name. Flags are only a
+    /// visual label for a language, not a claim about where it is spoken.
+    public var flagCountryCode: String? {
         switch id {
-        case "en": return "🇬🇧"
-        case "ar": return "🇸🇦"
-        case "ar-IQ": return "🇮🇶"
-        case "fr": return "🇫🇷"
-        case "de": return "🇩🇪"
-        case "es": return "🇪🇸"
-        case "tr": return "🇹🇷"
-        case "ru": return "🇷🇺"
-        case "zh-Hans": return "🇨🇳"
-        case "ja": return "🇯🇵"
-        case "ko": return "🇰🇷"
-        case "it": return "🇮🇹"
-        case "pt": return "🇵🇹"
-        case "hi": return "🇮🇳"
-        default: return "🌐"
+        case "en": return "GB"
+        case "ar": return "SA"
+        case "ar-IQ": return "IQ"
+        case "fr": return "FR"
+        case "de": return "DE"
+        case "es": return "ES"
+        case "tr": return "TR"
+        case "ru": return "RU"
+        case "zh-Hans": return "CN"
+        case "ja": return "JP"
+        case "ko": return "KR"
+        case "it": return "IT"
+        case "pt": return "PT"
+        case "hi": return "IN"
+        default: return nil
         }
+    }
+
+    /// Asset-catalog name of the flag image (FlagKit-derived, MIT).
+    public var flagAssetName: String? {
+        flagCountryCode.map { "flag_\($0)" }
     }
 
     /// English, Modern Standard Arabic, and a small experimental Iraqi Arabic
