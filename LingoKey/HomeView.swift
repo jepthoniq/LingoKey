@@ -6,6 +6,7 @@ struct HomeView: View {
     @StateObject private var viewModel = HomeViewModel()
     @StateObject private var coordinator = SystemTranslationCoordinator()
     @State private var copiedRequestID: UUID?
+    @State private var showLanguagePicker = false
 
     private let examples = [
         "مرحبًا",
@@ -54,6 +55,10 @@ struct HomeView: View {
                 viewModel.inputText = String(newValue.prefix(TranslationLimits.maxCharacters))
             }
             viewModel.clearError()
+        }
+        .sheet(isPresented: $showLanguagePicker) {
+            LanguagePickerView()
+                .environmentObject(model)
         }
     }
 
@@ -133,33 +138,13 @@ struct HomeView: View {
 
     private var languageBar: some View {
         HStack(spacing: 8) {
-            Menu {
-                Section("المصدر (من)") {
-                    Button {
-                        model.updateSettings { $0.autoDetectSource = true }
-                    } label: {
-                        if model.settings.autoDetectSource {
-                            Label("الكشف التلقائي", systemImage: "checkmark")
-                        } else {
-                            Text("الكشف التلقائي")
-                        }
-                    }
-                    ForEach(TranslationLanguage.catalog) { language in
-                        Button {
-                            selectSource(language.id)
-                        } label: {
-                            let isSelected = !model.settings.autoDetectSource && model.settings.sourceLanguageID == language.id
-                            Label(
-                                language.arabicName + (isSelected ? "  ✓" : ""),
-                                image: language.flagAssetName ?? "globe"
-                            )
-                        }
-                    }
-                }
+            Button {
+                showLanguagePicker = true
             } label: {
                 languagePill(caption: "من", value: sourceDisplayName, languageID: model.settings.autoDetectSource ? "auto" : model.settings.sourceLanguageID, alignment: .leading)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel("اختيار لغة المصدر والهدف")
 
             Button {
                 swapLanguages()
@@ -173,24 +158,13 @@ struct HomeView: View {
             .buttonStyle(.plain)
             .accessibilityLabel("تبديل اللغتين")
 
-            Menu {
-                Section("الهدف (إلى)") {
-                    ForEach(TranslationLanguage.catalog) { language in
-                        Button {
-                            selectTarget(language.id)
-                        } label: {
-                            let isSelected = model.settings.targetLanguageID == language.id
-                            Label(
-                                language.arabicName + (isSelected ? "  ✓" : ""),
-                                image: language.flagAssetName ?? "globe"
-                            )
-                        }
-                    }
-                }
+            Button {
+                showLanguagePicker = true
             } label: {
                 languagePill(caption: "إلى", value: targetDisplayName, languageID: model.settings.targetLanguageID, alignment: .leading)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel("اختيار لغة المصدر والهدف")
         }
     }
 
@@ -225,31 +199,6 @@ struct HomeView: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 9)
         .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
-    }
-
-    private func selectSource(_ id: String) {
-        viewModel.cancel(coordinator: coordinator)
-        model.updateSettings { settings in
-            let oldSource = settings.sourceLanguageID
-            if settings.targetLanguageID == id && oldSource != id {
-                settings.targetLanguageID = oldSource
-            }
-            settings.sourceLanguageID = id
-            settings.autoDetectSource = false
-        }
-    }
-
-    private func selectTarget(_ id: String) {
-        viewModel.cancel(coordinator: coordinator)
-        model.updateSettings { settings in
-            if settings.sourceLanguageID == id && !settings.autoDetectSource {
-                let oldTarget = settings.targetLanguageID
-                if oldTarget != id {
-                    settings.sourceLanguageID = oldTarget
-                }
-            }
-            settings.targetLanguageID = id
-        }
     }
 
     private func swapLanguages() {

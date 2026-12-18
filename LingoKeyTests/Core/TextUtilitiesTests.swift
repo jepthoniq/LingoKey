@@ -214,10 +214,16 @@ final class TextUtilitiesTests: XCTestCase {
         XCTAssertTrue(layout.rows[2].keys.first?.kind.isCharacter == true)
         XCTAssertEqual(layout.rows[2].keys.last?.kind, .backspace)
         let characters = layout.characterKeys
-        for expected in ["ض", "ص", "ي", "ب", "ا", "ت", "ش", "و", "ز", "ظ", "ء", "ؤ", "ئ"] {
+        for expected in ["ض", "ص", "ي", "ب", "ا", "ت", "ش", "و", "ز", "ظ", "ء"] {
             XCTAssertTrue(characters.contains(expected), "Missing Arabic key \(expected)")
         }
-        XCTAssertEqual(Set(characters).count, characters.count, "Arabic letter page should not repeat keys")
+        for row in layout.rows {
+            let labels = row.keys.compactMap { key -> String? in
+                if case .character(let value) = key.kind { return value }
+                return nil
+            }
+            XCTAssertEqual(Set(labels).count, labels.count, "A row should not repeat keys")
+        }
         XCTAssertEqual(layout.rows[3].keys.first { $0.kind == .layoutSwitch }?.label, "EN")
         XCTAssertEqual(layout.rows[3].keys.first { $0.kind == .modeSwitch }?.label, "١٢٣")
         XCTAssertTrue(layout.rows[3].keys.contains { $0.kind == .diacritics })

@@ -7,9 +7,9 @@ This file is deliberately blunt. It separates what was tested from what was only
 ### Actually run and passed
 - **GitHub Actions CI** on the public repo (https://github.com/jepthoniq/LingoKey): all three jobs green in run [50309327166](https://github.com/jepthoniq/LingoKey/actions/runs/50309327166) (core tests, iOS Simulator build + hosted tests, unsigned IPA), with 99 hosted test cases passing (82 core + 17 iOS).
 - **Linux core unit tests**: 82 XCTest methods, 0 failures, Swift 6.4.2 on WSL2 Ubuntu 26.04 x86_64 (including after the Arabic UI localization).
-- **Swift syntax parse**: all 55 project Swift files parsed by Linux `swiftc -frontend -parse -swift-version 5` (syntax only).
+- **Swift syntax parse**: all 56 project Swift files parsed by Linux `swiftc -frontend -parse -swift-version 5` (syntax only).
 - **Release core benchmarks** built and run on Linux (numbers in [PERFORMANCE.md](PERFORMANCE.md)).
-- **Xcode project structural validation**: `Scripts/validate_project.py` (740 checks: parse of pbxproj, IDs unique/reachable, group paths resolve to files on disk, target source/resource membership exactly matches the directory scan, embed phase + dependencies, build settings, plist/entitlements consistency, App Group IDs match `AppStorageLocation`, shared scheme XML, Privacy manifests, asset catalog and 1024×1024 RGB PNG icon header).
+- **Xcode project structural validation**: `Scripts/validate_project.py` (747 checks: parse of pbxproj, IDs unique/reachable, group paths resolve to files on disk, target source/resource membership exactly matches the directory scan, embed phase + dependencies, build settings, plist/entitlements consistency, App Group IDs match `AppStorageLocation`, shared scheme XML, Privacy manifests, asset catalog and 1024×1024 RGB PNG icon header).
 - **Icon generation**: original PNG produced by `Scripts/generate_app_icon.py`.
 
 ### Verified in CI, but not on a physical device

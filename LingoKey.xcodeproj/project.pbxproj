@@ -124,6 +124,10 @@
 			isa = PBXBuildFile;
 			fileRef = 60EDDFDCEAF437E30CC85555 /* AppStorageLocation.swift */;
 		};
+		5973C2E856F297A483B64091 /* LanguagePickerView.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = 62578CEECD0F7391A3A2DB86 /* LanguagePickerView.swift */;
+		};
 		5A3EB75942225816208D7FF2 /* KeyboardTheme.swift in Sources */ = {
 			isa = PBXBuildFile;
 			fileRef = 8941BDFA43812AE5D69A8B73 /* KeyboardTheme.swift */;
@@ -509,6 +513,12 @@
 			path = phrasebook.json;
 			sourceTree = "<group>";
 		};
+		62578CEECD0F7391A3A2DB86 /* LanguagePickerView.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = LanguagePickerView.swift;
+			sourceTree = "<group>";
+		};
 		6BAE3EAFE801F06043F465B7 /* TranslationBubbleView.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -808,6 +818,7 @@
 				B523CA6A96B95580F4A7E40D /* HomeView.swift */,
 				AE8933EA0D9BF9955B591DA8 /* HomeViewModel.swift */,
 				42B765DCC1466322AD65D4EF /* Info.plist */,
+				62578CEECD0F7391A3A2DB86 /* LanguagePickerView.swift */,
 				0DE75C82519A28F90C574B28 /* LanguagesView.swift */,
 				E90AC6324C58F66C4F924497 /* LibraryView.swift */,
 				E80D19682B81B14A9984AF14 /* LingoKey.entitlements */,
@@ -1108,6 +1119,7 @@
 				5B3D72745A559D533B6AA493 /* HelpView.swift in Sources */,
 				4D09CD1775036E3118E8D0D5 /* HomeView.swift in Sources */,
 				1B26D18E873403BCBD7DB942 /* HomeViewModel.swift in Sources */,
+				5973C2E856F297A483B64091 /* LanguagePickerView.swift in Sources */,
 				F67C3AF5C443A3CDB6448C39 /* LanguagesView.swift in Sources */,
 				612897F59BB7878EBFBF7448 /* LibraryView.swift in Sources */,
 				7FC7002F6933A7D725DF1A0C /* LingoKeyApp.swift in Sources */,
