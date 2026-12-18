@@ -33,12 +33,11 @@ final class ModelManagerTests: XCTestCase {
         }
 
         func download(pack: ModelPack, destination: URL, progress: @escaping @Sendable (Double) -> Void) async throws {
-            lock.lock()
-            _startCount += 1
-            _destinations.append(destination)
-            let chunkCount = max(1, chunks)
-            let delay = chunkDelayNanoseconds
-            lock.unlock()
+            let (chunkCount, delay) = lock.withLock { () -> (Int, UInt64) in
+                _startCount += 1
+                _destinations.append(destination)
+                return (max(1, chunks), chunkDelayNanoseconds)
+            }
 
             for index in 0..<chunkCount {
                 try Task.checkCancellation()
@@ -46,16 +45,16 @@ final class ModelManagerTests: XCTestCase {
                     try await Task.sleep(nanoseconds: delay)
                 }
                 let value = Double(index + 1) / Double(chunkCount)
-                lock.lock(); _progressValues.append(value); lock.unlock()
+                lock.withLock { _progressValues.append(value) }
                 progress(value)
             }
             try Task.checkCancellation()
 
-            lock.lock()
-            let shouldFail = failuresRemaining > 0
-            if shouldFail { failuresRemaining -= 1 }
-            let data = payload
-            lock.unlock()
+            let (shouldFail, data) = lock.withLock { () -> (Bool, Data) in
+                let willFail = failuresRemaining > 0
+                if willFail { failuresRemaining -= 1 }
+                return (willFail, payload)
+            }
 
             if shouldFail { throw SimulatedFailure(message: "Simulated network failure") }
             try data.write(to: destination)

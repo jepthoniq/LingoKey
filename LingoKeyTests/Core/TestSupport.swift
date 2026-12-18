@@ -31,15 +31,14 @@ final class MockDetector: LanguageDetector, @unchecked Sendable {
     }
 
     func detect(_ text: String) async -> LanguageDetectionResult? {
-        lock.lock()
-        _calls.append(text)
-        let current = result
-        let currentDelay = delay
-        lock.unlock()
-        if currentDelay > 0 {
-            try? await Task.sleep(nanoseconds: currentDelay)
+        let snapshot = lock.withLock { () -> (LanguageDetectionResult?, UInt64) in
+            _calls.append(text)
+            return (result, delay)
         }
-        return current
+        if snapshot.1 > 0 {
+            try? await Task.sleep(nanoseconds: snapshot.1)
+        }
+        return snapshot.0
     }
 }
 
@@ -130,21 +129,26 @@ final class MockEngine: TranslationEngine, @unchecked Sendable {
     }
 
     func availability() async -> EngineAvailability {
-        lock.lock(); defer { lock.unlock() }; return _availability
+        lock.withLock { _availability }
     }
 
     func capabilities(for pair: LanguagePair) async -> EngineCapabilities {
-        lock.lock(); defer { lock.unlock() }; return _capabilities
+        lock.withLock { _capabilities }
     }
 
     func translate(_ request: EngineTranslationRequest) async throws -> EngineTranslationOutput {
-        lock.lock()
-        _calls.append(request)
-        let delay = _delayByText[request.text] ?? _delayNanoseconds
-        let ignores = _ignoresCancellation
-        let output = _outputByText[request.text] ?? _output
-        let error = _errorByText[request.text] ?? _error
-        lock.unlock()
+        let snapshot = lock.withLock { () -> (UInt64, Bool, EngineTranslationOutput, Error?) in
+            _calls.append(request)
+            let delay = _delayByText[request.text] ?? _delayNanoseconds
+            let ignores = _ignoresCancellation
+            let output = _outputByText[request.text] ?? _output
+            let error = _errorByText[request.text] ?? _error
+            return (delay, ignores, output, error)
+        }
+        let delay = snapshot.0
+        let ignores = snapshot.1
+        let output = snapshot.2
+        let error = snapshot.3
 
         if delay > 0 {
             if ignores {
@@ -169,7 +173,7 @@ final class MockEngine: TranslationEngine, @unchecked Sendable {
     }
 
     func cancelAll() async {
-        lock.lock(); _cancelAllCount += 1; lock.unlock()
+        lock.withLock { _cancelAllCount += 1 }
     }
 }
 

@@ -52,7 +52,6 @@ final class KeyboardKeyButton: UIButton {
         layer.shadowRadius = 0
         layer.shadowOffset = CGSize(width: 0, height: 1)
         clipsToBounds = false
-        adjustsImageWhenHighlighted = false
         titleLabel?.adjustsFontSizeToFitWidth = true
         titleLabel?.minimumScaleFactor = 0.55
         titleLabel?.lineBreakMode = .byClipping
