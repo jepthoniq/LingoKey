@@ -216,7 +216,7 @@ final class TextUtilitiesTests: XCTestCase {
         XCTAssertTrue(layout.rows[2].keys.first?.kind.isCharacter == true)
         XCTAssertEqual(layout.rows[2].keys.last?.kind, .backspace)
         let characters = layout.characterKeys
-        for expected in ["ض", "ص", "ي", "ب", "ا", "ت", "ش", "و", "ز", "ظ", "ء"] {
+        for expected in ["ض", "ص", "ي", "ب", "ا", "ت", "ش", "و", "ز", "ظ", "ء", "ة"] {
             XCTAssertTrue(characters.contains(expected), "Missing Arabic key \(expected)")
         }
         for row in layout.rows {
