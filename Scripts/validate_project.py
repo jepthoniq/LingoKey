@@ -542,7 +542,7 @@ def main() -> int:
     )
     attributes = extension.get("NSExtensionAttributes", {})
     check(attributes.get("RequestsOpenAccess") is True, "keyboard RequestsOpenAccess must be true")
-    check(attributes.get("IsASCIICapable") is False, "keyboard IsASCIICapable must be false")
+    check(attributes.get("IsASCIICapable") is True, "keyboard IsASCIICapable must be true (it has an English ASCII layout)")
     check("NSExtensionMainStoryboard" not in extension, "keyboard is storyboard-free")
     keyboard_module = keyboard.get("productName", "")
     check(keyboard_module == "LingoKeyKeyboard", "keyboard PRODUCT_MODULE_NAME matches principal class prefix")
