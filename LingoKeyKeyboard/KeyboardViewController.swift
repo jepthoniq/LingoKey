@@ -85,6 +85,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         keyboardView.onBackspacePress = { [weak self] pressed in
             self?.setBackspacePressed(pressed)
         }
+        keyboardView.onAlternateCommitted = { [weak self] character in
+            self?.insertAlternate(character)
+        }
         keyboardView.contentHeightDidChange = { [weak self] in
             self?.updateHeightConstraint()
         }
@@ -133,12 +136,14 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         reloadKeyboardLayout()
         updateHeightConstraint()
         prepareHapticsIfEnabled()
+        updateClipboardObservation()
         checkClipboardOnActivation()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         isKeyboardVisible = false
+        NotificationCenter.default.removeObserver(self, name: UIPasteboard.changedNotification, object: nil)
         cancelClipboardCheck()
         pendingSuggestionText = nil
         keyboardView.setBannerVisible(false)
@@ -157,6 +162,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
     deinit {
         backspaceDelayTimer?.invalidate()
         backspaceRepeatTimer?.invalidate()
+        NotificationCenter.default.removeObserver(self)
     }
 
     // MARK: Settings and initial state
@@ -334,6 +340,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
             reloadKeyboardLayout()
         case .layoutSwitch:
             switchKeyboardLanguage()
+        case .diacritics:
+            toggleArabicDiacritics()
         case .globe:
             if let event = button.lastTouchEvent {
                 handleInputModeList(from: button, with: event)
@@ -360,6 +368,12 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         playKeyHaptic()
     }
 
+    private func insertAlternate(_ value: String) {
+        dismissPanelForTextChange()
+        textDocumentProxy.insertText(value)
+        playKeyHaptic()
+    }
+
     private func handleShift() {
         playSelectionHaptic()
         if keyboardLanguage == .arabic {
@@ -377,6 +391,13 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         keyboardLanguage = keyboardLanguage.other
         page = .letters
         shiftState.reset()
+        playSelectionHaptic()
+        reloadKeyboardLayout()
+    }
+
+    private func toggleArabicDiacritics() {
+        guard keyboardLanguage == .arabic else { return }
+        page = page == .arabicDiacritics ? .letters : .arabicDiacritics
         playSelectionHaptic()
         reloadKeyboardLayout()
     }
@@ -655,8 +676,10 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
                 self.localClipboardSuggestions = !enabled
                 UserDefaults.standard.set(self.localClipboardSuggestions, forKey: keyboardClipboardSuggestionsKey)
                 if self.localClipboardSuggestions {
+                    self.updateClipboardObservation()
                     self.checkClipboardOnActivation()
                 } else {
+                    self.updateClipboardObservation()
                     self.hideBanner()
                 }
             })
@@ -665,8 +688,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         present(alert, animated: true)
     }
 
-    private func checkClipboardOnActivation() {
-        cancelClipboardCheck()
+    private func checkClipboardOnActivation() {        cancelClipboardCheck()
         hideBanner()
 
         guard clipboardSuggestionsEnabled, hasFullAccess else { return }
@@ -724,6 +746,25 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         clipboardCheckGeneration += 1
         clipboardCheckTask?.cancel()
         clipboardCheckTask = nil
+    }
+
+    /// Registers for pasteboard changes only while the keyboard is visible and
+    /// the user opted in with Full Access. iOS does not guarantee cross-process
+    /// pasteboard notifications, so activation still performs a fresh check.
+    private func updateClipboardObservation() {
+        NotificationCenter.default.removeObserver(self, name: UIPasteboard.changedNotification, object: nil)
+        guard clipboardSuggestionsEnabled, hasFullAccess else { return }
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(clipboardDidChange),
+            name: UIPasteboard.changedNotification,
+            object: nil
+        )
+    }
+
+    @objc private func clipboardDidChange() {
+        guard isKeyboardVisible, panelState == .hidden else { return }
+        checkClipboardOnActivation()
     }
 
     private func hideBanner() {

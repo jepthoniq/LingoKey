@@ -28,6 +28,7 @@ public enum KeyKind: Equatable, Sendable {
     case globe
     case modeSwitch
     case layoutSwitch
+    case diacritics
     case space
     case returnKey
 
@@ -82,7 +83,7 @@ public enum KeyboardLayoutProvider {
 
     public static let arabicLetterRow1 = ["ض", "ص", "ث", "ق", "ف", "غ", "ع", "ه", "خ", "ح", "ج", "د"]
     public static let arabicLetterRow2 = ["ش", "س", "ي", "ب", "ل", "ا", "ت", "ن", "م", "ك", "ط"]
-    public static let arabicLetterRow3 = ["ذ", "ئ", "ء", "ؤ", "ر", "لا", "ى", "ة", "و", "ز", "ظ"]
+    public static let arabicLetterRow3 = ["ذ", "ئ", "ء", "ؤ", "ر", "ى", "و", "ز", "ظ"]
 
     public static let arabicDiacriticRow1 = ["َ", "ُ", "ِ", "ً", "ٌ", "ٍ", "ْ", "ّ", "ٰ", "ـ", "أ", "إ"]
     public static let arabicDiacriticRow2 = ["آ", "ٱ", "چ", "گ", "پ", "ژ", "ڤ", "ة", "ى", "ؤ", "ئ"]
@@ -205,8 +206,7 @@ public enum KeyboardLayoutProvider {
     private static func arabicLetterRows() -> [KeyboardRowSpec] {
         let row1 = characterKeys(arabicLetterRow1)
         let row2 = characterKeys(arabicLetterRow2)
-        let row3: [KeySpec] = [KeySpec(kind: .shift, label: "shift", widthWeight: 1.3)]
-            + characterKeys(arabicLetterRow3)
+        let row3: [KeySpec] = characterKeys(arabicLetterRow3)
             + [KeySpec(kind: .backspace, label: "delete", widthWeight: 1.3)]
         return [KeyboardRowSpec(row1), KeyboardRowSpec(row2), KeyboardRowSpec(row3)]
     }
@@ -216,8 +216,7 @@ public enum KeyboardLayoutProvider {
         // are common in Iraqi spelling and loanwords.
         let row1 = characterKeys(arabicDiacriticRow1)
         let row2 = characterKeys(arabicDiacriticRow2)
-        let row3: [KeySpec] = [KeySpec(kind: .shift, label: "shift", widthWeight: 1.3)]
-            + characterKeys(arabicDiacriticRow3)
+        let row3: [KeySpec] = characterKeys(arabicDiacriticRow3)
             + [KeySpec(kind: .backspace, label: "delete", widthWeight: 1.3)]
         return [KeyboardRowSpec(row1), KeyboardRowSpec(row2), KeyboardRowSpec(row3)]
     }
@@ -252,6 +251,9 @@ public enum KeyboardLayoutProvider {
         keys.append(KeySpec(kind: .modeSwitch, label: modeKeyLabel(language: language, page: page), widthWeight: 1.15))
         keys.append(KeySpec(kind: .layoutSwitch, label: language.other.displayCode, widthWeight: 1.05))
         keys.append(KeySpec(kind: .space, label: "space", widthWeight: 4.0))
+        if language == .arabic && (page == .letters || page == .arabicDiacritics) {
+            keys.append(KeySpec(kind: .diacritics, label: "◌", widthWeight: 1.2))
+        }
         keys.append(KeySpec(kind: .returnKey, label: "return", widthWeight: 1.9))
         return KeyboardRowSpec(keys)
     }

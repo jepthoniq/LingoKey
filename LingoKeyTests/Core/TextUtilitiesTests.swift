@@ -193,6 +193,12 @@ final class TextUtilitiesTests: XCTestCase {
         XCTAssertEqual(bottomKinds, [.globe, .modeSwitch, .layoutSwitch, .space, .returnKey])
         XCTAssertEqual(layout.rows[3].keys.first { $0.kind == .layoutSwitch }?.label, "ع")
         XCTAssertEqual(layout.rows[3].keys.first { $0.kind == .modeSwitch }?.label, "123")
+
+        XCTAssertEqual(KeyAlternates.alternates(for: "a", language: .english).first, "a")
+        XCTAssertTrue(KeyAlternates.alternates(for: "a", language: .english).contains("à"))
+        XCTAssertEqual(KeyAlternates.alternates(for: "q", language: .english), [])
+        XCTAssertEqual(KeyAlternates.alternates(for: "ا", language: .arabic), ["ا", "أ", "إ", "آ", "ٱ"])
+        XCTAssertTrue(KeyAlternates.alternates(for: "و", language: .arabic).contains("ؤ"))
     }
 
     func testArabicLetterLayoutIsRTLAndContainsExpectedLetters() {
@@ -202,16 +208,17 @@ final class TextUtilitiesTests: XCTestCase {
         XCTAssertEqual(layout.rows[0].keys.count, 12)
         XCTAssertEqual(layout.rows[0].keys.first?.label, "ض")
         XCTAssertEqual(layout.rows[1].keys.count, 11)
-        XCTAssertEqual(layout.rows[2].keys.count, 13)
-        XCTAssertEqual(layout.rows[2].keys.first?.kind, .shift)
+        XCTAssertEqual(layout.rows[2].keys.count, 10)
+        XCTAssertTrue(layout.rows[2].keys.first?.kind.isCharacter == true)
         XCTAssertEqual(layout.rows[2].keys.last?.kind, .backspace)
         let characters = layout.characterKeys
-        for expected in ["ض", "ص", "ي", "ب", "ا", "ت", "ش", "لا", "ة", "و", "ز", "ظ", "ء", "ؤ", "ئ"] {
+        for expected in ["ض", "ص", "ي", "ب", "ا", "ت", "ش", "و", "ز", "ظ", "ء", "ؤ", "ئ"] {
             XCTAssertTrue(characters.contains(expected), "Missing Arabic key \(expected)")
         }
         XCTAssertEqual(Set(characters).count, characters.count, "Arabic letter page should not repeat keys")
         XCTAssertEqual(layout.rows[3].keys.first { $0.kind == .layoutSwitch }?.label, "EN")
         XCTAssertEqual(layout.rows[3].keys.first { $0.kind == .modeSwitch }?.label, "١٢٣")
+        XCTAssertTrue(layout.rows[3].keys.contains { $0.kind == .diacritics })
         XCTAssertFalse(layout.rows[3].keys.contains { $0.kind == .shift })
     }
 
@@ -263,6 +270,7 @@ final class TextUtilitiesTests: XCTestCase {
         XCTAssertTrue(diacritics.characterKeys.contains("َ"))
         XCTAssertTrue(diacritics.characterKeys.contains("أ"))
         XCTAssertTrue(diacritics.characterKeys.contains("ـ"))
+        XCTAssertTrue(diacritics.rows[3].keys.contains { $0.kind == .diacritics })
 
         let withoutGlobe = KeyboardLayoutProvider.layout(language: .english, page: .letters, needsGlobe: false)
         XCTAssertFalse(withoutGlobe.rows[3].keys.contains { $0.kind == .globe })

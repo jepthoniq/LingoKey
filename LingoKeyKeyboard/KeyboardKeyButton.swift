@@ -152,14 +152,24 @@ final class KeyboardKeyButton: UIButton {
             setTitle(spec.label, for: .normal)
             titleLabel?.font = UIFont.systemFont(ofSize: 15, weight: .semibold)
             accessibilityLabel = "تبديل لغة الكتابة"
+        case .diacritics:
+            setImage(nil, for: .normal)
+            setTitle("◌", for: .normal)
+            titleLabel?.font = UIFont.systemFont(ofSize: 20, weight: .regular)
+            accessibilityLabel = "الحركات والهمزات"
         case .space:
             setImage(nil, for: .normal)
             setTitle(nil, for: .normal)
             accessibilityLabel = "مسافة"
         case .returnKey:
-            setImage(nil, for: .normal)
-            setTitle("return", for: .normal)
-            titleLabel?.font = UIFont.systemFont(ofSize: 15, weight: .medium)
+            if let returnImage = UIImage(systemName: "return", withConfiguration: symbolConfiguration) {
+                setTitle(nil, for: .normal)
+                setImage(returnImage, for: .normal)
+            } else {
+                setImage(nil, for: .normal)
+                setTitle("return", for: .normal)
+                titleLabel?.font = UIFont.systemFont(ofSize: 15, weight: .medium)
+            }
             accessibilityLabel = "إرجاع"
         }
     }

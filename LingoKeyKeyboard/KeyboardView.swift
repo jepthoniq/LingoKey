@@ -12,9 +12,12 @@ final class KeyboardView: UIView {
 
     var onKeyTap: ((KeySpec, KeyboardKeyButton) -> Void)?
     var onBackspacePress: ((Bool) -> Void)?
+    var onAlternateCommitted: ((String) -> Void)?
     var contentHeightDidChange: (() -> Void)?
 
     private let rowsContainer = UIStackView()
+    private let alternatesPopup = KeyAlternatesPopupView()
+    private var currentLanguage: KeyboardLanguage = .english
     private var bannerHeightConstraint: NSLayoutConstraint?
     private var panelHeightConstraint: NSLayoutConstraint?
     private(set) var showsBanner = false
@@ -50,6 +53,7 @@ final class KeyboardView: UIView {
         addSubview(bannerView)
         addSubview(panelView)
         addSubview(rowsContainer)
+        addSubview(alternatesPopup)
 
         let bannerHeight = bannerView.heightAnchor.constraint(equalToConstant: 0)
         let panelHeight = panelView.heightAnchor.constraint(equalToConstant: 0)
@@ -102,6 +106,8 @@ final class KeyboardView: UIView {
     // MARK: Keys
 
     func render(layout: KeyboardLayoutSpec, shiftState: ShiftState) {
+        currentLanguage = layout.language
+        alternatesPopup.isHidden = true
         for view in rowsContainer.arrangedSubviews {
             rowsContainer.removeArrangedSubview(view)
             view.removeFromSuperview()
@@ -172,16 +178,36 @@ final class KeyboardView: UIView {
             stack.centerXAnchor.constraint(equalTo: row.centerXAnchor)
         ])
 
-        // Arabic content rows place the first key on the right. Reversing the
-        // order keeps the shared unit-width math deterministic.
-        let orderedSpecs = isRTLContent ? Array(rowSpec.keys.reversed()) : rowSpec.keys
+        // Arabic content letters read right-to-left, but edge keys such as
+        // Backspace keep their physical iOS position (right). Reverse only the
+        // runs of character keys instead of the whole row.
+        let orderedSpecs: [KeySpec]
+        if isRTLContent {
+            var reordered: [KeySpec] = []
+            var run: [KeySpec] = []
+            for key in rowSpec.keys {
+                if key.kind.isCharacter {
+                    run.append(key)
+                } else {
+                    reordered.append(contentsOf: run.reversed())
+                    run.removeAll()
+                    reordered.append(key)
+                }
+            }
+            reordered.append(contentsOf: run.reversed())
+            orderedSpecs = reordered
+        } else {
+            orderedSpecs = rowSpec.keys
+        }
 
         for spec in orderedSpecs {
             var symbolOverride: String?
             var isActive = false
             if spec.kind == .shift {
                 if language == .english {
-                    symbolOverride = shiftState == .locked ? "capslock.fill" : "shift.fill"
+                    symbolOverride = shiftState == .locked
+                        ? "capslock.fill"
+                        : (shiftState == .off ? "shift" : "shift.fill")
                     isActive = shiftState != .off
                 } else {
                     symbolOverride = "shift.fill"
@@ -190,6 +216,14 @@ final class KeyboardView: UIView {
             }
 
             let button = KeyboardKeyButton(spec: spec, symbolOverride: symbolOverride, isActive: isActive)
+            if case .character = spec.kind {
+                let longPress = UILongPressGestureRecognizer(
+                    target: self,
+                    action: #selector(characterLongPressed(_:))
+                )
+                longPress.minimumPressDuration = 0.35
+                button.addGestureRecognizer(longPress)
+            }
             switch spec.kind {
             case .backspace:
                 button.addTarget(self, action: #selector(backspaceDown), for: .touchDown)
@@ -231,6 +265,66 @@ final class KeyboardView: UIView {
             ).isActive = true
         }
         return row
+    }
+
+    // MARK: Long-press alternates
+
+    @objc private func characterLongPressed(_ recognizer: UILongPressGestureRecognizer) {
+        guard let button = recognizer.view as? KeyboardKeyButton else { return }
+        switch recognizer.state {
+        case .began:
+            beginAlternates(for: button)
+        case .changed:
+            updateAlternates(with: recognizer)
+        case .ended:
+            commitAlternates()
+        case .cancelled, .failed:
+            hideAlternates()
+        default:
+            break
+        }
+    }
+
+    private func beginAlternates(for button: KeyboardKeyButton) {
+        guard case .character(let value) = button.spec.kind else { return }
+        let characters = KeyAlternates.alternates(for: value, language: currentLanguage)
+        guard !characters.isEmpty else { return }
+
+        let selected = characters.firstIndex(of: value) ?? 0
+        alternatesPopup.configure(characters: characters, selected: selected)
+
+        let keyFrame = button.convert(button.bounds, to: self)
+        let width = min(alternatesPopup.preferredWidth, bounds.width - 8)
+        let height: CGFloat = 52
+        let x = min(max(keyFrame.midX - width / 2, 4), bounds.width - width - 4)
+        var y = keyFrame.minY - height - 6
+        if y < 2 {
+            y = keyFrame.maxY + 6
+        }
+        alternatesPopup.frame = CGRect(x: x, y: y, width: width, height: height)
+        alternatesPopup.isHidden = false
+        bringSubviewToFront(alternatesPopup)
+        alternatesPopup.layoutIfNeeded()
+    }
+
+    private func updateAlternates(with recognizer: UILongPressGestureRecognizer) {
+        guard !alternatesPopup.isHidden else { return }
+        let point = recognizer.location(in: alternatesPopup)
+        if let index = alternatesPopup.index(at: point) {
+            alternatesPopup.highlight(index: index)
+        }
+    }
+
+    private func commitAlternates() {
+        guard !alternatesPopup.isHidden else { return }
+        if let character = alternatesPopup.selectedCharacter {
+            onAlternateCommitted?(character)
+        }
+        hideAlternates()
+    }
+
+    private func hideAlternates() {
+        alternatesPopup.isHidden = true
     }
 
     // MARK: Events
