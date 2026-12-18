@@ -62,7 +62,7 @@ final class SystemTranslationEngineTests: XCTestCase {
             XCTFail("Apple Translation does not run in the Simulator; expected .unavailable.")
             return
         }
-        XCTAssertTrue(reason.contains("Simulator"))
+        XCTAssertTrue(reason.contains("محاكي"))
         #else
         // On a physical device the non-pair availability check reports ready
         // (pair-specific readiness comes from LanguageAvailability).
