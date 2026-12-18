@@ -26,7 +26,7 @@ permissions:
 jobs:
   core:
     name: Core tests (macOS SwiftPM)
-    runs-on: macos-15
+    runs-on: xcode-27
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -42,7 +42,7 @@ jobs:
 
   ios:
     name: iOS Simulator build & hosted tests
-    runs-on: macos-15
+    runs-on: xcode-27
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -108,7 +108,7 @@ jobs:
 
   unsigned-ipa:
     name: Unsigned device IPA (re-sign to install)
-    runs-on: macos-15
+    runs-on: xcode-27
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
