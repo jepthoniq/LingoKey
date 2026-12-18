@@ -107,18 +107,38 @@ final class KeyboardView: UIView {
             view.removeFromSuperview()
         }
 
+        // The widest content row defines the shared key unit so every row on a
+        // page uses the same key width. Without this, a 9-key row stretched to
+        // the full width and looked misaligned next to a 10-key row.
+        let contentRows = Array(layout.rows.dropLast())
+        let reference = contentRows.max { lhs, rhs in
+            let lhsWeight = totalWeight(of: lhs)
+            let rhsWeight = totalWeight(of: rhs)
+            if lhsWeight != rhsWeight { return lhsWeight < rhsWeight }
+            return lhs.keys.count < rhs.keys.count
+        }
+        let referenceTotal = reference.map(totalWeight(of:)) ?? 1
+        let referenceCount = reference?.keys.count ?? 1
+
         let contentRowCount = max(layout.rows.count - 1, 0)
         for (rowIndex, rowSpec) in layout.rows.enumerated() {
-            let isRTLContentRow = layout.contentIsRTL && rowIndex < contentRowCount
+            let isBottomRow = rowIndex >= contentRowCount
+            let isRTLContentRow = layout.contentIsRTL && !isBottomRow
             let row = makeRowView(
                 rowSpec,
                 isRTLContent: isRTLContentRow,
                 language: layout.language,
                 page: layout.page,
-                shiftState: shiftState
+                shiftState: shiftState,
+                referenceTotalWeight: isBottomRow ? totalWeight(of: rowSpec) : referenceTotal,
+                referenceKeyCount: isBottomRow ? rowSpec.keys.count : referenceCount
             )
             rowsContainer.addArrangedSubview(row)
         }
+    }
+
+    private func totalWeight(of row: KeyboardRowSpec) -> Double {
+        row.keys.reduce(0) { $0 + max($1.widthWeight, 0.0001) }
     }
 
     private func makeRowView(
@@ -126,16 +146,35 @@ final class KeyboardView: UIView {
         isRTLContent: Bool,
         language: KeyboardLanguage,
         page: KeyboardPage,
-        shiftState: ShiftState
+        shiftState: ShiftState,
+        referenceTotalWeight: Double,
+        referenceKeyCount: Int
     ) -> UIView {
         let row = UIView()
         row.translatesAutoresizingMaskIntoConstraints = false
         row.backgroundColor = .clear
+        // Key order is authored left-to-right. Arabic content rows are reversed
+        // explicitly below, so the row must never be mirrored by a RTL system
+        // locale (that would reverse QWERTY and double-reverse Arabic).
+        row.semanticContentAttribute = .forceLeftToRight
+
+        let stack = UIStackView()
+        stack.axis = .horizontal
+        stack.alignment = .fill
+        stack.distribution = .fill
+        stack.spacing = KeyboardMetrics.keySpacing
+        stack.semanticContentAttribute = .forceLeftToRight
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        row.addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.topAnchor.constraint(equalTo: row.topAnchor),
+            stack.bottomAnchor.constraint(equalTo: row.bottomAnchor),
+            stack.centerXAnchor.constraint(equalTo: row.centerXAnchor)
+        ])
 
         // Arabic content rows place the first key on the right. Reversing the
-        // view order keeps Auto Layout constraints simple and deterministic.
+        // order keeps the shared unit-width math deterministic.
         let orderedSpecs = isRTLContent ? Array(rowSpec.keys.reversed()) : rowSpec.keys
-        var placed: [(button: KeyboardKeyButton, spec: KeySpec)] = []
 
         for spec in orderedSpecs {
             var symbolOverride: String?
@@ -181,35 +220,15 @@ final class KeyboardView: UIView {
                     : "التبديل إلى لوحة المفاتيح الإنجليزية"
             }
 
-            placed.append((button, spec))
-        }
+            button.translatesAutoresizingMaskIntoConstraints = false
+            stack.addArrangedSubview(button)
 
-        guard let first = placed.first else { return row }
-        let firstWeight = max(first.spec.widthWeight, 0.0001)
-
-        for (index, item) in placed.enumerated() {
-            let button = item.button
-            row.addSubview(button)
-            NSLayoutConstraint.activate([
-                button.topAnchor.constraint(equalTo: row.topAnchor),
-                button.bottomAnchor.constraint(equalTo: row.bottomAnchor)
-            ])
-            if index == 0 {
-                button.leadingAnchor.constraint(equalTo: row.leadingAnchor).isActive = true
-            } else {
-                let previous = placed[index - 1].button
-                button.leadingAnchor.constraint(
-                    equalTo: previous.trailingAnchor,
-                    constant: KeyboardMetrics.keySpacing
-                ).isActive = true
-            }
-            if index == placed.count - 1 {
-                button.trailingAnchor.constraint(equalTo: row.trailingAnchor).isActive = true
-            }
-            let ratio = CGFloat(item.spec.widthWeight / firstWeight)
-            if abs(ratio - 1) > 0.001 {
-                button.widthAnchor.constraint(equalTo: first.button.widthAnchor, multiplier: ratio).isActive = true
-            }
+            let ratio = CGFloat(max(spec.widthWeight, 0.0001) / referenceTotalWeight)
+            button.widthAnchor.constraint(
+                equalTo: row.widthAnchor,
+                multiplier: ratio,
+                constant: -ratio * CGFloat(referenceKeyCount - 1) * KeyboardMetrics.keySpacing
+            ).isActive = true
         }
         return row
     }

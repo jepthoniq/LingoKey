@@ -13,6 +13,9 @@ protocol KeyboardToolbarViewDelegate: AnyObject {
 /// swap, Translate, explicit clipboard translate, and dismiss.
 final class KeyboardToolbarView: UIView {
     weak var delegate: KeyboardToolbarViewDelegate?
+    /// Long-press on the clipboard button: lets the user manage clipboard
+    /// suggestions when the app's shared settings are unavailable.
+    var onClipboardLongPress: (() -> Void)?
 
     private let stack = UIStackView()
     private let sourceButton = UIButton(type: .system)
@@ -146,6 +149,9 @@ final class KeyboardToolbarView: UIView {
         swapButton.addTarget(self, action: #selector(swapTapped), for: .touchUpInside)
         translateButton.addTarget(self, action: #selector(translateTapped), for: .touchUpInside)
         clipboardButton.addTarget(self, action: #selector(clipboardTapped), for: .touchUpInside)
+        clipboardButton.addGestureRecognizer(
+            UILongPressGestureRecognizer(target: self, action: #selector(clipboardLongPressed(_:)))
+        )
         dismissButton.addTarget(self, action: #selector(dismissTapped), for: .touchUpInside)
 
         update(sourceID: sourceID, targetID: targetID)
@@ -233,6 +239,11 @@ final class KeyboardToolbarView: UIView {
 
     @objc private func clipboardTapped() {
         delegate?.toolbarDidTapClipboard()
+    }
+
+    @objc private func clipboardLongPressed(_ recognizer: UILongPressGestureRecognizer) {
+        guard recognizer.state == .began else { return }
+        onClipboardLongPress?()
     }
 
     @objc private func dismissTapped() {

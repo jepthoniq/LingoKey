@@ -1,5 +1,7 @@
 import UIKit
 
+private let keyboardClipboardSuggestionsKey = "lingokey.keyboard.clipboardSuggestions"
+
 /// Custom keyboard extension controller.
 ///
 /// Main-thread typing path: key taps only call `UITextDocumentProxy`, toggle
@@ -18,6 +20,19 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         let manager = TranslationManager(registry: registry, detector: detector)
         return KeyboardTranslationController(manager: manager)
     }()
+
+    /// Local clipboard-suggestion preference used only when the App Group is
+    /// unavailable (for example a free-account sideload with no App Groups).
+    /// The app's shared setting wins whenever the shared container exists.
+    private var localClipboardSuggestions = UserDefaults.standard.bool(
+        forKey: keyboardClipboardSuggestionsKey
+    )
+
+    private var clipboardSuggestionsEnabled: Bool {
+        AppStorageLocation.isUsingSharedContainer()
+            ? settings.clipboardSuggestionsEnabled
+            : localClipboardSuggestions
+    }
 
     private let keyHaptic = UIImpactFeedbackGenerator(style: .light)
     private let actionHaptic = UIImpactFeedbackGenerator(style: .medium)
@@ -56,6 +71,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         super.viewDidLoad()
 
         keyboardView.toolbarView.delegate = self
+        keyboardView.toolbarView.onClipboardLongPress = { [weak self] in
+            self?.showClipboardOptions()
+        }
         keyboardView.onKeyTap = { [weak self] spec, button in
             self?.handleKeyTap(spec, button: button)
         }
@@ -531,11 +549,42 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
 
     // MARK: Clipboard suggestion (opt-in, activation-time only)
 
+    private func showClipboardOptions() {
+        playSelectionHaptic()
+        let usesSharedSettings = AppStorageLocation.isUsingSharedContainer()
+        let enabled = clipboardSuggestionsEnabled
+        let message: String
+        if usesSharedSettings {
+            message = enabled
+                ? "اقتراحات الحافظة مفعّلة. يمكنك إيقافها من تطبيق LingoKey."
+                : "اقتراحات الحافظة متوقفة. يمكنك تفعيلها من تطبيق LingoKey."
+        } else {
+            message = enabled
+                ? "اقتراح ترجمة النص المنسوخ مفعّل. سيظهر الاقتراح عند تفعيل لوحة المفاتيح إذا كانت الحافظة تحتوي نصًا جديدًا."
+                : "اقتراح ترجمة النص المنسوخ متوقف. فعّله ليظهر اقتراح عند تفعيل لوحة المفاتيح إذا كانت الحافظة تحتوي نصًا جديدًا."
+        }
+        let alert = UIAlertController(title: "الحافظة", message: message, preferredStyle: .alert)
+        if !usesSharedSettings {
+            alert.addAction(UIAlertAction(title: enabled ? "إيقاف الاقتراح" : "تشغيل الاقتراح", style: .default) { [weak self] _ in
+                guard let self else { return }
+                self.localClipboardSuggestions = !enabled
+                UserDefaults.standard.set(self.localClipboardSuggestions, forKey: keyboardClipboardSuggestionsKey)
+                if self.localClipboardSuggestions {
+                    self.checkClipboardOnActivation()
+                } else {
+                    self.hideBanner()
+                }
+            })
+        }
+        alert.addAction(UIAlertAction(title: "إغلاق", style: .cancel))
+        present(alert, animated: true)
+    }
+
     private func checkClipboardOnActivation() {
         cancelClipboardCheck()
         hideBanner()
 
-        guard settings.clipboardSuggestionsEnabled, hasFullAccess else { return }
+        guard clipboardSuggestionsEnabled, hasFullAccess else { return }
         guard UIPasteboard.general.hasStrings,
               let clipboardText = UIPasteboard.general.string else {
             return
@@ -638,7 +687,6 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
 }
 
 // MARK: - History writer
-
 /// Lazily opens the shared library on a utility queue so neither the keyboard
 /// main thread nor translation results wait on disk I/O. Only Insert and Copy
 /// call this, and only when history is enabled and Full Access is allowed.
