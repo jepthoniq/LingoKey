@@ -1,12 +1,12 @@
 # Setup & Running LingoKey
 
-> **Honesty note:** nothing in this document has been executed on Xcode, macOS, an iOS Simulator, or a physical device while creating this project. The steps below follow the checked-in project settings and Apple's documentation; expect ordinary first-build adjustments. The only commands actually run are listed in [TESTING.md](TESTING.md).
+> **Honesty note:** The project is built and tested in GitHub Actions (Xcode 27.1, iOS 27.1 Simulator), but the steps below have not been executed on a physical device while creating this project. The steps follow the checked-in project settings and Apple's documentation. Device-only behavior (signing, App Groups, keyboard activation, Apple Translation) remains unverified. Commands actually run are listed in [TESTING.md](TESTING.md).
 
 ## 1. Requirements
 
 | Purpose | Requirement |
 | --- | --- |
-| Open/build app + keyboard | macOS with **Xcode 16.0 or later** (project deployment target is **iOS 18.0**, Swift 5 language mode) |
+| Open/build app + keyboard | macOS with **Xcode 16.0 or later** (project deployment target is **iOS 18.0**, Swift 5 language mode); CI uses Xcode 27.1 |
 | Run app on a device | iPhone/iPad on **iOS 18+**, a physical device (system Translation does not run in the Simulator) |
 | Install on a physical device | An Apple Developer team with the **App Groups** capability for bundle IDs `com.lingokey.app` and `com.lingokey.app.keyboard` (a paid Apple Developer Program membership is the normal way to get this; free personal teams generally do not support App Groups) |
 | Optional core-only validation | Swift 5.9+ toolchain on macOS or Linux (validated here with Swift 6.4.2 on Ubuntu 26.04 under WSL2) |
@@ -51,8 +51,10 @@ The generator scans: `LingoKey/`, `LingoKeyKeyboard/`, `LingoKeyTests/Core/`, `L
 
 ### Simulator expectations
 
-- `SystemTranslationEngine` deliberately returns `.unavailable("Apple's Translation framework doesn't run in the iOS Simulator…")` when built for the Simulator (`#if targetEnvironment(simulator)`). This is an honest capability report, not a bug.
-- The offline phrasebook, SwiftUI screens, and library should still work in a Simulator, but **this project has not been built or run in a Simulator** by its authoring environment. The app and keyboard extension targets declare `TARGETED_DEVICE_FAMILY = "1,2"` and `SUPPORTED_PLATFORMS` defaults (iPhone + iPad); keyboard extension behavior on iPad is unverified.
+- `SystemTranslationEngine` deliberately returns `.unavailable("إطار الترجمة من Apple لا يعمل في محاكي iOS…")` when built for the Simulator (`#if targetEnvironment(simulator)`). This is an honest capability report, not a bug.
+- The offline phrasebook, SwiftUI screens, and library work in a Simulator: the iOS Simulator build and the hosted tests (94 cases) pass in CI. The app and keyboard extension targets declare `TARGETED_DEVICE_FAMILY = "1,2"` (iPhone + iPad); iPad and landscape behavior is still unverified.
+
+The app interface is Arabic (RTL). Translated content keeps its own direction (for example English results stay LTR).
 
 ## 4. Enable the LingoKey keyboard
 
@@ -96,7 +98,7 @@ Full Access does **not** enable any network access in this codebase: no engine i
 
 When **Clipboard suggestions** is enabled in the app **and** Full Access is granted, the keyboard checks the clipboard once when it becomes active. If the clipboard holds new, short-enough text that is not the same as the last handled item, a compact "Translate copied text?" banner appears. It does not translate or insert until you tap; dismissing or typing hides it; the same clipboard content is not suggested again after it has been shown. Nothing is read continuously in the background.
 
-## 6. Running from the command line (examples; untested here)
+## 6. Running from the command line (examples; the Simulator build and tests are verified in CI)
 
 After signing is configured in Xcode:
 
@@ -133,16 +135,16 @@ swift run -c release LingoKeyBench
 
 The iOS-only folders are deliberately not part of `Package.swift`. On Linux, `swift test` validates the cross-platform logic; it cannot compile `LingoKey/`, `LingoKeyKeyboard/`, or `Shared/iOS/`.
 
-## 8. Troubleshooting / first-build expectations
+## 8. Troubleshooting
 
-Because no Xcode build was run during authoring, these are the most likely first-run items to check:
+Device-only items to check:
 
 - **Signing errors**: pick your Team for both app and keyboard targets; App Group must exist on both App IDs. "Provisioning profile doesn't include the com.apple.security.application-groups entitlement" means the App Group is not registered for one of the two bundle IDs.
 - **Keyboard not appearing in Settings**: the containing app must be installed once; confirm the extension target is embedded under the app's `PlugIns` (the generator adds an "Embed App Extensions" copy phase with destination 13 and a target dependency).
 - **Keyboard has no Full Access toggle**: Full Access appears only after the keyboard has been added; the Info.plist sets `RequestsOpenAccess = YES`. If you change it to NO, clipboard and shared-container writes stay unavailable.
 - **Keyboard layout/label issues**: verify on device in portrait + landscape, light + dark appearance, English + Arabic, and with hardware keyboard connected (`needsInputModeSwitchKey` false omits the globe).
 - **System translation unavailable**: must be a physical device, iOS 18+, language pair supported by Apple, and possibly a language download confirmed in the system sheet. The Simulator always reports unavailable by design.
-- **Compiler diagnostics in iOS-only files**: those files were syntax-parsed with the Linux Swift frontend, not typechecked against UIKit/SwiftUI/Translation/NaturalLanguage. Fix any API-signature drift on Xcode 16+.
 - **Regenerated project resets signing**: see the caveat above.
+- **Arabic UI issues**: the interface is RTL by design; report mixed-direction text or truncation with a screenshot. Long Arabic error strings in the keyboard result panel (fixed 112 pt height) may need layout tuning.
 
 If the Xcode build surfaces errors in first-party iOS code, fix them in place; the core logic is covered by the 77 SwiftPM tests that can be re-run with `swift test`.

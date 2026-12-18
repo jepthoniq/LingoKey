@@ -1,71 +1,72 @@
 # GitHub & GitHub Actions
 
-## Status
+## Repository
 
-- The project has **not** been uploaded to GitHub from the authoring environment. The workspace was not a git repository, and no GitHub credentials/remote were available or used.
-- A workflow template is included at `.github/workflows/ios.yml` (inside the `LingoKey/` repo root). **It has not been run on GitHub yet** — the first Actions run on your repository is its first real test. Expect normal CI setup iterations (runner label, Xcode version, simulator selection, signing).
+- Public repository: **https://github.com/jepthoniq/LingoKey**
+- Default branch: `main`
+- Workflow: `.github/workflows/ios.yml`
 
-## 1. Push LingoKey to GitHub
+## Workflow jobs
 
-The repository root must be the `LingoKey/` folder itself so that `LingoKey.xcodeproj`, `Package.swift`, `Shared/`, and `.github/workflows/ios.yml` sit at the repo root.
+Triggered by pushes to `main`, pull requests, and manual `workflow_dispatch`. All jobs run on the
+`xcode-27` runner label (Xcode 27.1, iOS 27.1 Simulator runtime). **No secrets are needed.**
 
-From a machine with Git (for example Git for Windows in the parent folder, or a Mac):
+| Job | What it does | Artifact |
+| --- | --- | --- |
+| `core` | `swift --version`, `swift test`, `swift build -c release --product LingoKeyBench` | none |
+| `ios` | Builds the app + keyboard for `generic/platform=iOS Simulator` with `CODE_SIGNING_ALLOWED=NO`, selects the newest available iPhone Simulator, runs the hosted `LingoKey` test scheme, uploads the result bundle | `LingoKeyTests-xcresult` |
+| `unsigned-ipa` | Archives the app (with the embedded keyboard extension) for `generic/platform=iOS` without code signing, packages the IPA, uploads it | `LingoKey-unsigned-ipa` (zip containing `LingoKey-unsigned.ipa`) |
 
-```bash
-cd LingoKey
-git init -b main
-git add .
-git commit -m "Initial LingoKey project"
-# Option A: GitHub CLI (installed + `gh auth login` done)
-gh repo create LingoKey --private --source=. --remote=origin --push
-# Option B: create an empty repo in the GitHub web UI, then:
-git remote add origin https://github.com/<your-account>/LingoKey.git
-git push -u origin main
-```
+Notes:
 
-Do not commit signing certificates, provisioning profiles, API keys, or your Apple team secrets. The workflow template needs **no secrets** for simulator builds/tests.
+- The `macos-15` label was tried first and queued with no runner assigned; `xcode-27` assigned runners
+  immediately. Change `runs-on:` only if your account's available runner labels change.
+- Simulator builds and tests do not require an Apple team or signing certificates.
+- The unsigned IPA is **not installable as-is**. iOS requires it to be re-signed with a certificate and a
+  provisioning profile before installation.
 
-## 2. What `.github/workflows/ios.yml` does
+## Verified runs
 
-Triggers: pushes to `main`, pull requests, and manual `workflow_dispatch`.
+| Run | Commit | Result |
+| --- | --- | --- |
+| [50279824987](https://github.com/jepthoniq/LingoKey/actions/runs/50279824987) | `5318071` | 3/3 jobs green; 94 hosted test cases passed (77 core + 17 iOS), `** TEST SUCCEEDED **`; archive succeeded |
+| [50281194163](https://github.com/jepthoniq/LingoKey/actions/runs/50281194163) | `8f7af9e` | 3/3 jobs green (core tests, Simulator build + hosted tests, unsigned IPA) |
 
-| Job | Runner | What it runs | Secrets needed |
-| --- | --- | --- | --- |
-| `core` | `macos-15` | `swift --version`, `swift test`, `swift build -c release --product LingoKeyBench` | None |
-| `ios` | `macos-15` | `xcodebuild build` for `generic/platform=iOS Simulator` with `CODE_SIGNING_ALLOWED=NO`; selects the newest available iPhone Simulator via `xcrun simctl ... --json` + Python; runs `xcodebuild test` for the shared `LingoKey` scheme and uploads the `.xcresult` artifact | None |
+Earlier runs `50278020543` (cancelled while queued on `macos-15`) and `50279560526` (first real Xcode
+compile error in `KeyboardViewController.swift`, fixed in `5318071`) are kept in the Actions history.
 
-Notes and likely adjustments:
+## Downloading the unsigned IPA
 
-- **Runner label:** `macos-15` is used because Xcode 16 on macOS 15 ships the iOS 18 SDK required by the project's `IPHONEOS_DEPLOYMENT_TARGET = 18.0`. If GitHub retires or renames that label for your account, change `runs-on:` to an available macOS image label (for example `macos-26` or `macos-latest`) and confirm the job's `xcodebuild -version` prints Xcode 16 or later. GitHub's runner images determine the default Xcode; if you need a specific one, add a step to select it (or use a Xcode-selection action).
-- **No Xcode project signing required for Simulator:** the `ios` job sets `CODE_SIGNING_ALLOWED=NO`. The app's `DEVELOPMENT_TEAM` is empty in the generated project; Simulator builds don't need a team. If `xcodebuild test` complains about signing for the hosted test app on your runner image, remove `CODE_SIGNING_ALLOWED=NO` from the test step (Simulator usually ad-hoc signs without a team) or set `CODE_SIGN_STYLE=Manual`/`CODE_SIGN_IDENTITY=""`.
-- **Core job on macOS:** `Package.swift` compiles only `Shared/Core` and `LingoKeyTests/Core` plus the benchmark; it never compiles UIKit/SwiftUI/iOS files.
-- **The iOS job has never run.** The iOS-only sources have only been syntax-parsed on Linux. The first GitHub Actions run will be the first Xcode compile of the app, keyboard extension, and iOS tests. Fix compile errors in the repository and re-run.
-- **Simulator expectations:** `SystemTranslationEngineTests.testSimulatorReportsExplicitUnavailability` expects `.unavailable` on Simulator, which matches the implemented behavior. `NaturalLanguageDetector` tests need the Simulator runtime's NaturalLanguage support (normally present). The phrasebook resources are copied into both the app and extension bundles and into the hosted test bundle's host app.
-- **Artifact:** the test job uploads `LingoKeyTests.xcresult` to the workflow run's Artifacts section (available even on failure if produced). Download it and open in Xcode's result browser to inspect failures.
+1. Open https://github.com/jepthoniq/LingoKey/actions and select the latest green run.
+2. Download `LingoKey-unsigned-ipa` from the run's **Artifacts** section (GitHub requires being signed in).
+3. Unzip it. Inside is `LingoKey-unsigned.ipa` (`Payload/LingoKey.app` with the embedded
+   `PlugIns/LingoKeyKeyboard.appex`).
+4. Re-sign it with your own Apple certificate and a provisioning profile for both bundle IDs
+   (`com.lingokey.app` and `com.lingokey.app.keyboard`) plus the App Group `group.com.lingokey.app`,
+   then install it (for example with Apple Configurator, Xcode's Devices window, or another signing tool
+   you trust). Free Apple IDs generally **cannot** provision App Groups.
+5. Alternatively, build and sign directly in Xcode on a Mac (see [SETUP.md](SETUP.md)).
 
-## 3. Building an installable app for a physical iPhone via Actions
+## Enabling the keyboard on iPhone
 
-The included workflow builds **for Simulator**, not a signed device `.ipa`. Installing on a device requires Apple code signing:
+1. Install the app (signed build).
+2. Open **Settings → General → Keyboard → Keyboards → Add New Keyboard…**.
+3. Choose **LingoKey**.
+4. Tap **LingoKey** in the Keyboards list and turn on **Allow Full Access** only if you want clipboard
+   suggestions or keyboard-to-app shared history. Typing and phrasebook translation work without it.
+5. In any app, tap a text field, then use the globe key (or long-press the globe) to switch to **LingoKey**.
 
-1. A paid **Apple Developer Program** team (the App Groups capability on both `com.lingokey.app` and `com.lingokey.app.keyboard` is required by the entitlements; free personal teams generally cannot provision App Groups).
-2. Register/confirm the App IDs and App Group `group.com.lingokey.app` in your developer account, and create development (or distribution) provisioning profiles for both bundle IDs.
-3. Store in GitHub Actions secrets (never commit):
-   - Apple Distribution / Development certificate `.p12` (base64) and its password
-   - provisioning profile(s) (base64)
-   - your Team ID
-4. Add a macOS job that:
-   - decodes the `.p12` and imports it into a temporary keychain (`security create-keychain`, `security import`, `security set-key-partition-list`);
-   - decodes profiles into `~/Library/MobileDevice/Provisioning Profiles/`;
-   - runs `xcodebuild archive -project LingoKey.xcodeproj -scheme LingoKey -configuration Release -destination 'generic/platform=iOS' -archivePath build/LingoKey.xcarchive DEVELOPMENT_TEAM="$TEAM_ID" CODE_SIGN_STYLE=Manual ...`;
-   - exports with an `ExportOptions.plist` (`xcodebuild -exportArchive -archivePath build/LingoKey.xcarchive -exportPath build/export -exportOptionsPlist ExportOptions.plist`) producing an `.ipa` artifact;
-   - optionally uploads to TestFlight with an App Store Connect API key (fastlane or `xcrun altool`/`notarytool` as applicable).
-5. Check your Apple agreements for whether automated cloud signing/notarization is permitted for your account.
+## Signed device builds via Actions (optional)
 
-This signing workflow is intentionally **not** included as an active YAML file because it cannot be tested without your certificates/team and account-specific identifiers. If you prefer, you can also download the simulator/CI-built source on a Mac and use Xcode's automatic signing with your team locally, or run the archive on a self-hosted Mac runner.
+The workflow intentionally does **not** contain signing secrets. To produce an installable signed IPA
+in CI you would need:
 
-## 4. Before your first CI run
+1. A paid **Apple Developer Program** team (App Groups require a provisioning profile that supports
+   them; free personal teams generally cannot).
+2. Apple Distribution/Development certificate `.p12` (base64) and password, provisioning profiles for
+   both bundle IDs (base64), and the Team ID stored as GitHub Actions secrets.
+3. Additional workflow steps that import the certificate into a temporary keychain, install the
+   profiles, run `xcodebuild archive` with `DEVELOPMENT_TEAM`/`CODE_SIGN_STYLE=Manual`, export the IPA
+   with an `ExportOptions.plist`, and optionally upload to TestFlight.
 
-- [ ] Push `LingoKey/` as the repo root (check `.github/workflows/ios.yml` appears in GitHub's Actions tab).
-- [ ] Ensure GitHub Actions is enabled for the repository.
-- [ ] Open the workflow run; check `xcodebuild -version` and fix any first-compile errors reported.
-- [ ] Optionally add a branch protection rule requiring `core` and `ios` to pass.
+Until that exists, the CI artifact is unsigned and device installation requires local re-signing.

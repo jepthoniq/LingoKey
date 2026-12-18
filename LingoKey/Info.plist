@@ -29,6 +29,8 @@
 		<key>UIApplicationSupportsMultipleScenes</key>
 		<false/>
 	</dict>
+	<key>NSHumanReadableCopyright</key>
+	<string>© 2026 Hussein Ali Al-Jabouri / حسين علي الجبوري</string>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
 	<key>UILaunchScreen</key>

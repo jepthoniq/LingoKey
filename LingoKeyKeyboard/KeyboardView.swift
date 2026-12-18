@@ -166,19 +166,19 @@ final class KeyboardView: UIView {
             if spec.kind == .shift {
                 if language == .arabic {
                     button.accessibilityLabel = page == .arabicDiacritics
-                        ? "Back to Arabic letters"
-                        : "Arabic diacritics and hamza"
+                        ? "العودة إلى الحروف العربية"
+                        : "الحركات والهمزات العربية"
                 } else {
                     switch shiftState {
-                    case .locked: button.accessibilityLabel = "Caps lock on"
-                    case .oneShot: button.accessibilityLabel = "Shift active"
+                    case .locked: button.accessibilityLabel = "قفل الأحرف الكبيرة مفعّل"
+                    case .oneShot: button.accessibilityLabel = "Shift مفعّل"
                     case .off: button.accessibilityLabel = "Shift"
                     }
                 }
             } else if spec.kind == .layoutSwitch {
                 button.accessibilityLabel = language == .english
-                    ? "Switch to Arabic keyboard"
-                    : "Switch to English keyboard"
+                    ? "التبديل إلى لوحة المفاتيح العربية"
+                    : "التبديل إلى لوحة المفاتيح الإنجليزية"
             }
 
             placed.append((button, spec))

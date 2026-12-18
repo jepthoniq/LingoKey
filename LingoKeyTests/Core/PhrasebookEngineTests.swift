@@ -113,7 +113,7 @@ final class PhrasebookEngineTests: XCTestCase {
                 _ = try await engine.translate(request("Hello", "en", "ar", style: style))
                 XCTFail("Expected styleUnsupported for \(style)")
             } catch let error as TranslationError {
-                XCTAssertEqual(error, .styleUnsupported(style: style, engineName: "Offline Phrasebook"))
+                XCTAssertEqual(error, .styleUnsupported(style: style, engineName: "كتاب العبارات دون اتصال"))
             }
         }
     }
@@ -150,7 +150,7 @@ final class PhrasebookEngineTests: XCTestCase {
     func testMissingResourceReportsUnavailableInsteadOfCrashing() async {
         let engine = OfflinePhrasebookEngine(loader: { throw PhrasebookError.resourceMissing })
         let availability = await engine.availability()
-        XCTAssertEqual(availability, .unavailable("The bundled phrasebook could not be loaded."))
+        XCTAssertEqual(availability, .unavailable("تعذّر تحميل كتاب العبارات المضمّن."))
         do {
             _ = try await engine.translate(request("Hello", "en", "ar"))
             XCTFail("Expected engineUnavailable")

@@ -257,39 +257,43 @@ public enum TranslationError: Error, Equatable, LocalizedError, Sendable {
     public var errorDescription: String? {
         switch self {
         case .emptyText:
-            return "Enter some text to translate."
+            return "أدخل نصًا للترجمة."
         case .textTooLong(let max):
-            return "Text is longer than the \(max)-character limit for one translation."
+            return "النص أطول من الحد المسموح (\(max) حرفًا) لترجمة واحدة."
         case .sameLanguage:
-            return "The source and target languages are the same."
+            return "لغة المصدر ولغة الهدف متطابقتان."
         case .languageNotDetected:
-            return "Could not detect the language reliably. Choose the source language manually."
+            return "تعذّر تحديد اللغة بثقة. اختر لغة المصدر يدويًا."
         case .unsupportedLanguagePair(let source, let target):
-            return "No installed engine supports \(source) to \(target)."
+            let sourceName = TranslationLanguage.language(for: source)?.arabicName ?? source
+            let targetName = TranslationLanguage.language(for: target)?.arabicName ?? target
+            return "لا يوجد محرك مثبّت يدعم الترجمة من \(sourceName) إلى \(targetName)."
         case .noEngineAvailable(let source, let target):
-            return "No translation engine is currently available for \(source) to \(target). Check Models for engine status."
+            let sourceName = TranslationLanguage.language(for: source)?.arabicName ?? source
+            let targetName = TranslationLanguage.language(for: target)?.arabicName ?? target
+            return "لا يتوفر محرك ترجمة حاليًا للترجمة من \(sourceName) إلى \(targetName). تحقق من شاشة النماذج لحالة المحركات."
         case .noKeyboardEngine:
-            return "Translation isn't available inside the keyboard. Open LingoKey to translate, or use the offline phrasebook for exact phrases."
+            return "الترجمة غير متاحة داخل لوحة المفاتيح. افتح LingoKey للترجمة، أو استخدم كتاب العبارات دون اتصال للعبارات المحددة."
         case .engineUnavailable(_, let reason):
             return reason
         case .styleUnsupported(let style, let engine):
-            return "\(style.displayName) style isn't available from \(engine). Choose Natural style or switch engine."
+            return "نمط \(style.displayName) غير متاح من \(engine). اختر النمط «طبيعي» أو بدّل المحرك."
         case .phraseNotFound:
-            return "This phrase isn't in the offline phrasebook. The phrasebook only knows a small set of exact phrases."
+            return "هذه العبارة غير موجودة في كتاب العبارات دون اتصال. يحتوي كتاب العبارات على مجموعة صغيرة فقط من العبارات المحددة."
         case .engineFailed(let message):
             return message
         case .cancelled:
-            return "Translation was cancelled."
+            return "أُلغيت الترجمة."
         case .stale:
-            return "This translation was replaced by a newer request."
+            return "استُبدلت هذه الترجمة بطلب أحدث."
         case .timedOut:
-            return "Translation took too long and was stopped."
+            return "استغرقت الترجمة وقتًا طويلًا وتم إيقافها."
         case .systemSessionRequired:
-            return "This engine is driven by the in-app system translation session."
+            return "هذا المحرك يعمل عبر جلسة الترجمة النظامية داخل التطبيق."
         case .systemTranslationUnavailable(let reason):
             return reason
         case .clipboardUnavailable:
-            return "Clipboard access isn't available. Full Access may be required for clipboard features."
+            return "الوصول إلى الحافظة غير متاح. قد يلزم تفعيل الوصول الكامل لميزات الحافظة."
         case .downloadFailed(let message):
             return message
         }
@@ -301,11 +305,11 @@ public enum TranslationError: Error, Equatable, LocalizedError, Sendable {
 public extension TranslationStyle {
     var displayName: String {
         switch self {
-        case .natural: return "Natural"
-        case .casual: return "Casual"
-        case .formal: return "Formal"
-        case .slang: return "Slang"
-        case .literal: return "Literal"
+        case .natural: return "طبيعي"
+        case .casual: return "عامّي"
+        case .formal: return "رسمي"
+        case .slang: return "مصطلحات"
+        case .literal: return "حرفي"
         }
     }
 }

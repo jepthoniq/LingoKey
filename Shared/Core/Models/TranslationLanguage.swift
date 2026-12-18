@@ -54,6 +54,28 @@ public struct TranslationLanguage: Codable, Hashable, Identifiable, Sendable {
         nativeName == englishName ? englishName : "\(englishName) (\(nativeName))"
     }
 
+    /// Arabic label used by the Arabic-first app interface. Kept separate from
+    /// `englishName` so search and technical identifiers stay stable.
+    public var arabicName: String {
+        switch id {
+        case "en": return "الإنجليزية"
+        case "ar": return "العربية الفصحى"
+        case "ar-IQ": return "العربية العراقية (تجريبية)"
+        case "fr": return "الفرنسية"
+        case "de": return "الألمانية"
+        case "es": return "الإسبانية"
+        case "tr": return "التركية"
+        case "ru": return "الروسية"
+        case "zh-Hans": return "الصينية المبسطة"
+        case "ja": return "اليابانية"
+        case "ko": return "الكورية"
+        case "it": return "الإيطالية"
+        case "pt": return "البرتغالية"
+        case "hi": return "الهندية"
+        default: return nativeName
+        }
+    }
+
     /// English, Modern Standard Arabic, and a small experimental Iraqi Arabic
     /// profile. Other languages are listed so users can search and understand
     /// what the system engine may offer, but only engines decide availability.

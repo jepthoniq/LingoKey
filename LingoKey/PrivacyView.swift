@@ -22,32 +22,32 @@ struct PrivacyView: View {
             .padding(.bottom, 28)
         }
         .background(ScreenBackground())
-        .navigationTitle("Privacy & Data")
+        .navigationTitle("الخصوصية والبيانات")
         .navigationBarTitleDisplayMode(.inline)
-        .confirmationDialog("Clear all history?", isPresented: $showClearHistory, titleVisibility: .visible) {
-            Button("Clear history", role: .destructive) {
+        .confirmationDialog("مسح كل السجل؟", isPresented: $showClearHistory, titleVisibility: .visible) {
+            Button("مسح السجل", role: .destructive) {
                 model.clearHistory()
-                statusMessage = "History cleared."
+                statusMessage = "تم مسح السجل."
             }
-            Button("Cancel", role: .cancel) {}
+            Button("إلغاء", role: .cancel) {}
         }
-        .confirmationDialog("Clear all favorites?", isPresented: $showClearFavorites, titleVisibility: .visible) {
-            Button("Clear favorites", role: .destructive) {
+        .confirmationDialog("مسح كل المفضلة؟", isPresented: $showClearFavorites, titleVisibility: .visible) {
+            Button("مسح المفضلة", role: .destructive) {
                 model.clearFavorites()
-                statusMessage = "Favorites cleared."
+                statusMessage = "تم مسح المفضلة."
             }
-            Button("Cancel", role: .cancel) {}
+            Button("إلغاء", role: .cancel) {}
         }
-        .confirmationDialog("Delete all local translation data?", isPresented: $showDeleteAll, titleVisibility: .visible) {
-            Button("Delete history, favorites & cache", role: .destructive) {
+        .confirmationDialog("حذف كل بيانات الترجمة المحلية؟", isPresented: $showDeleteAll, titleVisibility: .visible) {
+            Button("حذف السجل والمفضلة والذاكرة المؤقتة", role: .destructive) {
                 Task {
                     await model.deleteAllLocalData()
-                    statusMessage = "History, favorites, and the in-memory cache were deleted. Your settings were kept."
+                    statusMessage = "تم حذف السجل والمفضلة والذاكرة المؤقتة. احتُفظ بإعداداتك."
                 }
             }
-            Button("Cancel", role: .cancel) {}
+            Button("إلغاء", role: .cancel) {}
         } message: {
-            Text("This removes saved history, favorites, and the in-memory translation cache on this device. It does not change your settings.")
+            Text("سيحذف هذا السجل المحفوظ والمفضلة وذاكرة الترجمة المؤقتة على هذا الجهاز. لا يغيّر إعداداتك.")
         }
     }
 
@@ -55,76 +55,76 @@ struct PrivacyView: View {
 
     private var summaryCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("Private by default", systemImage: "lock.shield.fill")
+            Label("خاص افتراضيًا", systemImage: "lock.shield.fill")
                 .font(.headline)
                 .foregroundStyle(Brand.accent)
-            bullet("No keystroke collection. What you type goes to the app you're typing in, plus the text immediately before the cursor is read only when you tap Translate in the LingoKey keyboard.")
-            bullet("No logging of raw text, clipboard contents, or translations. LingoKey has no analytics SDK, no crash-reporting SDK, no ads, and no accounts.")
-            bullet("No LingoKey server. LingoKey operates no backend and sells no paid API, subscription, or in-app purchase.")
-            bullet("User-initiated only. LingoKey doesn't translate while you type; you tap Translate.")
+            bullet("لا جمع لضغطات المفاتيح. ما تكتبه يذهب إلى التطبيق الذي تكتب فيه، ويُقرأ النص الذي يسبق المؤشر فقط عند الضغط على «ترجمة» في لوحة مفاتيح LingoKey.")
+            bullet("لا تسجيل للنص الخام أو محتوى الحافظة أو الترجمات. لا يملك LingoKey حزمة تحليلات أو تقارير أعطال أو إعلانات أو حسابات.")
+            bullet("لا خادم LingoKey. لا يشغّل LingoKey أي خدمة خلفية ولا يبيع واجهة برمجة مدفوعة أو اشتراكًا أو شراءً داخل التطبيق.")
+            bullet("بمبادرة المستخدم فقط. لا يترجم LingoKey أثناء الكتابة؛ أنت تضغط «ترجمة».")
         }
         .card()
     }
 
     private var storageCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("What is stored on this device", systemImage: "internaldrive")
+            Label("ما يُخزَّن على هذا الجهاز", systemImage: "internaldrive")
                 .font(.headline)
-            bullet("Settings: source/target language, tone, auto-detect, history opt-in, clipboard suggestion opt-in, haptics, preferred engine, and welcome status. Stored in the shared App Group preferences.")
-            bullet("History (opt-in, default off): up to \(TranslationLimits.historyLimit) recent translations, stored in a local JSON file. Includes the source and translated text, language IDs, engine name, quality, and timestamp.")
-            bullet("Favorites: only translations you explicitly favorite. Stored in the same local JSON file.")
-            bullet("In-memory cache: up to 16 in-memory results to avoid recomputing identical requests; cleared on memory warnings, on app relaunch, or from Settings.")
-            bullet("No dates, contacts, location, identifiers, or usage analytics are collected.")
+            bullet("الإعدادات: لغة المصدر والهدف والنبرة والكشف التلقائي وتفعيل السجل وتفعيل اقتراحات الحافظة والردود اللمسية والمحرك المفضل وحالة الترحيب. تُخزَّن في تفضيلات مجموعة التطبيقات المشتركة.")
+            bullet("السجل (اختياري، متوقف افتراضيًا): حتى \(TranslationLimits.historyLimit) ترجمة حديثة، في ملف JSON محلي. يشمل النص المصدر والمترجم ومعرّفات اللغات واسم المحرك والجودة والوقت.")
+            bullet("المفضلة: فقط الترجمات التي تفضّلها صراحةً. تُخزَّن في الملف المحلي نفسه.")
+            bullet("ذاكرة مؤقتة: حتى 16 نتيجة في الذاكرة لتجنب إعادة حساب الطلبات المتطابقة؛ تُفرَّغ عند تحذير الذاكرة أو إعادة تشغيل التطبيق أو من الإعدادات.")
+            bullet("لا تُجمع التواريخ أو جهات الاتصال أو الموقع أو المعرّفات أو تحليلات الاستخدام.")
         }
         .card()
     }
 
     private var clipboardCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("Clipboard", systemImage: "doc.on.clipboard")
+            Label("الحافظة", systemImage: "doc.on.clipboard")
                 .font(.headline)
-            bullet("Clipboard suggestions are off by default. When you turn them on and allow Full Access, the keyboard reads the clipboard once when it becomes active, to decide whether to show a compact \"Translate copied text?\" suggestion.")
-            bullet("LingoKey never monitors the clipboard in the background. It doesn't read the clipboard while keys are being typed.")
-            bullet("The suggestion is never auto-translated or auto-inserted; it waits for your tap. Identical clipboard content is de-duplicated using a salted local fingerprint and isn't suggested repeatedly.")
-            bullet("The toolbar clipboard button reads the clipboard only when you tap it. Clipboard text is never logged or added to history just for reading it.")
+            bullet("اقتراحات الحافظة متوقفة افتراضيًا. عند تفعيلها والسماح بالوصول الكامل، تقرأ لوحة المفاتيح الحافظة مرة واحدة عند تفعيلها لتقرر عرض اقتراح مختصر «ترجمة النص المنسوخ؟».")
+            bullet("لا يراقب LingoKey الحافظة في الخلفية أبدًا. ولا يقرأها أثناء كتابة المفاتيح.")
+            bullet("لا يُترجم الاقتراح أو يُدرج تلقائيًا؛ ينتظر ضغطتك. يُستبعد محتوى الحافظة المتطابق عبر بصمة محلية مملّحة فلا يُقترح مرارًا.")
+            bullet("زر الحافظة في الشريط يقرأ الحافظة فقط عند ضغطه. لا يُسجَّل نص الحافظة ولا يُضاف إلى السجل لمجرد قراءته.")
         }
         .card()
     }
 
     private var fullAccessCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("What Full Access is used for", systemImage: "key")
+            Label("فيمَ يُستخدم الوصول الكامل", systemImage: "key")
                 .font(.headline)
-            bullet("Without Full Access: the keyboard can type in English and Arabic, use its built-in layouts, read shared settings, and translate exact phrases with the bundled offline phrasebook. The system gives extensions read-only access to shared app containers and no network access.")
-            bullet("With Full Access: the keyboard can write shared history to the App Group container and read the clipboard for the optional features above. LingoKey uses no network access in the keyboard.")
-            bullet("If Full Access is off, clipboard buttons show a clear message instead of failing silently, and keyboard history saves are skipped. Everything essential still works.")
+            bullet("دون الوصول الكامل: تستطيع لوحة المفاتيح الكتابة بالإنجليزية والعربية، واستخدام تخطيطاتها، وقراءة الإعدادات المشتركة، وترجمة العبارات المحددة بكتاب العبارات دون اتصال. يمنح النظام للإضافات وصولًا للقراءة فقط إلى حاويات التطبيق المشتركة ودون شبكة.")
+            bullet("مع الوصول الكامل: تستطيع لوحة المفاتيح كتابة السجل المشترك في حاوية مجموعة التطبيقات وقراءة الحافظة للميزات الاختيارية أعلاه. لا يستخدم LingoKey أي وصول شبكي في لوحة المفاتيح.")
+            bullet("إذا كان الوصول الكامل متوقفًا، تعرض أزرار الحافظة رسالة واضحة بدلًا من الفشل الصامت، وتُتخطى عمليات حفظ السجل من لوحة المفاتيح. كل الأساسيات تظل تعمل.")
         }
         .card()
     }
 
     private var systemTranslationCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("Apple Translation in the app", systemImage: "sparkles")
+            Label("ترجمة Apple في التطبيق", systemImage: "sparkles")
                 .font(.headline)
-            bullet("When Apple Translation is used, the LingoKey app hands the text to Apple's system Translation framework. LingoKey doesn't operate a translation server and adds no tracking.")
-            bullet("Language pairs and downloads are managed by iOS. Availability is checked live, and unavailable pairs or Simulators are reported honestly. Apple's handling of system translation is governed by Apple's terms and iOS settings.")
-            bullet("The keyboard extension never uses Apple Translation, never makes network requests, and never downloads models.")
+            bullet("عند استخدام ترجمة Apple، يسلّم تطبيق LingoKey النص إلى إطار الترجمة النظامي من Apple. لا يشغّل LingoKey خادم ترجمة ولا يضيف تتبّعًا.")
+            bullet("أزواج اللغات والتنزيلات يديرها iOS. يُتحقق من التوفر مباشرةً، وتُبلَّغ الأزواج غير المتاحة أو المحاكي بصدق. يخضع تعامل Apple مع الترجمة النظامية لشروط Apple وإعدادات iOS.")
+            bullet("إضافة لوحة المفاتيح لا تستخدم ترجمة Apple أبدًا، ولا تجري طلبات شبكة، ولا تنزّل نماذج.")
         }
         .card()
     }
 
     private var controlsCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("Your controls", systemImage: "trash")
+            Label("أدواتك", systemImage: "trash")
                 .font(.headline)
-            Text("History: \(model.history.count) saved · Favorites: \(model.favorites.count) saved")
+            Text("السجل: \(model.history.count) محفوظ · المفضلة: \(model.favorites.count) محفوظ")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             HStack(spacing: 8) {
                 Button(role: .destructive) {
                     showClearHistory = true
                 } label: {
-                    Text("Delete history")
+                    Text("حذف السجل")
                         .font(.footnote.weight(.semibold))
                         .frame(maxWidth: .infinity)
                 }
@@ -134,7 +134,7 @@ struct PrivacyView: View {
                 Button(role: .destructive) {
                     showClearFavorites = true
                 } label: {
-                    Text("Delete favorites")
+                    Text("حذف المفضلة")
                         .font(.footnote.weight(.semibold))
                         .frame(maxWidth: .infinity)
                 }
@@ -144,7 +144,7 @@ struct PrivacyView: View {
             Button(role: .destructive) {
                 showDeleteAll = true
             } label: {
-                Label("Delete history, favorites & cache", systemImage: "trash.fill")
+                Label("حذف السجل والمفضلة والذاكرة المؤقتة", systemImage: "trash.fill")
                     .font(.footnote.weight(.semibold))
                     .frame(maxWidth: .infinity)
             }
@@ -155,7 +155,7 @@ struct PrivacyView: View {
                     .foregroundStyle(Brand.accent)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Text("Settings and the bundled phrasebook are not deleted by these actions. Deleting data on one device doesn't affect any other device because nothing is synced.")
+            Text("لا تحذف هذه الإجراءات الإعدادات أو كتاب العبارات المضمّن. حذف البيانات على جهاز لا يؤثر على جهاز آخر لأنه لا تتم مزامنة أي شيء.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

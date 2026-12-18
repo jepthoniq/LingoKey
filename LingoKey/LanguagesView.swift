@@ -23,18 +23,18 @@ struct LanguagesView: View {
                 Button {
                     swapLanguages()
                 } label: {
-                    Label("Swap source and target", systemImage: "arrow.left.arrow.right")
+                    Label("تبديل المصدر والهدف", systemImage: "arrow.left.arrow.right")
                 }
-                Toggle("Auto-detect source", isOn: autoDetectBinding)
-                Picker("Tone", selection: styleBinding) {
+                Toggle("الكشف التلقائي عن المصدر", isOn: autoDetectBinding)
+                Picker("النبرة", selection: styleBinding) {
                     ForEach(TranslationStyle.allCases) { style in
                         Text(style.displayName).tag(style)
                     }
                 }
             } header: {
-                Text("Current direction")
+                Text("الاتجاه الحالي")
             } footer: {
-                Text("Auto-detect uses Apple's NaturalLanguage framework on device. It never auto-detects Iraqi Arabic; select Iraqi Arabic explicitly. Tones other than Natural are rejected honestly by engines that don't support them.")
+                Text("يستخدم الكشف التلقائي إطار NaturalLanguage من Apple على الجهاز. لا يكتشف العربية العراقية تلقائيًا أبدًا؛ اخترها صراحةً. الأنماط غير «طبيعي» يرفضها المحركون التي لا تدعمها بصراحة.")
             }
 
             Section {
@@ -42,33 +42,33 @@ struct LanguagesView: View {
                     languageRow(language)
                 }
             } header: {
-                Text("Language catalog")
+                Text("قائمة اللغات")
             } footer: {
-                Text("Being listed here is not a support promise. The offline phrasebook covers English, Modern Standard Arabic, and a small experimental Iraqi Arabic phrase set. Apple Translation support depends on the pair, device, and iOS-managed downloads, and is checked at runtime in the app (physical devices only). Keyboard typing layouts are available for English and Arabic.")
+                Text("الإدراج هنا ليس وعدًا بالدعم. يغطي كتاب العبارات دون اتصال الإنجليزية والعربية الفصحى ومجموعة صغيرة تجريبية من العربية العراقية. يعتمد دعم ترجمة Apple على الزوج والجهاز والتنزيلات التي يديرها iOS، ويُتحقق منه وقت التشغيل في التطبيق (على الأجهزة الفعلية فقط). تخطيطات الكتابة في لوحة المفاتيح متاحة للإنجليزية والعربية.")
             }
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(ScreenBackground())
-        .navigationTitle("Languages")
-        .searchable(text: $searchText, prompt: "Search languages")
+        .navigationTitle("اللغات")
+        .searchable(text: $searchText, prompt: "ابحث في اللغات")
     }
 
     // MARK: Controls
 
     private var sourcePicker: some View {
-        Picker("Source", selection: sourceBinding) {
-            Text("Auto-detect").tag("__auto__")
+        Picker("المصدر", selection: sourceBinding) {
+            Text("الكشف التلقائي").tag("__auto__")
             ForEach(TranslationLanguage.catalog) { language in
-                Text(language.displayName).tag(language.id)
+                Text(language.arabicName).tag(language.id)
             }
         }
     }
 
     private var targetPicker: some View {
-        Picker("Target", selection: targetBinding) {
+        Picker("الهدف", selection: targetBinding) {
             ForEach(TranslationLanguage.catalog) { language in
-                Text(language.displayName).tag(language.id)
+                Text(language.arabicName).tag(language.id)
             }
         }
     }
@@ -149,10 +149,10 @@ struct LanguagesView: View {
 
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
-                    Text(language.englishName)
+                    Text(language.arabicName)
                         .font(.subheadline.weight(.semibold))
                     if language.isExperimental {
-                        Text("EXPERIMENTAL")
+                        Text("تجريبية")
                             .font(.caption2.weight(.bold))
                             .foregroundStyle(.purple)
                             .padding(.horizontal, 6)
@@ -160,7 +160,7 @@ struct LanguagesView: View {
                             .background(Color.purple.opacity(0.12), in: Capsule())
                     }
                 }
-                Text("\(language.nativeName) · \(language.bcp47) · \(language.direction == .rtl ? "RTL" : "LTR")")
+                Text("\(language.nativeName) · \(language.bcp47) · \(language.direction == .rtl ? "يمين إلى يسار" : "يسار إلى يمين")")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Text(supportLine(for: language))
@@ -175,18 +175,18 @@ struct LanguagesView: View {
     private func supportLine(for language: TranslationLanguage) -> String {
         var tags: [String] = []
         if language.phrasebookIdentifier != nil {
-            tags.append(language.isExperimental ? "Phrasebook: experimental exact phrases" : "Phrasebook: exact phrases")
+            tags.append(language.isExperimental ? "كتاب العبارات: عبارات محددة تجريبية" : "كتاب العبارات: عبارات محددة")
         }
         if language.appleLanguageIdentifier != nil {
-            tags.append("Apple Translation: checked per pair")
+            tags.append("ترجمة Apple: تُتحقق لكل زوج")
         }
         if language.id == "en" {
-            tags.append("English typing layout")
+            tags.append("تخطيط كتابة إنجليزي")
         } else if language.id == "ar" || language.id == "ar-IQ" {
-            tags.append("Arabic typing layout")
+            tags.append("تخطيط كتابة عربي")
         }
         if tags.isEmpty {
-            tags.append("Listed only; no engine claims support yet")
+            tags.append("مدرجة فقط؛ لا يدّعي أي محرك دعمها بعد")
         }
         return tags.joined(separator: " · ")
     }

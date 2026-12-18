@@ -17,6 +17,7 @@ struct RootView: View {
             }
         }
         .tint(Brand.accent)
+        .environment(\.layoutDirection, .rightToLeft)
         .animation(.easeInOut(duration: 0.25), value: model.settings.hasCompletedOnboarding)
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)) { _ in
             Task { await model.handleMemoryWarning() }
@@ -31,35 +32,35 @@ struct MainTabView: View {
                 HomeView()
             }
             .tabItem {
-                Label("Translate", systemImage: "character.bubble")
+                Label("ترجمة", systemImage: "character.bubble")
             }
 
             NavigationStack {
                 LanguagesView()
             }
             .tabItem {
-                Label("Languages", systemImage: "globe")
+                Label("اللغات", systemImage: "globe")
             }
 
             NavigationStack {
                 ModelsView()
             }
             .tabItem {
-                Label("Models", systemImage: "shippingbox")
+                Label("النماذج", systemImage: "shippingbox")
             }
 
             NavigationStack {
                 LibraryView()
             }
             .tabItem {
-                Label("Library", systemImage: "bookmark")
+                Label("المكتبة", systemImage: "bookmark")
             }
 
             NavigationStack {
                 SettingsView()
             }
             .tabItem {
-                Label("Settings", systemImage: "gearshape")
+                Label("الإعدادات", systemImage: "gearshape")
             }
         }
     }

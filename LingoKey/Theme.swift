@@ -15,11 +15,11 @@ enum Brand {
     static func qualityLabel(_ quality: TranslationQuality) -> String {
         switch quality {
         case .general:
-            return "General translation"
+            return "ترجمة عامة"
         case .phrasebookOnly:
-            return "Limited · exact phrases only"
+            return "محدودة · عبارات محددة فقط"
         case .experimental:
-            return "Experimental · unverified dialect"
+            return "تجريبية · لهجة غير مُتحقَّق منها"
         }
     }
 
@@ -37,26 +37,26 @@ enum Brand {
     static func noticeText(_ notice: TranslationNotice) -> String {
         switch notice {
         case .phrasebookLimited:
-            return "Offline phrasebook: exact curated phrases only — not general-purpose translation."
+            return "كتاب العبارات دون اتصال: عبارات مُختارة محددة فقط — ليست ترجمة عامة."
         case .iraqiExperimental:
-            return "Iraqi Arabic is experimental and has not been validated by native speakers."
+            return "العربية العراقية تجريبية ولم يتحقق منها متحدثون أصليون."
         case .systemNeedsDownload:
-            return "iOS needs to download this language pair. The system may present the download when you translate."
+            return "يحتاج iOS إلى تنزيل زوج اللغات هذا. قد يعرض النظام التنزيل عند الترجمة."
         case .detectedApproximately:
-            return "The source language was auto-detected. Choose it manually if the result looks wrong."
+            return "تم تخمين لغة المصدر تلقائيًا. اخترها يدويًا إذا بدت النتيجة خاطئة."
         case .systemEngineOnDevice:
-            return "This result came from the system translation framework."
+            return "هذه النتيجة من إطار الترجمة النظامي."
         }
     }
 
     static func availabilityLabel(_ availability: EngineAvailability) -> String {
         switch availability {
         case .ready:
-            return "Ready"
+            return "جاهز"
         case .needsDownload(let reason):
-            return "Needs iOS download · \(reason)"
+            return "يحتاج تنزيلًا من iOS · \(reason)"
         case .unavailable(let reason):
-            return "Unavailable · \(reason)"
+            return "غير متاح · \(reason)"
         }
     }
 
@@ -72,12 +72,13 @@ enum Brand {
     }
 
     static func formatBytes(_ bytes: Int64?) -> String {
-        guard let bytes else { return "Size unavailable" }
+        guard let bytes else { return "الحجم غير متاح" }
         return ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
     }
 
     static func relativeDate(_ date: Date) -> String {
         let formatter = RelativeDateTimeFormatter()
+        formatter.locale = Locale(identifier: "ar")
         formatter.unitsStyle = .abbreviated
         return formatter.localizedString(for: date, relativeTo: Date())
     }

@@ -12,16 +12,16 @@ public final class SystemTranslationEngine: TranslationEngine, @unchecked Sendab
     public static let engineID = "apple.translation"
 
     public let id: String = SystemTranslationEngine.engineID
-    public let displayName: String = "Apple Translation (system)"
+    public let displayName: String = "ترجمة Apple (النظام)"
     public let kind: EngineKind = .system
     public let isOffline: Bool = false
-    public let engineDescription: String = "General-purpose translation provided by iOS 18+ inside the LingoKey app. Availability depends on the language pair and iOS-managed language downloads. Not available in the keyboard extension or in the iOS Simulator."
+    public let engineDescription: String = "ترجمة عامة يوفّرها iOS 18+ داخل تطبيق LingoKey. يعتمد التوفر على زوج اللغات وتنزيلات اللغة التي يديرها iOS. غير متاحة في إضافة لوحة المفاتيح أو في محاكي iOS."
 
     public init() {}
 
     public func availability() async -> EngineAvailability {
         #if targetEnvironment(simulator)
-        return .unavailable("Apple's Translation framework doesn't run in the iOS Simulator. Use a physical device to test system translation.")
+        return .unavailable("إطار الترجمة من Apple لا يعمل في محاكي iOS. استخدم جهازًا فعليًا لاختبار ترجمة النظام.")
         #else
         return .ready
         #endif
@@ -29,11 +29,11 @@ public final class SystemTranslationEngine: TranslationEngine, @unchecked Sendab
 
     public func availability(for pair: LanguagePair) async -> EngineAvailability {
         #if targetEnvironment(simulator)
-        return .unavailable("Apple's Translation framework doesn't run in the iOS Simulator. Use a physical device to test system translation.")
+        return .unavailable("إطار الترجمة من Apple لا يعمل في محاكي iOS. استخدم جهازًا فعليًا لاختبار ترجمة النظام.")
         #else
         guard let sourceIdentifier = TranslationLanguage.language(for: pair.sourceID)?.appleLanguageIdentifier,
               let targetIdentifier = TranslationLanguage.language(for: pair.targetID)?.appleLanguageIdentifier else {
-            return .unavailable("Apple Translation does not support one of these languages.")
+            return .unavailable("ترجمة Apple لا تدعم إحدى هذه اللغات.")
         }
         let availability = LanguageAvailability()
         let status = await availability.status(
@@ -44,11 +44,11 @@ public final class SystemTranslationEngine: TranslationEngine, @unchecked Sendab
         case .installed:
             return .ready
         case .supported:
-            return .needsDownload("iOS needs to download this language pair. iOS offers the download when you translate in the LingoKey app.")
+            return .needsDownload("يحتاج iOS إلى تنزيل زوج اللغات هذا. سيعرض iOS التنزيل عند الترجمة في تطبيق LingoKey.")
         case .unsupported:
-            return .unavailable("Apple Translation does not support this language pair on this device.")
+            return .unavailable("ترجمة Apple لا تدعم زوج اللغات هذا على هذا الجهاز.")
         @unknown default:
-            return .unavailable("Apple Translation reported an unrecognized availability status.")
+            return .unavailable("أبلغت ترجمة Apple عن حالة توفر غير معروفة.")
         }
         #endif
     }
@@ -62,7 +62,7 @@ public final class SystemTranslationEngine: TranslationEngine, @unchecked Sendab
             quality: .general,
             requiresDownload: true,
             isKeyboardUsable: false,
-            notes: "Real availability for each pair is checked with LanguageAvailability. Translation runs through the host app's translationTask session."
+            notes: "يُتحقق من التوفر الفعلي لكل زوج عبر LanguageAvailability. تعمل الترجمة عبر جلسة translationTask في التطبيق المضيف."
         )
     }
 

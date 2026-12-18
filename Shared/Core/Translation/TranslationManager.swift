@@ -211,7 +211,7 @@ public actor TranslationManager {
 
         let pair = LanguagePair(sourceID: source.id, targetID: target.id)
         if let preferred = request.preferredEngineID, registry.engine(withID: preferred) == nil {
-            throw TranslationError.engineUnavailable(engineID: preferred, reason: "The selected engine isn't available in this context.")
+            throw TranslationError.engineUnavailable(engineID: preferred, reason: "المحرك المحدد غير متاح في هذا السياق.")
         }
         let routes = await registry.routes(for: pair, style: request.style, preferredEngineID: request.preferredEngineID)
         let pairRoutes = routes.filter { $0.supportsPair }
@@ -223,12 +223,12 @@ public actor TranslationManager {
             let reason = pairRoutes.compactMap { route -> String? in
                 if case .unavailable(let reason) = route.availability { return reason }
                 return nil
-            }.first ?? "No engine is currently available."
+            }.first ?? "لا يوجد محرك متاح حاليًا."
             throw TranslationError.engineUnavailable(engineID: pairRoutes.first?.engineID, reason: reason)
         }
         let styleRoutes = usableRoutes.filter { $0.supportsStyle }
         guard !styleRoutes.isEmpty else {
-            let engineName = usableRoutes.max(by: { $0.score < $1.score })?.engineName ?? "the selected engine"
+            let engineName = usableRoutes.max(by: { $0.score < $1.score })?.engineName ?? "المحرك المحدد"
             throw TranslationError.styleUnsupported(style: request.style, engineName: engineName)
         }
         guard let bestRoute = styleRoutes.max(by: { $0.score < $1.score }),
@@ -288,7 +288,7 @@ public actor TranslationManager {
                 }
                 defer { group.cancelAll() }
                 guard let first = try await group.next() else {
-                    throw TranslationError.engineFailed("The engine returned no result.")
+                    throw TranslationError.engineFailed("لم يُرجع المحرك أي نتيجة.")
                 }
                 return first
             }

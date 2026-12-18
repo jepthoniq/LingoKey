@@ -6,16 +6,17 @@ This file separates **what was actually executed** (with dates, environment, and
 
 | Layer | How verified | Result | Date |
 | --- | --- | --- | --- |
-| SwiftPM core package + core tests (`Shared/Core`, `LingoKeyTests/Core`) | `swift test` on Linux x86_64 (WSL2 Ubuntu 26.04, Swift 6.4.2) | **77 tests, 0 failures, 0.788 s** | 2026-12-18 |
-| Keyboard translation state machine (non-UIKit) | Scratch SwiftPM target compiling `Shared/Core` + `KeyboardTranslationController.swift` | **Build complete (9.93 s)**; no unit tests run against it directly | 2026-12-18 |
+| SwiftPM core package + core tests (`Shared/Core`, `LingoKeyTests/Core`) | `swift test` on Linux x86_64 (WSL2 Ubuntu 26.04, Swift 6.4.2) | **77 tests, 0 failures** | 2026-12-18 |
 | Syntax of all Swift files (project + benchmark) | `swiftc -frontend -parse -swift-version 5` per file | **50/50 parsed, 0 failures** (syntax only) | 2026-12-18 |
-| Core benchmark | `swift build -c release --product LingoKeyBench` + run binary | **Build complete (24.46 s)**; results in [PERFORMANCE.md](PERFORMANCE.md) | 2026-12-18 |
+| Core benchmark | `swift build -c release --product LingoKeyBench` + run binary | Build complete; results in [PERFORMANCE.md](PERFORMANCE.md) | 2026-12-18 |
 | Xcode project structure | `python Scripts/validate_project.py` | **694 checks passed** across 176 reachable objects | 2026-12-18 |
-| Workflow YAML + shell syntax + docs links | Temp Python/PyYAML helper + WSL `bash -n` | **74 checks passed** | 2026-12-18 |
-| App target, keyboard extension target, iOS-only code, iOS tests (17 XCTest methods), SwiftUI/UIKit rendering, Apple Translation, NaturalLanguage | **Never built or run** — no Xcode/macOS/Simulator/device available | **NOT VERIFIED** | — |
-| GitHub Actions workflow on GitHub | Never pushed/run | **NOT VERIFIED** | — |
+| Workflow YAML + shell syntax + docs links | Temp Python/PyYAML helper + WSL `bash -n` | **90 checks passed** | 2026-12-18 |
+| App target, keyboard extension target, iOS-only code | GitHub Actions `ios` job: Xcode 27.1 Simulator build | **Build succeeded** | 2026-12-18 |
+| iOS tests (17 XCTest methods, hosted) | GitHub Actions `ios` job: `xcodebuild test` | **94 test cases passed** (77 core + 17 iOS), `** TEST SUCCEEDED **` | 2026-12-18 |
+| Device archive + unsigned IPA | GitHub Actions `unsigned-ipa` job | **`** ARCHIVE SUCCEEDED **`**, artifact uploaded | 2026-12-18 |
+| Physical-device install/signing, Apple Translation on device, keyboard activation on device, UI/accessibility/iPad/landscape review, on-device performance | No device or signing identity available | **NOT VERIFIED** | — |
 
-> Static checks and Linux core tests do **not** prove that the Xcode project compiles. Treat the first `xcodebuild` run as the real iOS compile milestone.
+> The Xcode build and hosted tests are verified in CI (runs [50279824987](https://github.com/jepthoniq/LingoKey/actions/runs/50279824987) and [50281194163](https://github.com/jepthoniq/LingoKey/actions/runs/50281194163)). Static checks and Linux core tests do not prove behavior on a physical device.
 
 ## 2. Test inventory
 
@@ -37,20 +38,18 @@ Run command (from `LingoKey/`):
 swift test
 ```
 
-Actual output tail from the final fresh-copy rerun (2026-12-18 13:33:13 UTC on the VM):
+Actual output tail from a fresh-copy rerun after the Arabic UI localization (2026-12-18):
 
 ```
-Test Suite 'Debug-linux-x86_64.xctest' passed at 2026-12-18 13:33:13.489
-	 Executed 77 tests, with 0 failures (0 unexpected) in 0.788 (0.788) seconds
-Test Suite 'All tests' passed at 2026-12-18 13:33:13.489
-	 Executed 77 tests, with 0 failures (0 unexpected) in 0.788 (0.788) seconds
+Test Suite 'All tests' passed
+	 Executed 77 tests, with 0 failures (0 unexpected) in 0.742 (0.742) seconds
 ```
 
 Environment: `/opt/swift-6.4.2/usr/bin/swift`, WSL2 Ubuntu 26.04, x86_64; copied to an ASCII temp path (`/mnt/c/Users/x2/AppData/Local/Temp/lk_validate/LingoKey`) before running.
 
-Earlier run timings: the same 77 tests ran in 0.665 s before the benchmark target was added and 0.857 s on an earlier fresh copy; counts stayed 77/0. Timings vary by run and are not a performance claim.
+Timings vary by run (observed 0.665–0.857 s) and are not a performance claim.
 
-### iOS-only tests (`LingoKeyTests/iOS/`, 17 XCTest methods, **never run**)
+### iOS-only tests (`LingoKeyTests/iOS/`, 17 XCTest methods, run in CI)
 
 | File | Methods | Intended coverage |
 | --- | --- | --- |
@@ -59,9 +58,9 @@ Earlier run timings: the same 77 tests ran in 0.665 s before the benchmark targe
 | `SystemTranslationEngineTests.swift` | 4 | Engine metadata/capabilities (no `ar-IQ`, natural-only, not keyboard-usable), direct `translate` refuses with `.systemSessionRequired`, `en→ar-IQ` unavailable, Simulator reports explicit unavailability / device base availability ready |
 | `NaturalLanguageDetectorTests.swift` | 3 | Empty/whitespace → nil, English detection, Arabic script maps to `ar` and never `ar-IQ` |
 
-Expected total when the hosted test target runs in Xcode: **94 methods** (77 core + 17 iOS). This is unverified because no Apple frameworks/Xcode exist here.
+Expected total when the hosted test target runs in Xcode: **94 methods** (77 core + 17 iOS). This total was verified in GitHub Actions run [50279824987](https://github.com/jepthoniq/LingoKey/actions/runs/50279824987), where all 94 cases passed.
 
-Command to run once on a Mac (after signing/team setup if needed):
+Command used by CI (adapt the simulator name locally):
 
 ```bash
 xcodebuild test \
@@ -125,11 +124,11 @@ The validator actually parses `project.pbxproj` (OpenStep plist) and verifies: e
 A helper (not shipped in `Scripts/`) checked Markdown relative links, YAML structure of `.github/workflows/ios.yml`, `bash -n` syntax (WSL Ubuntu bash, LF line endings) of every workflow `run:` block, balanced `${{ }}` expressions, required docs existence, and the embedded simulator-selector Python on a sample `simctl` JSON payload:
 
 ```
-Validated 74 doc/workflow checks.
+Validated 90 doc/workflow checks.
 All doc/workflow checks passed.
 ```
 
-The workflow has **not** run on GitHub; YAML syntax validation is not a CI run.
+The workflow itself has also run successfully on GitHub (three jobs green; see [GITHUB_ACTIONS.md](GITHUB_ACTIONS.md)).
 
 ### App icon
 
@@ -171,4 +170,4 @@ Run these once Xcode builds the project; record actual device/iOS version and re
 
 ## 5. Continuous integration
 
-See [GITHUB_ACTIONS.md](GITHUB_ACTIONS.md) for the included `.github/workflows/ios.yml` template (Linux-style core tests on macOS, simulator build + hosted tests) and its unverified status. The first GitHub Actions run will be the first real Xcode compile of the iOS code.
+GitHub Actions is configured in `.github/workflows/ios.yml` and has run successfully on the public repository. It runs three jobs on the `xcode-27` runner: core tests + benchmark, iOS Simulator build + hosted tests (94 cases), and an unsigned device archive packaged as an IPA artifact. See [GITHUB_ACTIONS.md](GITHUB_ACTIONS.md) for run IDs, artifacts, and re-signing notes.

@@ -59,12 +59,12 @@ final class KeyboardToolbarView: UIView {
             leadingInset: 6,
             trailingInset: 5
         )
-        sourceButton.menu = makeLanguageMenu(selectedID: sourceID, title: "Translate from", isSource: true)
-        targetButton.menu = makeLanguageMenu(selectedID: targetID, title: "Translate to", isSource: false)
-        sourceButton.accessibilityLabel = "Source language: \(longTitle(sourceID))"
-        targetButton.accessibilityLabel = "Target language: \(longTitle(targetID))"
-        sourceButton.accessibilityHint = "Shows the phrasebook source languages"
-        targetButton.accessibilityHint = "Shows the phrasebook target languages"
+        sourceButton.menu = makeLanguageMenu(selectedID: sourceID, title: "الترجمة من", isSource: true)
+        targetButton.menu = makeLanguageMenu(selectedID: targetID, title: "الترجمة إلى", isSource: false)
+        sourceButton.accessibilityLabel = "لغة المصدر: \(longTitle(sourceID))"
+        targetButton.accessibilityLabel = "لغة الهدف: \(longTitle(targetID))"
+        sourceButton.accessibilityHint = "يعرض لغات المصدر في كتاب العبارات"
+        targetButton.accessibilityHint = "يعرض لغات الهدف في كتاب العبارات"
     }
 
     // MARK: Setup
@@ -77,6 +77,7 @@ final class KeyboardToolbarView: UIView {
         stack.alignment = .center
         stack.spacing = 5
         stack.distribution = .fill
+        stack.semanticContentAttribute = .forceRightToLeft
         stack.translatesAutoresizingMaskIntoConstraints = false
         addSubview(stack)
 
@@ -96,10 +97,10 @@ final class KeyboardToolbarView: UIView {
             foreground: KeyboardTheme.keyText,
             font: UIFont.systemFont(ofSize: 13, weight: .semibold)
         )
-        swapButton.accessibilityLabel = "Swap languages"
+        swapButton.accessibilityLabel = "تبديل اللغتين"
 
         translateButton.configuration = makeConfiguration(
-            title: "Translate",
+            title: "ترجمة",
             systemImage: "character.bubble.fill",
             background: KeyboardTheme.accent,
             foreground: KeyboardTheme.accentText,
@@ -107,8 +108,8 @@ final class KeyboardToolbarView: UIView {
             leadingInset: 8,
             trailingInset: 8
         )
-        translateButton.accessibilityLabel = "Translate"
-        translateButton.accessibilityHint = "Translates text before the cursor using the offline phrasebook, or translates the selected clipboard text"
+        translateButton.accessibilityLabel = "ترجمة"
+        translateButton.accessibilityHint = "يترجم النص قبل المؤشر بكتاب العبارات دون اتصال، أو يترجم نص الحافظة المحدد"
 
         clipboardButton.configuration = makeConfiguration(
             title: nil,
@@ -117,8 +118,8 @@ final class KeyboardToolbarView: UIView {
             foreground: KeyboardTheme.keyText,
             font: UIFont.systemFont(ofSize: 13, weight: .semibold)
         )
-        clipboardButton.accessibilityLabel = "Translate copied text"
-        clipboardButton.accessibilityHint = "Reads the clipboard once and translates it with the offline phrasebook"
+        clipboardButton.accessibilityLabel = "ترجمة النص المنسوخ"
+        clipboardButton.accessibilityHint = "يقرأ الحافظة مرة واحدة ويترجمها بكتاب العبارات دون اتصال"
 
         dismissButton.configuration = makeConfiguration(
             title: nil,
@@ -127,7 +128,7 @@ final class KeyboardToolbarView: UIView {
             foreground: KeyboardTheme.keyText,
             font: UIFont.systemFont(ofSize: 13, weight: .bold)
         )
-        dismissButton.accessibilityLabel = "Dismiss keyboard"
+        dismissButton.accessibilityLabel = "إخفاء لوحة المفاتيح"
 
         let buttons = [sourceButton, swapButton, targetButton, translateButton, clipboardButton, dismissButton]
         for button in buttons {
@@ -213,9 +214,9 @@ final class KeyboardToolbarView: UIView {
 
     private func longTitle(_ languageID: String) -> String {
         switch languageID {
-        case "en": return "English"
-        case "ar": return "Arabic — Modern Standard"
-        case "ar-IQ": return "Iraqi Arabic — experimental"
+        case "en": return "الإنجليزية"
+        case "ar": return "العربية — الفصحى"
+        case "ar-IQ": return "العربية العراقية — تجريبية"
         default: return languageID
         }
     }

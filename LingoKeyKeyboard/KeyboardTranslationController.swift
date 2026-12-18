@@ -73,14 +73,14 @@ final class KeyboardTranslationController {
         let trimmed = TextUtilities.trimmed(text)
         guard !trimmed.isEmpty else {
             cancelActiveWork()
-            state = .error(message: "The clipboard doesn't contain any text to translate.", badge: "UNAVAILABLE")
+            state = .error(message: "لا تحتوي الحافظة على نص لترجمته.", badge: "غير متاح")
             return
         }
         guard trimmed.count <= TranslationLimits.maxCharacters else {
             cancelActiveWork()
             state = .error(
-                message: "Copied text is longer than the \(TranslationLimits.maxCharacters)-character limit for one translation.",
-                badge: "LIMITED · PHRASEBOOK"
+                message: "النص المنسوخ أطول من الحد المسموح (\(TranslationLimits.maxCharacters) حرفًا) لترجمة واحدة.",
+                badge: "محدودة · كتاب العبارات"
             )
             return
         }
@@ -94,35 +94,35 @@ final class KeyboardTranslationController {
             if TextUtilities.containsArabicScript(trimmed) {
                 if targetLanguageID == "ar" {
                     self.setError(
-                        message: "The copied text looks like Arabic, which is already the target language. Change the target language to translate it.",
-                        badge: "UNAVAILABLE",
+                        message: "النص المنسوخ يبدو عربيًا، والعربية هي لغة الهدف بالفعل. غيّر لغة الهدف لترجمته.",
+                        badge: "غير متاح",
                         generation: gen
                     )
                     return
                 }
                 candidates = targetLanguageID == "ar-IQ" ? ["ar"] : ["ar", "ar-IQ"]
             } else if let detectedID = detection?.languageID {
-                let detectedName = TranslationLanguage.language(for: detectedID)?.englishName ?? detectedID
+                let detectedName = TranslationLanguage.language(for: detectedID)?.arabicName ?? detectedID
                 if detectedID == targetLanguageID {
                     self.setError(
-                        message: "The copied text looks like \(detectedName), which is already the target language. Change the target language to translate it.",
-                        badge: "UNAVAILABLE",
+                        message: "النص المنسوخ يبدو \(detectedName)، وهي لغة الهدف بالفعل. غيّر لغة الهدف لترجمته.",
+                        badge: "غير متاح",
                         generation: gen
                     )
                     return
                 }
                 if detectedID == "ar" {
                     self.setError(
-                        message: "Couldn't confidently identify the copied text as English or Arabic. The offline phrasebook only covers English and Arabic.",
-                        badge: "UNAVAILABLE",
+                        message: "تعذّر تحديد ما إذا كان النص المنسوخ إنجليزيًا أو عربيًا بثقة. يغطي كتاب العبارات دون اتصال الإنجليزية والعربية فقط.",
+                        badge: "غير متاح",
                         generation: gen
                     )
                     return
                 }
                 guard TranslationLanguage.phrasebookLanguageIDs.contains(detectedID) else {
                     self.setError(
-                        message: "This looks like \(detectedName). The keyboard's offline phrasebook only covers English, Modern Standard Arabic, and experimental Iraqi Arabic.",
-                        badge: "LIMITED · PHRASEBOOK",
+                        message: "يبدو أن هذا النص \(detectedName). يغطي كتاب العبارات دون اتصال في لوحة المفاتيح الإنجليزية والعربية الفصحى والعربية العراقية التجريبية فقط.",
+                        badge: "محدودة · كتاب العبارات",
                         generation: gen
                     )
                     return
@@ -130,8 +130,8 @@ final class KeyboardTranslationController {
                 candidates = [detectedID]
             } else {
                 self.setError(
-                    message: "Couldn't identify the language as English or Arabic. The offline phrasebook only covers English and Arabic.",
-                    badge: "UNAVAILABLE",
+                    message: "تعذّر تحديد اللغة على أنها إنجليزية أو عربية. يغطي كتاب العبارات دون اتصال الإنجليزية والعربية فقط.",
+                    badge: "غير متاح",
                     generation: gen
                 )
                 return
@@ -232,7 +232,7 @@ final class KeyboardTranslationController {
             let presentation = Self.presentation(for: translationError)
             state = .error(message: presentation.message, badge: presentation.badge)
         } else {
-            state = .error(message: error.localizedDescription, badge: "UNAVAILABLE")
+            state = .error(message: error.localizedDescription, badge: "غير متاح")
         }
     }
 
@@ -240,54 +240,54 @@ final class KeyboardTranslationController {
         switch error {
         case .phraseNotFound:
             return (
-                "This phrase isn't in the offline phrasebook. The keyboard only translates exact curated phrases — never free-form sentences.",
-                "LIMITED · PHRASEBOOK"
+                "هذه العبارة غير موجودة في كتاب العبارات دون اتصال. تترجم لوحة المفاتيح العبارات المحددة المختارة فقط — ولا تترجم الجمل الحرة أبدًا.",
+                "محدودة · كتاب العبارات"
             )
         case .unsupportedLanguagePair:
             return (
-                "The offline phrasebook doesn't cover this language pair. It only translates English, Modern Standard Arabic, and experimental Iraqi Arabic.",
-                "LIMITED · PHRASEBOOK"
+                "كتاب العبارات دون اتصال لا يغطي زوج اللغات هذا. يترجم الإنجليزية والعربية الفصحى والعربية العراقية التجريبية فقط.",
+                "محدودة · كتاب العبارات"
             )
         case .sameLanguage:
             return (
-                "The source and target languages are the same. Choose a different source or target language.",
-                "UNAVAILABLE"
+                "لغة المصدر ولغة الهدف متطابقتان. اختر لغة مصدر أو هدفًا مختلفة.",
+                "غير متاح"
             )
         case .clipboardUnavailable:
             return (
-                "Clipboard access isn't available. Full Access is needed for clipboard features; you can still type and use the phrasebook.",
-                "FULL ACCESS NEEDED"
+                "الوصول إلى الحافظة غير متاح. يلزم الوصول الكامل لميزات الحافظة؛ ما زالت الكتابة وكتاب العبارات متاحتين.",
+                "الوصول الكامل مطلوب"
             )
         case .textTooLong(let maxCharacters):
             return (
-                "Text is longer than the \(maxCharacters)-character limit for one translation.",
-                "LIMITED · PHRASEBOOK"
+                "النص أطول من الحد المسموح (\(maxCharacters) حرفًا) لترجمة واحدة.",
+                "محدودة · كتاب العبارات"
             )
         case .emptyText:
-            return ("There's no text before the cursor to translate. Type a phrase first.", "UNAVAILABLE")
+            return ("لا يوجد نص قبل المؤشر لترجمته. اكتب عبارة أولًا.", "غير متاح")
         case .styleUnsupported(let style, let engineName):
             return (
-                "\(style.displayName) tone isn't available from \(engineName). The keyboard uses the Natural tone only.",
-                "UNAVAILABLE"
+                "نمط \(style.displayName) غير متاح من \(engineName). تستخدم لوحة المفاتيح النمط «طبيعي» فقط.",
+                "غير متاح"
             )
         case .engineUnavailable(_, let reason), .engineFailed(let reason),
              .systemTranslationUnavailable(let reason), .downloadFailed(let reason):
-            return (reason, "UNAVAILABLE")
+            return (reason, "غير متاح")
         case .languageNotDetected:
-            return ("Couldn't detect the language reliably. Select the source language manually.", "UNAVAILABLE")
+            return ("تعذّر تحديد اللغة بثقة. اختر لغة المصدر يدويًا.", "غير متاح")
         case .timedOut:
-            return ("Translation took too long and was stopped.", "UNAVAILABLE")
+            return ("استغرقت الترجمة وقتًا طويلًا وتم إيقافها.", "غير متاح")
         case .cancelled, .stale:
-            return ("Translation was cancelled.", "UNAVAILABLE")
+            return ("أُلغيت الترجمة.", "غير متاح")
         case .noEngineAvailable:
             return (
-                "No translation engine is available for this pair in the keyboard. The keyboard only uses its bundled offline phrasebook.",
-                "UNAVAILABLE"
+                "لا يوجد محرك ترجمة متاح لهذا الزوج في لوحة المفاتيح. تستخدم لوحة المفاتيح كتاب العبارات المضمّن دون اتصال فقط.",
+                "غير متاح"
             )
         case .noKeyboardEngine, .systemSessionRequired:
             return (
-                "That engine isn't available inside the keyboard. The keyboard only uses its bundled offline phrasebook.",
-                "UNAVAILABLE"
+                "هذا المحرك غير متاح داخل لوحة المفاتيح. تستخدم لوحة المفاتيح كتاب العبارات المضمّن دون اتصال فقط.",
+                "غير متاح"
             )
         }
     }

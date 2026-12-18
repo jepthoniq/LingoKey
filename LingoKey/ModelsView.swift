@@ -24,9 +24,9 @@ struct ModelsView: View {
                     packRow(pack)
                 }
             } header: {
-                Text("Bundled packs")
+                Text("الحزم المضمّنة")
             } footer: {
-                Text("The phrasebook dataset is project-authored and released under CC0-1.0. It is bundled inside both the app and keyboard extension, so the keyboard can translate known exact phrases offline without Full Access or downloads.")
+                Text("مجموعة بيانات كتاب العبارات من إعداد المشروع ومنشورة بموجب CC0-1.0. وهي مضمّنة داخل التطبيق وإضافة لوحة المفاتيح معًا، حتى تتمكن لوحة المفاتيح من ترجمة العبارات المحددة المعروفة دون اتصال ودون وصول كامل أو تنزيلات.")
             }
 
             Section {
@@ -39,37 +39,37 @@ struct ModelsView: View {
                     )
                 }
             } header: {
-                Text("Translation engines for \(model.displayName(for: activePair.sourceID)) → \(model.displayName(for: activePair.targetID))")
+                Text("محركات الترجمة من \(model.displayName(for: activePair.sourceID)) ← \(model.displayName(for: activePair.targetID))")
             } footer: {
-                Text("Status is queried live: capabilities come from each engine and Apple's LanguageAvailability. Apple Translation runs only inside the host app's translation task and is not available in the keyboard extension or Simulator. Supported styles are listed per engine; unsupported tones are rejected with an explicit message.")
+                Text("تُستعلم الحالة مباشرةً: القدرات تأتي من كل محرك ومن LanguageAvailability من Apple. تعمل ترجمة Apple داخل مهمة الترجمة في التطبيق المضيف فقط، ولا تتوفر في إضافة لوحة المفاتيح أو المحاكي. الأنماط المدعومة مذكورة لكل محرك؛ والأنماط غير المدعومة تُرفض برسالة صريحة.")
             }
 
             Section {
                 VStack(alignment: .leading, spacing: 8) {
-                    Label("No downloadable neural model packs in this build", systemImage: "tray")
+                    Label("لا توجد حزم نماذج عصبية قابلة للتنزيل في هذا الإصدار", systemImage: "tray")
                         .font(.subheadline.weight(.semibold))
-                    Text("LingoKey does not ship or fetch unvetted model weights. The pack manager supports install, progress, cancel, retry, storage accounting, and removal for a future license-reviewed pack, but no download URL is configured and no fake download controls are shown.")
+                    Text("لا يشحن LingoKey أو ينزّل أوزان نماذج غير مُدقّقة. يدعم مدير الحزم التثبيت والتقدم والإلغاء وإعادة المحاولة ومحاسبة التخزين والإزالة لحزمة مستقبلية مُراجَعة الترخيص، لكن لا يوجد رابط تنزيل مُعدّ ولا تظهر عناصر تنزيل وهمية.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.vertical, 4)
             } header: {
-                Text("Downloadable model packs")
+                Text("حزم النماذج القابلة للتنزيل")
             } footer: {
-                Text("Apple Translation language pairs are managed by iOS, not by a LingoKey server. When a pair needs a download, iOS offers it through the system translation session.")
+                Text("أزواج لغات ترجمة Apple يديرها iOS، وليس خادم LingoKey. عندما يحتاج الزوج إلى تنزيل، يعرضه iOS عبر جلسة الترجمة النظامية.")
             }
 
-            Section("Memory and storage") {
-                LabeledContent("Translation cache", value: "Up to 16 results, in memory only")
-                LabeledContent("Cache clearing", value: "On memory warning or in Settings")
-                LabeledContent("System translation resources", value: "Managed by iOS")
+            Section("الذاكرة والتخزين") {
+                LabeledContent("ذاكرة الترجمة المؤقتة", value: "حتى 16 نتيجة، في الذاكرة فقط")
+                LabeledContent("تفريغ الذاكرة المؤقتة", value: "عند تحذير الذاكرة أو من الإعدادات")
+                LabeledContent("موارد الترجمة النظامية", value: "يديرها iOS")
             }
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(ScreenBackground())
-        .navigationTitle("Models & Packs")
+        .navigationTitle("النماذج والحزم")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -82,7 +82,7 @@ struct ModelsView: View {
                     }
                 }
                 .disabled(isRefreshing)
-                .accessibilityLabel("Refresh engine status")
+                .accessibilityLabel("تحديث حالة المحركات")
             }
         }
         .task(id: routeKey) {
@@ -120,7 +120,7 @@ struct ModelsView: View {
                     Text(pack.name)
                         .font(.subheadline.weight(.semibold))
                     if pack.isBundled {
-                        Text("BUNDLED")
+                        Text("مضمّنة")
                             .font(.caption2.weight(.bold))
                             .foregroundStyle(Brand.accent)
                             .padding(.horizontal, 6)
@@ -132,7 +132,7 @@ struct ModelsView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("License: \(pack.licenseName) · \(Brand.formatBytes(pack.byteSize)) · v1.0.0 dataset")
+                Text("الترخيص: \(pack.licenseName) · \(Brand.formatBytes(pack.byteSize)) · مجموعة بيانات الإصدار 1.0.0")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
                 HStack(spacing: 5) {
@@ -150,13 +150,13 @@ struct ModelsView: View {
     private func packStateLabel(_ state: ModelPackState) -> String {
         switch state {
         case .notInstalled:
-            return "Not installed"
+            return "غير مثبّتة"
         case .downloading(let progress):
-            return "Downloading \(Int((progress * 100).rounded()))%"
+            return "جارٍ التنزيل \(Int((progress * 100).rounded()))٪"
         case .installed:
-            return "Installed and active"
+            return "مثبّتة ونشطة"
         case .failed(let message):
-            return "Failed: \(message)"
+            return "فشلت: \(message)"
         }
     }
 }
@@ -170,21 +170,21 @@ private struct EngineStatusCard: View {
     private var kindLabel: String {
         switch engine.kind {
         case .system:
-            return "System framework"
+            return "إطار النظام"
         case .phrasebook:
-            return "Bundled phrasebook"
+            return "كتاب عبارات مضمّن"
         case .neuralModel:
-            return "Neural model pack"
+            return "حزمة نموذج عصبي"
         }
     }
 
     private var statusText: String {
-        guard let route else { return "Status has not been queried yet." }
+        guard let route else { return "لم تُستعلم الحالة بعد." }
         if !route.supportsPair {
-            return "Does not claim support for this pair."
+            return "لا تدّعي دعم هذا الزوج."
         }
         if case .ready = route.availability, !route.supportsStyle {
-            return "Pair supported, but \(tone.displayName) tone is not."
+            return "الزوج مدعوم، لكن نمط \(tone.displayName) غير مدعوم."
         }
         return Brand.availabilityLabel(route.availability)
     }
@@ -197,9 +197,9 @@ private struct EngineStatusCard: View {
     }
 
     private var pairLabel: String {
-        let source = TranslationLanguage.language(for: pair.sourceID)?.englishName ?? pair.sourceID
-        let target = TranslationLanguage.language(for: pair.targetID)?.englishName ?? pair.targetID
-        return "\(source) → \(target)"
+        let source = TranslationLanguage.language(for: pair.sourceID)?.arabicName ?? pair.sourceID
+        let target = TranslationLanguage.language(for: pair.targetID)?.arabicName ?? pair.targetID
+        return "\(source) ← \(target)"
     }
 
     var body: some View {
@@ -229,12 +229,12 @@ private struct EngineStatusCard: View {
                     .frame(width: 7, height: 7)
                     .padding(.top, 5)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("For \(pairLabel): \(statusText)")
+                    Text("للزوج \(pairLabel): \(statusText)")
                         .font(.caption.weight(.medium))
                         .foregroundStyle(statusColor)
                         .fixedSize(horizontal: false, vertical: true)
                     if let route {
-                        Text("Styles: \(styleList(route.capabilities.supportedStyles)) · Keyboard extension: \(route.capabilities.isKeyboardUsable ? "yes" : "no")")
+                        Text("الأنماط: \(styleList(route.capabilities.supportedStyles)) · إضافة لوحة المفاتيح: \(route.capabilities.isKeyboardUsable ? "نعم" : "لا")")
                             .font(.caption2)
                             .foregroundStyle(.secondary)
                         Text(route.capabilities.notes)
@@ -250,6 +250,6 @@ private struct EngineStatusCard: View {
 
     private func styleList(_ styles: Set<TranslationStyle>) -> String {
         let ordered = TranslationStyle.allCases.filter { styles.contains($0) }.map(\.displayName)
-        return ordered.isEmpty ? "none" : ordered.joined(separator: ", ")
+        return ordered.isEmpty ? "لا شيء" : ordered.joined(separator: "، ")
     }
 }

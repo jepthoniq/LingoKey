@@ -45,7 +45,7 @@ public final class SystemTranslationCoordinator: ObservableObject {
               let target = TranslationLanguage.language(for: targetLanguageID),
               let sourceApple = source.appleLanguageIdentifier,
               let targetApple = target.appleLanguageIdentifier else {
-            throw TranslationError.systemTranslationUnavailable("This language isn't supported by Apple Translation.")
+            throw TranslationError.systemTranslationUnavailable("هذه اللغة غير مدعومة في ترجمة Apple.")
         }
         let trimmed = TextUtilities.trimmed(request.text)
         guard !trimmed.isEmpty else { throw TranslationError.emptyText }
@@ -114,7 +114,7 @@ public final class SystemTranslationCoordinator: ObservableObject {
                 targetLanguageID: current.targetLanguageID,
                 style: .natural,
                 engineID: SystemTranslationEngine.engineID,
-                engineName: "Apple Translation (system)",
+                engineName: "ترجمة Apple (النظام)",
                 quality: .general,
                 notices: notices,
                 durationMilliseconds: elapsed
@@ -127,7 +127,7 @@ public final class SystemTranslationCoordinator: ObservableObject {
                 current.continuation.resume(throwing: TranslationError.cancelled)
             } else {
                 current.continuation.resume(
-                    throwing: TranslationError.systemTranslationUnavailable(error.localizedDescription)
+                    throwing: TranslationError.systemTranslationUnavailable("تعذّرت ترجمة النظام: \(error.localizedDescription)")
                 )
             }
         }

@@ -7,8 +7,8 @@ struct SettingsView: View {
     var body: some View {
         List {
             Section {
-                Picker("Preferred engine", selection: preferredEngineBinding) {
-                    Text("Automatic (recommended)").tag("__auto__")
+                Picker("المحرك المفضل", selection: preferredEngineBinding) {
+                    Text("تلقائي (موصى به)").tag("__auto__")
                     ForEach(Array(model.registry.engines.enumerated()), id: \.offset) { _, engine in
                         Text(engine.displayName).tag(engine.id)
                     }
@@ -17,10 +17,10 @@ struct SettingsView: View {
                 Button {
                     Task {
                         await model.clearTranslationCache()
-                        cacheMessage = "In-memory translation cache cleared."
+                        cacheMessage = "تم تفريغ ذاكرة الترجمة المؤقتة."
                     }
                 } label: {
-                    Label("Clear translation cache", systemImage: "arrow.triangle.2.circlepath")
+                    Label("تفريغ ذاكرة الترجمة المؤقتة", systemImage: "arrow.triangle.2.circlepath")
                 }
 
                 if let cacheMessage {
@@ -29,63 +29,64 @@ struct SettingsView: View {
                         .foregroundStyle(.secondary)
                 }
             } header: {
-                Text("Translation engine")
+                Text("محرك الترجمة")
             } footer: {
-                Text("Automatic chooses Apple Translation when it can genuinely handle the pair and tone, and otherwise uses the offline phrasebook where it covers the pair. Forcing a single engine makes failures explicit: for example, free-form text fails in the phrasebook with \"not in the offline phrasebook\" instead of silently switching engines.")
+                Text("يختار الوضع التلقائي ترجمة Apple عندما يستطيع فعليًا معالجة الزوج والنمط، وإلا يستخدم كتاب العبارات دون اتصال حيث يغطي الزوج. فرض محرك واحد يجعل الإخفاقات صريحة: مثلًا، يفشل النص الحر في كتاب العبارات برسالة «غير موجود في كتاب العبارات» بدلًا من التبديل الصامت بين المحركات.")
             }
 
             Section {
-                Toggle("Save history on this device", isOn: historyBinding)
+                Toggle("حفظ السجل على هذا الجهاز", isOn: historyBinding)
             } header: {
-                Text("History")
+                Text("السجل")
             } footer: {
-                Text("Off by default. When on, translations you explicitly run are saved locally (up to \(TranslationLimits.historyLimit) entries) so you can review them in Library. Turning this off stops new saves; existing entries stay until you clear them. Nothing is uploaded.")
+                Text("متوقف افتراضيًا. عند تفعيله، تُحفظ الترجمات التي تشغّلها صراحةً محليًا (حتى \(TranslationLimits.historyLimit) إدخالًا) لتراجعها في المكتبة. إيقافه يوقف الحفظ الجديد؛ تبقى الإدخالات الحالية حتى تمسحها. لا يُرفع أي شيء.")
             }
 
             Section {
-                Toggle("Offer to translate copied text", isOn: clipboardBinding)
-                Toggle("Haptic feedback", isOn: hapticsBinding)
+                Toggle("اقتراح ترجمة النص المنسوخ", isOn: clipboardBinding)
+                Toggle("ردود فعل لمسية", isOn: hapticsBinding)
             } header: {
-                Text("LingoKey keyboard")
+                Text("لوحة مفاتيح LingoKey")
             } footer: {
-                Text("Clipboard suggestions are off by default. When on and Full Access is allowed, the keyboard reads the clipboard only as it becomes active, to show a small \"Translate copied text?\" suggestion. It never monitors the clipboard in the background, never translates or inserts without your tap, and never logs clipboard contents. Haptic feedback applies to keyboard keys. Typing and offline phrasebook translation work without Full Access.")
+                Text("اقتراحات الحافظة متوقفة افتراضيًا. عند تفعيلها والسماح بالوصول الكامل، تقرأ لوحة المفاتيح الحافظة فقط عند تفعيلها، لعرض اقتراح صغير «ترجمة النص المنسوخ؟». لا تراقب الحافظة في الخلفية أبدًا، ولا تترجم أو تُدرج دون ضغطك، ولا تسجّل محتوى الحافظة. تنطبق الردود اللمسية على مفاتيح لوحة المفاتيح. الكتابة والترجمة من كتاب العبارات تعملان دون الوصول الكامل.")
             }
 
-            Section("Learn & support") {
+            Section("التعلّم والدعم") {
                 NavigationLink {
                     PrivacyView()
                 } label: {
-                    Label("Privacy & Data", systemImage: "lock.shield")
+                    Label("الخصوصية والبيانات", systemImage: "lock.shield")
                 }
                 NavigationLink {
                     HelpView()
                 } label: {
-                    Label("Help & Setup", systemImage: "questionmark.circle")
+                    Label("المساعدة والإعداد", systemImage: "questionmark.circle")
                 }
                 Button {
                     model.replayOnboarding()
                 } label: {
-                    Label("Show welcome screen again", systemImage: "sparkles")
+                    Label("إعادة عرض شاشة الترحيب", systemImage: "sparkles")
                 }
             }
 
             Section {
-                LabeledContent("Version", value: appVersion)
-                LabeledContent("Price", value: "Free")
-                LabeledContent("Accounts", value: "None")
-                LabeledContent("Ads & analytics", value: "None")
-                LabeledContent("In-app purchases", value: "None")
-                LabeledContent("LingoKey servers", value: "None")
+                LabeledContent("الإصدار", value: appVersion)
+                LabeledContent("السعر", value: "مجاني")
+                LabeledContent("الحسابات", value: "لا توجد")
+                LabeledContent("الإعلانات والتحليلات", value: "لا توجد")
+                LabeledContent("المشتريات داخل التطبيق", value: "لا توجد")
+                LabeledContent("خوادم LingoKey", value: "لا توجد")
+                LabeledContent("حقوق النشر", value: "© 2026 حسين علي الجبوري")
             } header: {
-                Text("About")
+                Text("حول")
             } footer: {
-                Text("LingoKey is a free, offline-first, user-initiated translation keyboard. It does not bundle a neural machine-translation model; see Help & Setup for exactly what each translation path does.")
+                Text("LingoKey لوحة مفاتيح ترجمة مجانية تعمل دون اتصال وبمبادرة منك. لا تضمّن نموذج ترجمة عصبيًا؛ راجع «المساعدة والإعداد» لمعرفة ما يفعله كل مسار ترجمة بالتحديد.\n\nHussein Ali Al-Jabouri · حسين علي الجبوري")
             }
         }
         .listStyle(.insetGrouped)
         .scrollContentBackground(.hidden)
         .background(ScreenBackground())
-        .navigationTitle("Settings")
+        .navigationTitle("الإعدادات")
     }
 
     private var appVersion: String {

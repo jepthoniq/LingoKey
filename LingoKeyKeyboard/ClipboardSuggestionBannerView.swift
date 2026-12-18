@@ -26,7 +26,7 @@ final class ClipboardSuggestionBannerView: UIView {
         backgroundColor = KeyboardTheme.bannerBackground
         translatesAutoresizingMaskIntoConstraints = false
 
-        titleLabel.text = "Translate copied text?"
+        titleLabel.text = "ترجمة النص المنسوخ؟"
         titleLabel.font = UIFont.systemFont(ofSize: 13, weight: .semibold)
         titleLabel.textColor = KeyboardTheme.keyText
         titleLabel.lineBreakMode = .byTruncatingTail
@@ -34,7 +34,7 @@ final class ClipboardSuggestionBannerView: UIView {
         titleLabel.setContentHuggingPriority(.defaultLow, for: .horizontal)
 
         var translateConfiguration = UIButton.Configuration.plain()
-        translateConfiguration.title = "Translate"
+        translateConfiguration.title = "ترجمة"
         translateConfiguration.baseForegroundColor = KeyboardTheme.accent
         translateConfiguration.background.backgroundColor = KeyboardTheme.accent.withAlphaComponent(0.15)
         translateConfiguration.background.cornerRadius = 6
@@ -45,8 +45,8 @@ final class ClipboardSuggestionBannerView: UIView {
             return outgoing
         }
         translateButton.configuration = translateConfiguration
-        translateButton.accessibilityLabel = "Translate copied text"
-        translateButton.accessibilityHint = "Translates the copied text. Nothing is inserted until you choose Insert"
+        translateButton.accessibilityLabel = "ترجمة النص المنسوخ"
+        translateButton.accessibilityHint = "يترجم النص المنسوخ. لا شيء يُدرج حتى تختار «إدراج»"
         translateButton.setContentHuggingPriority(.required, for: .horizontal)
         translateButton.setContentCompressionResistancePriority(.required, for: .horizontal)
         translateButton.addTarget(self, action: #selector(translateTapped), for: .touchUpInside)
@@ -59,7 +59,7 @@ final class ClipboardSuggestionBannerView: UIView {
         dismissConfiguration.baseForegroundColor = KeyboardTheme.secondaryText
         dismissConfiguration.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 6, bottom: 6, trailing: 6)
         dismissButton.configuration = dismissConfiguration
-        dismissButton.accessibilityLabel = "Dismiss suggestion"
+        dismissButton.accessibilityLabel = "تجاهل الاقتراح"
         dismissButton.setContentHuggingPriority(.required, for: .horizontal)
         dismissButton.setContentCompressionResistancePriority(.required, for: .horizontal)
         dismissButton.addTarget(self, action: #selector(dismissTapped), for: .touchUpInside)

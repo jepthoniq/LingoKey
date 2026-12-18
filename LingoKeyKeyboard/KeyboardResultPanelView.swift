@@ -90,11 +90,11 @@ final class KeyboardResultPanelView: UIView {
         activityIndicator.color = KeyboardTheme.secondaryText
         activityIndicator.hidesWhenStopped = true
 
-        loadingLabel.text = "Translating…"
+        loadingLabel.text = "جارٍ الترجمة…"
         loadingLabel.font = UIFont.systemFont(ofSize: 14, weight: .semibold)
         loadingLabel.textColor = KeyboardTheme.keyText
 
-        loadingDetailLabel.text = "Offline phrasebook · exact phrases only"
+        loadingDetailLabel.text = "كتاب العبارات دون اتصال · عبارات محددة فقط"
         loadingDetailLabel.font = UIFont.systemFont(ofSize: 10, weight: .regular)
         loadingDetailLabel.textColor = KeyboardTheme.secondaryText
 
@@ -108,8 +108,8 @@ final class KeyboardResultPanelView: UIView {
         loadingSpacer.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
 
         cancelButton.translatesAutoresizingMaskIntoConstraints = false
-        cancelButton.configuration = makeActionConfiguration(title: "Cancel", systemImage: "xmark", style: .secondary)
-        cancelButton.accessibilityLabel = "Cancel translation"
+        cancelButton.configuration = makeActionConfiguration(title: "إلغاء", systemImage: "xmark", style: .secondary)
+        cancelButton.accessibilityLabel = "إلغاء الترجمة"
         cancelButton.addTarget(self, action: #selector(cancelTapped), for: .touchUpInside)
         cancelButton.heightAnchor.constraint(equalToConstant: 27).isActive = true
 
@@ -153,7 +153,7 @@ final class KeyboardResultPanelView: UIView {
         dismissIconConfiguration.contentInsets = NSDirectionalEdgeInsets(top: 5, leading: 5, bottom: 5, trailing: 5)
         dismissIconButton.translatesAutoresizingMaskIntoConstraints = false
         dismissIconButton.configuration = dismissIconConfiguration
-        dismissIconButton.accessibilityLabel = "Dismiss translation"
+        dismissIconButton.accessibilityLabel = "تجاهل الترجمة"
         dismissIconButton.addTarget(self, action: #selector(dismissTapped), for: .touchUpInside)
 
         headerRow.axis = .horizontal
@@ -176,9 +176,9 @@ final class KeyboardResultPanelView: UIView {
         messageLabel.translatesAutoresizingMaskIntoConstraints = false
 
         insertButton.translatesAutoresizingMaskIntoConstraints = false
-        insertButton.configuration = makeActionConfiguration(title: "Insert", systemImage: "arrow.down.to.line", style: .primary)
-        insertButton.accessibilityLabel = "Insert translation"
-        insertButton.accessibilityHint = "Inserts the translated text at the cursor"
+        insertButton.configuration = makeActionConfiguration(title: "إدراج", systemImage: "arrow.down.to.line", style: .primary)
+        insertButton.accessibilityLabel = "إدراج الترجمة"
+        insertButton.accessibilityHint = "يُدرج النص المترجم عند المؤشر"
         insertButton.addTarget(self, action: #selector(insertTapped), for: .touchUpInside)
 
         copyButton.translatesAutoresizingMaskIntoConstraints = false
@@ -187,17 +187,17 @@ final class KeyboardResultPanelView: UIView {
 
         replaceButton.translatesAutoresizingMaskIntoConstraints = false
         replaceButton.configuration = makeActionConfiguration(
-            title: "Replace",
+            title: "استبدال",
             systemImage: "arrow.triangle.2.circlepath",
             style: .secondary
         )
-        replaceButton.accessibilityLabel = "Replace source text with translation"
-        replaceButton.accessibilityHint = "Only offered for short source text that is still immediately before the cursor"
+        replaceButton.accessibilityLabel = "استبدال النص المصدر بالترجمة"
+        replaceButton.accessibilityHint = "يُعرض فقط للنص المصدر القصير الذي لا يزال قبل المؤشر مباشرةً"
         replaceButton.addTarget(self, action: #selector(replaceTapped), for: .touchUpInside)
 
         dismissActionButton.translatesAutoresizingMaskIntoConstraints = false
-        dismissActionButton.configuration = makeActionConfiguration(title: "Dismiss", systemImage: nil, style: .quiet)
-        dismissActionButton.accessibilityLabel = "Dismiss"
+        dismissActionButton.configuration = makeActionConfiguration(title: "تجاهل", systemImage: nil, style: .quiet)
+        dismissActionButton.accessibilityLabel = "تجاهل"
         dismissActionButton.addTarget(self, action: #selector(dismissTapped), for: .touchUpInside)
 
         for button in [insertButton, copyButton, replaceButton, dismissActionButton] {
@@ -270,19 +270,19 @@ final class KeyboardResultPanelView: UIView {
     }
 
     private func configureResult(_ result: TranslationResult, replaceableSource: String?) {
-        headerLabel.text = "\(shortName(for: result.sourceLanguageID)) → \(shortName(for: result.targetLanguageID))"
+        headerLabel.text = "\(shortName(for: result.sourceLanguageID)) ← \(shortName(for: result.targetLanguageID))"
 
         let badgeText: String
         let badgeColor: UIColor
         switch result.quality {
         case .experimental:
-            badgeText = "EXPERIMENTAL · UNVERIFIED"
+            badgeText = "تجريبية · غير مُتحقَّق منها"
             badgeColor = KeyboardTheme.experimentalText
         case .phrasebookOnly:
-            badgeText = "LIMITED · PHRASEBOOK"
+            badgeText = "محدودة · كتاب العبارات"
             badgeColor = KeyboardTheme.warningText
         case .general:
-            badgeText = "GENERAL"
+            badgeText = "عامة"
             badgeColor = KeyboardTheme.successText
         }
         applyBadge(text: badgeText, color: badgeColor)
@@ -296,8 +296,8 @@ final class KeyboardResultPanelView: UIView {
         messageLabel.text = result.translatedText
         messageLabel.accessibilityLabel = result.translatedText
         messageLabel.accessibilityHint = result.quality == .experimental
-            ? "Experimental Iraqi Arabic, not validated by native speakers. From the offline phrasebook."
-            : "Limited to exact phrases from the offline phrasebook."
+            ? "عربية عراقية تجريبية، لم يتحقق منها متحدثون أصليون. من كتاب العبارات دون اتصال."
+            : "محدودة بالعبارات المحددة من كتاب العبارات دون اتصال."
 
         insertButton.isHidden = false
         copyButton.isHidden = false
@@ -306,19 +306,19 @@ final class KeyboardResultPanelView: UIView {
     }
 
     private func configureError(message: String, badge: String) {
-        headerLabel.text = "Not translated"
+        headerLabel.text = "لم تُترجم"
         applyBadge(
             text: badge,
-            color: badge.hasPrefix("LIMITED") ? KeyboardTheme.warningText : KeyboardTheme.errorText
+            color: badge.hasPrefix("محدودة") ? KeyboardTheme.warningText : KeyboardTheme.errorText
         )
 
         messageLabel.font = UIFont.systemFont(ofSize: 13, weight: .regular)
         messageLabel.numberOfLines = 3
         messageLabel.lineBreakMode = .byTruncatingTail
         messageLabel.textAlignment = .natural
-        messageLabel.semanticContentAttribute = .forceLeftToRight
+        messageLabel.semanticContentAttribute = .forceRightToLeft
         messageLabel.text = message
-        messageLabel.accessibilityLabel = "Translation not available. \(message)"
+        messageLabel.accessibilityLabel = "الترجمة غير متاحة. \(message)"
         messageLabel.accessibilityHint = nil
 
         insertButton.isHidden = true
@@ -335,8 +335,8 @@ final class KeyboardResultPanelView: UIView {
 
     func showCopiedConfirmation() {
         guard case .result = currentState else { return }
-        copyButton.configuration = makeActionConfiguration(title: "Copied", systemImage: "checkmark", style: .secondary)
-        copyButton.accessibilityLabel = "Copied translation"
+        copyButton.configuration = makeActionConfiguration(title: "تم النسخ", systemImage: "checkmark", style: .secondary)
+        copyButton.accessibilityLabel = "نُسخت الترجمة"
         copyResetWorkItem?.cancel()
         let work = DispatchWorkItem { [weak self] in
             guard let self else { return }
@@ -349,9 +349,9 @@ final class KeyboardResultPanelView: UIView {
     }
 
     private func resetCopyButton() {
-        copyButton.configuration = makeActionConfiguration(title: "Copy", systemImage: "doc.on.doc", style: .secondary)
-        copyButton.accessibilityLabel = "Copy translation"
-        copyButton.accessibilityHint = "Copies the translated text to the clipboard"
+        copyButton.configuration = makeActionConfiguration(title: "نسخ", systemImage: "doc.on.doc", style: .secondary)
+        copyButton.accessibilityLabel = "نسخ الترجمة"
+        copyButton.accessibilityHint = "ينسخ النص المترجم إلى الحافظة"
     }
 
     // MARK: Configuration helpers
@@ -393,10 +393,10 @@ final class KeyboardResultPanelView: UIView {
 
     private func shortName(for languageID: String) -> String {
         switch languageID {
-        case "en": return "English"
-        case "ar": return "Arabic"
-        case "ar-IQ": return "Iraqi Arabic"
-        default: return TranslationLanguage.language(for: languageID)?.englishName ?? languageID
+        case "en": return "الإنجليزية"
+        case "ar": return "العربية"
+        case "ar-IQ": return "العربية العراقية"
+        default: return TranslationLanguage.language(for: languageID)?.arabicName ?? languageID
         }
     }
 

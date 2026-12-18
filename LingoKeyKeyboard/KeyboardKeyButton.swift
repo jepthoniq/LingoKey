@@ -126,41 +126,41 @@ final class KeyboardKeyButton: UIButton {
             setTitle(nil, for: .normal)
             let name = symbolOverride ?? "shift.fill"
             setImage(UIImage(systemName: name, withConfiguration: symbolConfiguration), for: .normal)
-            accessibilityLabel = name == "capslock.fill" ? "Caps lock on" : (isActive ? "Shift active" : "Shift")
+            accessibilityLabel = name == "capslock.fill" ? "قفل الأحرف الكبيرة مفعّل" : (isActive ? "Shift مفعّل" : "Shift")
         case .backspace:
             setTitle(nil, for: .normal)
             setImage(UIImage(systemName: "delete.left", withConfiguration: symbolConfiguration), for: .normal)
-            accessibilityLabel = "Delete"
+            accessibilityLabel = "حذف"
         case .globe:
             setTitle(nil, for: .normal)
             setImage(UIImage(systemName: "globe", withConfiguration: symbolConfiguration), for: .normal)
-            accessibilityLabel = "Next keyboard"
+            accessibilityLabel = "لوحة المفاتيح التالية"
         case .modeSwitch:
             setImage(nil, for: .normal)
             setTitle(spec.label, for: .normal)
             titleLabel?.font = UIFont.systemFont(ofSize: 15, weight: .semibold)
             switch spec.label {
             case "ABC":
-                accessibilityLabel = "Letters"
+                accessibilityLabel = "الحروف"
             case "#+=":
-                accessibilityLabel = "Symbols"
+                accessibilityLabel = "الرموز"
             default:
-                accessibilityLabel = "Numbers"
+                accessibilityLabel = "الأرقام"
             }
         case .layoutSwitch:
             setImage(nil, for: .normal)
             setTitle(spec.label, for: .normal)
             titleLabel?.font = UIFont.systemFont(ofSize: 15, weight: .semibold)
-            accessibilityLabel = "Switch typing language"
+            accessibilityLabel = "تبديل لغة الكتابة"
         case .space:
             setImage(nil, for: .normal)
             setTitle(nil, for: .normal)
-            accessibilityLabel = "Space"
+            accessibilityLabel = "مسافة"
         case .returnKey:
             setImage(nil, for: .normal)
             setTitle("return", for: .normal)
             titleLabel?.font = UIFont.systemFont(ofSize: 15, weight: .medium)
-            accessibilityLabel = "Return"
+            accessibilityLabel = "إرجاع"
         }
     }
 }

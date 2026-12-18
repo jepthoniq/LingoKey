@@ -45,9 +45,9 @@ public enum PhrasebookError: Error, Equatable, LocalizedError, Sendable {
     public var errorDescription: String? {
         switch self {
         case .resourceMissing:
-            return "The bundled phrasebook file is missing."
+            return "ملف كتاب العبارات المضمّن مفقود."
         case .invalidDataset(let reason):
-            return "The bundled phrasebook could not be read: \(reason)"
+            return "تعذّرت قراءة كتاب العبارات المضمّن: \(reason)"
         }
     }
 }

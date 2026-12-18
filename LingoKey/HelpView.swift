@@ -19,7 +19,7 @@ struct HelpView: View {
             .padding(.bottom, 28)
         }
         .background(ScreenBackground())
-        .navigationTitle("Help & Setup")
+        .navigationTitle("المساعدة والإعداد")
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -29,22 +29,22 @@ struct HelpView: View {
 
     private var setupCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("Set up the LingoKey keyboard", systemImage: "keyboard")
+            Label("إعداد لوحة مفاتيح LingoKey", systemImage: "keyboard")
                 .font(.headline)
-            step(1, "Open the iOS Settings app › General › Keyboard › Keyboards › Add New Keyboard…")
-            step(2, "Choose LingoKey. Then tap LingoKey in the Keyboards list.")
-            step(3, "Turn on Allow Full Access only if you want clipboard suggestions or keyboard-to-app shared history. Typing and phrasebook translation work without it.")
-            step(4, "In any app, tap the text field, then switch keyboards with the globe key until LingoKey appears.")
+            step(1, "افتح تطبيق «الإعدادات» في iOS › عام › لوحة المفاتيح › لوحات المفاتيح › إضافة لوحة مفاتيح جديدة…")
+            step(2, "اختر LingoKey، ثم اضغط LingoKey في قائمة لوحات المفاتيح.")
+            step(3, "فعّل «السماح بالوصول الكامل» فقط إذا أردت اقتراحات الحافظة أو السجل المشترك بين لوحة المفاتيح والتطبيق. الكتابة والترجمة من كتاب العبارات تعملان دونه.")
+            step(4, "في أي تطبيق، اضغط حقل النص ثم بدّل لوحات المفاتيح بمفتاح الكرة الأرضية حتى تظهر LingoKey.")
             Button {
                 if let settingsURL {
                     openURL(settingsURL)
                 }
             } label: {
-                Label("Open LingoKey settings in iOS Settings", systemImage: "gear")
+                Label("فتح إعدادات LingoKey في إعدادات iOS", systemImage: "gear")
                     .font(.subheadline.weight(.semibold))
             }
             .buttonStyle(.borderedProminent)
-            Text("The button opens this app's page in Settings. Keyboard setup itself lives under General › Keyboard.")
+            Text("يفتح الزر صفحة هذا التطبيق في الإعدادات. أما إعداد لوحة المفاتيح نفسه فيوجد تحت «عام › لوحة المفاتيح».")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -53,66 +53,67 @@ struct HelpView: View {
 
     private var keyboardUsageCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("Using the keyboard", systemImage: "character.cursor.ibeam")
+            Label("استخدام لوحة المفاتيح", systemImage: "character.cursor.ibeam")
                 .font(.headline)
-            bullet("Type in English or Arabic. Switch layouts with the EN / ع key. English has shift and double-tap caps lock. Arabic shift opens the diacritics and hamza page. The 123 / #+= / ABC key cycles numbers and symbols.")
-            bullet("Tap Translate to translate the text immediately before the cursor (up to \(TranslationLimits.maxKeyboardContextCharacters) characters of context, trimmed of trailing spaces). The keyboard only uses the bundled offline phrasebook.")
-            bullet("The phrasebook covers English, Modern Standard Arabic, and experimental Iraqi Arabic. It translates exact curated phrases only: it never translates word-by-word and never invents a result. Phrases it doesn't know show an explicit \"not in the offline phrasebook\" message.")
-            bullet("Result actions: Insert places the translation at the cursor. Copy copies it without changing your text. Replace removes the source text at the cursor and inserts the translation, but only when the source is \(TranslationLimits.maxReplaceCharacters) characters or fewer and still matches what was translated.")
-            bullet("Backspace deletes immediately and repeats while held. The globe key uses the system input-mode list. Haptic feedback can be turned off in Settings.")
+            bullet("اكتب بالإنجليزية أو العربية. بدّل التخطيطات بمفتاح EN / ع. الإنجليزية فيها Shift والضغط المزدوج لقفل الأحرف الكبيرة. Shift العربية يفتح صفحة الحركات والهمزات. مفتاح 123 / #+= / ABC يتنقل بين الأرقام والرموز.")
+            bullet("اضغط «ترجمة» لترجمة النص الذي يسبق المؤشر مباشرةً (حتى \(TranslationLimits.maxKeyboardContextCharacters) حرفًا من السياق، بعد إزالة المسافات اللاحقة). تستخدم لوحة المفاتيح كتاب العبارات المضمّن دون اتصال فقط.")
+            bullet("يغطي كتاب العبارات الإنجليزية والعربية الفصحى والعربية العراقية التجريبية. يترجم العبارات المحددة المُختارة فقط: لا يترجم كلمة بكلمة ولا يختلق نتيجة. العبارات غير المعروفة تُظهر رسالة صريحة «غير موجودة في كتاب العبارات».")
+            bullet("إجراءات النتيجة: «إدراج» يضع الترجمة عند المؤشر. «نسخ» ينسخها دون تغيير نصك. «استبدال» يحذف النص المصدر عند المؤشر ويُدرج الترجمة، لكن فقط عندما يكون المصدر \(TranslationLimits.maxReplaceCharacters) حرفًا أو أقل ولا يزال مطابقًا لما تُرجم.")
+            bullet("Backspace يحذف فورًا ويكرر عند الاستمرار بالضغط. مفتاح الكرة الأرضية يستخدم قائمة أوضاع الإدخال في النظام. يمكن إيقاف الردود اللمسية من الإعدادات.")
         }
         .card()
     }
 
     private var clipboardCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("Clipboard tools", systemImage: "doc.on.clipboard")
+            Label("أدوات الحافظة", systemImage: "doc.on.clipboard")
                 .font(.headline)
-            bullet("Clipboard suggestions are off by default. If you turn them on and allow Full Access, the keyboard reads the clipboard once when it becomes active. If the copied text looks like plausible foreign-language text, a compact \"Translate copied text?\" banner appears. Nothing happens until you tap Translate or Dismiss.")
-            bullet("The toolbar clipboard button reads the clipboard only when you tap it. It auto-detects the source language using Apple's NaturalLanguage framework, then looks the text up in the phrasebook.")
-            bullet("Arabic-script clipboard text is tried first as Modern Standard Arabic. If no exact Modern Standard Arabic phrase matches, the clipboard translator tries the experimental Iraqi Arabic phrase set and labels the result as experimental.")
-            bullet("Copied text that is empty, too short, too long, has no letters, looks like a URL or email address, matches the target language, or was already suggested is ignored. Clipboard contents are never logged.")
-            bullet("Without Full Access, clipboard actions show a message explaining that Full Access is needed.")
+            bullet("اقتراحات الحافظة متوقفة افتراضيًا. إذا فعّلتها وسمحت بالوصول الكامل، تقرأ لوحة المفاتيح الحافظة مرة واحدة عند تفعيلها. إذا بدا النص المنسوخ نصًا أجنبيًا معقولًا، يظهر شريط مختصر «ترجمة النص المنسوخ؟». لا يحدث شيء حتى تضغط «ترجمة» أو «تجاهل».")
+            bullet("زر الحافظة في الشريط يقرأ الحافظة فقط عند ضغطه. يكتشف لغة المصدر تلقائيًا باستخدام إطار NaturalLanguage من Apple، ثم يبحث عن النص في كتاب العبارات.")
+            bullet("يُجرَّب النص العربي في الحافظة أولًا كعربية فصحى. إذا لم تطابق أي عبارة فصحى محددة، يجرّب مترجم الحافظة مجموعة العربية العراقية التجريبية ويوسم النتيجة كتجريبية.")
+            bullet("يُتجاهَل النص المنسوخ إذا كان فارغًا أو قصيرًا جدًا أو طويلًا جدًا أو بلا حروف أو يشبه رابطًا أو بريدًا إلكترونيًا أو يطابق لغة الهدف أو سبق اقتراحه. لا يُسجَّل محتوى الحافظة أبدًا.")
+            bullet("دون الوصول الكامل، تعرض إجراءات الحافظة رسالة توضح أن الوصول الكامل مطلوب.")
         }
         .card()
     }
 
     private var appTranslationCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("Translation in the LingoKey app", systemImage: "sparkles")
+            Label("الترجمة في تطبيق LingoKey", systemImage: "sparkles")
                 .font(.headline)
-            bullet("Apple Translation (iOS 18+): general-purpose translation through Apple's system Translation framework. It runs inside the app on physical devices, not in the Simulator. Pair availability is checked live with LanguageAvailability; if iOS needs language data, iOS offers the download when the translation session starts.")
-            bullet("Apple Translation supports only the Natural tone. Other tones are rejected explicitly instead of being silently ignored.")
-            bullet("Offline Phrasebook: the same bundled exact-phrase dataset as the keyboard, available for English, Modern Standard Arabic, and experimental Iraqi Arabic. It only supports Natural tone and never pretends to translate arbitrary sentences.")
-            bullet("Automatic routing prefers a general engine that can handle the pair and tone, then the phrasebook when Apple Translation is unavailable (for example in the Simulator). You can force an engine in Settings to see explicit errors for unsupported requests.")
-            bullet("Iraqi Arabic is experimental: the phrasebook includes a small number of Iraqi phrases but they have not been validated by native speakers. Auto-detect never chooses Iraqi Arabic.")
+            bullet("ترجمة Apple (iOS 18+): ترجمة عامة عبر إطار الترجمة النظامي من Apple. تعمل داخل التطبيق على الأجهزة الفعلية، وليس في المحاكي. يُتحقق من توفر الزوج مباشرةً عبر LanguageAvailability؛ وإذا احتاج iOS بيانات اللغة، يعرض التنزيل عند بدء جلسة الترجمة.")
+            bullet("ترجمة Apple تدعم النمط «طبيعي» فقط. الأنماط الأخرى تُرفض صراحةً بدلًا من تجاهلها بصمت.")
+            bullet("كتاب العبارات دون اتصال: المجموعة نفسها من العبارات المحددة المضمّنة في لوحة المفاتيح، متاحة للإنجليزية والعربية الفصحى والعربية العراقية التجريبية. تدعم النمط «طبيعي» فقط ولا تدّعي ترجمة جمل حرة.")
+            bullet("التوجيه التلقائي يفضّل محركًا عامًا يستطيع معالجة الزوج والنمط، ثم كتاب العبارات عندما تكون ترجمة Apple غير متاحة (مثلًا في المحاكي). يمكنك فرض محرك من الإعدادات لرؤية أخطاء صريحة للطلبات غير المدعومة.")
+            bullet("العربية العراقية تجريبية: يتضمن كتاب العبارات عددًا صغيرًا من العبارات العراقية لكنها لم يتحقق منها متحدثون أصليون. الكشف التلقائي لا يختار العربية العراقية أبدًا.")
         }
         .card()
     }
 
     private var troubleshootingCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("Troubleshooting", systemImage: "wrench.and.screwdriver")
+            Label("استكشاف الأخطاء", systemImage: "wrench.and.screwdriver")
                 .font(.headline)
-            bullet("Keyboard missing: make sure LingoKey was added under Settings › General › Keyboard › Keyboards, then switch with the globe key.")
-            bullet("\"Not in the offline phrasebook\": that's expected for anything outside the curated exact-phrase list. Try an exact everyday phrase, or use the LingoKey app for free-form text with Apple Translation.")
-            bullet("\"Apple Translation does not run in the iOS Simulator\": Apple's framework requires a physical device. Use a device, or let Automatic fall back to the phrasebook for English/Arabic.")
-            bullet("\"Apple Translation needs to download…\": open the app, translate once, and follow iOS's system download prompt for the pair.")
-            bullet("Clipboard button says Full Access is needed: enable Allow Full Access for LingoKey in iOS Settings › General › Keyboard › Keyboards › LingoKey.")
-            bullet("Replace doesn't appear: Replace is only offered for typed translations of \(TranslationLimits.maxReplaceCharacters) characters or fewer when the same source text is still right before the cursor.")
+            bullet("لوحة المفاتيح غير ظاهرة: تأكد من إضافة LingoKey تحت «الإعدادات › عام › لوحة المفاتيح › لوحات المفاتيح»، ثم بدّل بمفتاح الكرة الأرضية.")
+            bullet("«غير موجودة في كتاب العبارات»: هذا متوقع لما هو خارج قائمة العبارات المحددة. جرّب عبارة يومية محددة، أو استخدم تطبيق LingoKey للنص الحر مع ترجمة Apple.")
+            bullet("«إطار الترجمة من Apple لا يعمل في محاكي iOS»: يتطلب إطار Apple جهازًا فعليًا. استخدم جهازًا، أو دع الوضع التلقائي يعود إلى كتاب العبارات للإنجليزية/العربية.")
+            bullet("«يحتاج iOS إلى تنزيل…»: افتح التطبيق وترجم مرة واحدة واتبع مطالبة التنزيل النظامية للزوج.")
+            bullet("زر الحافظة يقول إن الوصول الكامل مطلوب: فعّل «السماح بالوصول الكامل» لـ LingoKey من «إعدادات iOS › عام › لوحة المفاتيح › لوحات المفاتيح › LingoKey».")
+            bullet("«استبدال» غير ظاهر: يُعرض الاستبدال فقط لترجمات مكتوبة من \(TranslationLimits.maxReplaceCharacters) حرفًا أو أقل وعندما يكون النص المصدر نفسه لا يزال قبل المؤشر مباشرةً.")
         }
         .card()
     }
 
     private var limitsCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("Known limits of this build", systemImage: "info.circle")
+            Label("حدود هذا الإصدار المعروفة", systemImage: "info.circle")
                 .font(.headline)
-            bullet("No neural machine-translation weights are bundled or downloaded. The keyboard is phrasebook-only; general translation depends on Apple's system framework in the app.")
-            bullet("The keyboard extension cannot use Apple Translation on iOS 18–25, so it cannot translate free-form sentences.")
-            bullet("Iraqi Arabic is experimental and not native-speaker validated.")
-            bullet("The app interface is English; translated content renders right-to-left when Arabic is the target.")
-            bullet("History saved from the keyboard requires Full Access and uses the shared App Group container. App history is always stored on device by the app.")
+            bullet("لا تُضمَّن أو تُنزَّل أوزان ترجمة عصبية. لوحة المفاتيح تعتمد على كتاب العبارات فقط؛ أما الترجمة العامة فتعتمد على الإطار النظامي من Apple في التطبيق.")
+            bullet("لا تستطيع إضافة لوحة المفاتيح استخدام ترجمة Apple على iOS 18–25، لذا لا يمكنها ترجمة الجمل الحرة.")
+            bullet("العربية العراقية تجريبية ولم يتحقق منها متحدثون أصليون.")
+            bullet("واجهة التطبيق بالعربية، وتُعرض المحتويات المترجمة من اليمين إلى اليسار عندما تكون العربية هي الهدف.")
+            bullet("السجل المحفوظ من لوحة المفاتيح يتطلب الوصول الكامل ويستخدم حاوية مجموعة التطبيقات المشتركة. سجل التطبيق يُخزَّن دائمًا على الجهاز بواسطة التطبيق.")
+            bullet("حقوق النشر: © 2026 حسين علي الجبوري (Hussein Ali Al-Jabouri).")
         }
         .card()
     }

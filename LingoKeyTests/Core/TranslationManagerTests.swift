@@ -152,7 +152,7 @@ final class TranslationManagerTests: XCTestCase {
         await assertThrows(
             request(engine: "apple.system"),
             from: manager,
-            equals: .engineUnavailable(engineID: "apple.system", reason: "The selected engine isn't available in this context.")
+            equals: .engineUnavailable(engineID: "apple.system", reason: "المحرك المحدد غير متاح في هذا السياق.")
         )
     }
 

@@ -228,7 +228,7 @@ final class ModelManagerTests: XCTestCase {
             // expected
         }
         let state = await manager.state(for: "test.neural.en-ar")
-        XCTAssertEqual(state, .failed("The download could not be installed: The downloaded file is empty."))
+        XCTAssertEqual(state, .failed("تعذّر تثبيت التنزيل: الملف المنزَّل فارغ."))
     }
 
     func testBundledPackCannotBeRemovedOrDownloaded() async throws {

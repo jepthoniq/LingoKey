@@ -4,13 +4,14 @@
 
 **Measured (2026-12-18):** release-build microbenchmarks of the platform-independent core (`LingoKeyBench`) on a Linux x86_64 WSL2 VM, plus the wall time of the Linux core test run.
 
-**Not measured (no Xcode/macOS/device in the authoring environment):**
-- No iOS/macOS build times (`xcodebuild` has never been run).
-- No app launch time, keyboard extension launch/activation time, or key-tap-to-character latency on iOS.
+**Not measured (no device or Instruments session available):**
+- No key-tap-to-character latency, keyboard extension launch/activation time, or app launch time on iOS.
 - No UIKit/SwiftUI rendering or layout performance, no scroll performance.
 - No Apple Translation latency or download time.
 - No memory footprint, binary/asset size, energy/battery, or thermal numbers.
 - No real iPhone/iPad hardware measurements of any kind.
+
+The Xcode project does build and archive successfully in GitHub Actions (see [GITHUB_ACTIONS.md](GITHUB_ACTIONS.md)), but CI does not measure performance; build success is not a speed claim.
 
 Everything below describes a Linux VM running Swift 6.4.2 on x86_64. It is useful for spotting algorithmic regressions in the core, **not** as a claim about iOS keyboard speed.
 
@@ -60,7 +61,7 @@ TranslationManager.translate en->ar (cache-miss cycle, 84 phrases) mean  535.565
 
 ## Core unit-test timing (not a performance claim)
 
-- `swift test`: **77 tests, 0 failures in 0.788 s** (Linux x86_64, debug build, final fresh-copy rerun) on 2026-12-18.
+- `swift test`: **77 tests, 0 failures in 0.742 s** (Linux x86_64, debug build, fresh copy after the Arabic UI localization) on 2026-12-18.
 - Release benchmark build: 24.46 s.
 - Earlier runs varied (0.665 s before the benchmark target was added, 0.857 s and 0.788 s on fresh copies with 77 tests); timings are not stable metrics.
 
@@ -74,7 +75,7 @@ TranslationManager.translate en->ar (cache-miss cycle, 84 phrases) mean  535.565
 
 ## How to measure for real (on a Mac / device)
 
-Once the project builds in Xcode:
+The project already builds in CI. To measure performance:
 
 1. **Core on macOS:** `swift build -c release --product LingoKeyBench && .build/release/LingoKeyBench` (path may vary by toolchain).
 2. **Instruments:** Time Profiler on the keyboard extension while typing; Allocations/Leaks for extension memory; measure keyboard activation time and key-tap latency; OS Signpost intervals around `translationController` requests in `KeyboardTranslationController`.

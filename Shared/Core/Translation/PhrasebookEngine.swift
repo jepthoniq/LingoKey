@@ -45,11 +45,11 @@ public struct PhrasebookDataset: Codable, Equatable, Sendable {
         do {
             let dataset = try JSONDecoder().decode(PhrasebookDataset.self, from: data)
             guard !dataset.entries.isEmpty else {
-                throw PhrasebookError.invalidDataset("The dataset has no entries.")
+                throw PhrasebookError.invalidDataset("لا تحتوي المجموعة على أي إدخالات.")
             }
             for entry in dataset.entries {
                 if entry.texts.isEmpty || entry.texts.values.contains(where: { $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }) {
-                    throw PhrasebookError.invalidDataset("Entry \(entry.id) has an empty translation.")
+                    throw PhrasebookError.invalidDataset("الإدخال \(entry.id) يحتوي على ترجمة فارغة.")
                 }
             }
             return dataset
@@ -120,8 +120,8 @@ public final class OfflinePhrasebookEngine: TranslationEngine, @unchecked Sendab
 
     public init(
         id: String = OfflinePhrasebookEngine.engineID,
-        displayName: String = "Offline Phrasebook",
-        engineDescription: String = "Bundled exact-phrase phrasebook for English, Modern Standard Arabic, and experimental Iraqi Arabic. Not general-purpose translation.",
+        displayName: String = "كتاب العبارات دون اتصال",
+        engineDescription: String = "كتاب عبارات مضمّن للعبارات المحددة بالإنجليزية والعربية الفصحى والعربية العراقية التجريبية. ليس ترجمة عامة.",
         loader: @escaping @Sendable () throws -> PhrasebookDataset = { try PhrasebookDataset.bundled() }
     ) {
         self.id = id
@@ -187,7 +187,7 @@ public final class OfflinePhrasebookEngine: TranslationEngine, @unchecked Sendab
             _ = try loadIndex()
             return .ready
         } catch {
-            return .unavailable("The bundled phrasebook could not be loaded.")
+            return .unavailable("تعذّر تحميل كتاب العبارات المضمّن.")
         }
     }
 
@@ -205,7 +205,7 @@ public final class OfflinePhrasebookEngine: TranslationEngine, @unchecked Sendab
             quality: .phrasebookOnly,
             requiresDownload: false,
             isKeyboardUsable: true,
-            notes: "Exact curated phrases only; no general translation."
+            notes: "عبارات مُختارة محددة فقط؛ لا ترجمة عامة."
         )
     }
 
@@ -218,7 +218,7 @@ public final class OfflinePhrasebookEngine: TranslationEngine, @unchecked Sendab
         do {
             loaded = try loadIndex()
         } catch {
-            throw TranslationError.engineUnavailable(engineID: id, reason: "The bundled phrasebook could not be loaded.")
+            throw TranslationError.engineUnavailable(engineID: id, reason: "تعذّر تحميل كتاب العبارات المضمّن.")
         }
 
         guard request.style == .natural else {

@@ -2,8 +2,8 @@ import SwiftUI
 import UIKit
 
 enum LibrarySection: String, CaseIterable, Identifiable {
-    case history = "History"
-    case favorites = "Favorites"
+    case history = "السجل"
+    case favorites = "المفضلة"
 
     var id: String { rawValue }
 }
@@ -14,7 +14,7 @@ struct LibraryView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Picker("Library section", selection: $section) {
+            Picker("قسم المكتبة", selection: $section) {
                 ForEach(LibrarySection.allCases) { item in
                     Text("\(item.rawValue) (\(count(for: item)))").tag(item)
                 }
@@ -32,7 +32,7 @@ struct LibraryView: View {
             }
         }
         .background(ScreenBackground())
-        .navigationTitle("Library")
+        .navigationTitle("المكتبة")
     }
 
     private func count(for section: LibrarySection) -> Int {
@@ -57,9 +57,9 @@ struct HistoryView: View {
                         Image(systemName: "clock.badge.exclamationmark")
                             .foregroundStyle(.orange)
                         VStack(alignment: .leading, spacing: 3) {
-                            Text("History is off")
+                            Text("السجل متوقف")
                                 .font(.subheadline.weight(.semibold))
-                            Text("New translations are not saved. Turn on History in Settings if you want the app and keyboard to keep recent translations on this device. Existing entries stay until you clear them.")
+                            Text("لا تُحفظ الترجمات الجديدة. فعّل السجل من الإعدادات إذا أردت أن يحتفظ التطبيق ولوحة المفاتيح بأحدث الترجمات على هذا الجهاز. تبقى الإدخالات الحالية حتى تمسحها.")
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -71,21 +71,21 @@ struct HistoryView: View {
 
                 if model.history.isEmpty {
                     ContentUnavailableView(
-                        "No history yet",
+                        "لا يوجد سجل بعد",
                         systemImage: "clock.arrow.circlepath",
-                        description: Text("When history is on, translations you make in the app are saved here on this device. Favorites are always explicit.")
+                        description: Text("عندما يكون السجل مفعّلًا، تُحفظ الترجمات التي تُجريها في التطبيق هنا على هذا الجهاز. المفضلة دائمًا بإجراء صريح.")
                     )
                     .padding(.top, 28)
                 } else {
                     HStack {
-                        Text("Saved on this device")
+                        Text("محفوظ على هذا الجهاز")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                         Spacer()
                         Button(role: .destructive) {
                             showClearConfirmation = true
                         } label: {
-                            Label("Clear history", systemImage: "trash")
+                            Label("مسح السجل", systemImage: "trash")
                                 .font(.footnote.weight(.semibold))
                         }
                         .buttonStyle(.bordered)
@@ -97,7 +97,7 @@ struct HistoryView: View {
                             SavedTranslationCard(
                                 saved: saved,
                                 isFavorite: model.isFavorite(saved),
-                                deleteTitle: "Delete from history",
+                                deleteTitle: "حذف من السجل",
                                 onToggleFavorite: { model.toggleFavorite(saved) },
                                 onDelete: { model.removeHistory(id: saved.id) }
                             )
@@ -108,13 +108,13 @@ struct HistoryView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 28)
         }
-        .confirmationDialog("Clear all history?", isPresented: $showClearConfirmation, titleVisibility: .visible) {
-            Button("Clear history", role: .destructive) {
+        .confirmationDialog("مسح كل السجل؟", isPresented: $showClearConfirmation, titleVisibility: .visible) {
+            Button("مسح السجل", role: .destructive) {
                 model.clearHistory()
             }
-            Button("Cancel", role: .cancel) {}
+            Button("إلغاء", role: .cancel) {}
         } message: {
-            Text("This removes all \(model.history.count) saved history entries from this device. Favorites are not affected.")
+            Text("سيحذف هذا كل إدخالات السجل المحفوظة (\(model.history.count)) من هذا الجهاز. لا يتأثر ذلك بالمفضلة.")
         }
     }
 }
@@ -130,21 +130,21 @@ struct FavoritesView: View {
             VStack(alignment: .leading, spacing: 12) {
                 if model.favorites.isEmpty {
                     ContentUnavailableView(
-                        "No favorites yet",
+                        "لا توجد مفضلة بعد",
                         systemImage: "heart",
-                        description: Text("Tap Favorite on a translation in the app or the heart on a history entry to keep it here. Nothing is saved to favorites automatically.")
+                        description: Text("اضغط «مفضلة» على ترجمة في التطبيق أو القلب على إدخال في السجل ليبقى هنا. لا يُحفظ شيء في المفضلة تلقائيًا.")
                     )
                     .padding(.top, 28)
                 } else {
                     HStack {
-                        Text("Saved explicitly by you")
+                        Text("محفوظ منك صراحةً")
                             .font(.footnote)
                             .foregroundStyle(.secondary)
                         Spacer()
                         Button(role: .destructive) {
                             showClearConfirmation = true
                         } label: {
-                            Label("Clear favorites", systemImage: "trash")
+                            Label("مسح المفضلة", systemImage: "trash")
                                 .font(.footnote.weight(.semibold))
                         }
                         .buttonStyle(.bordered)
@@ -156,7 +156,7 @@ struct FavoritesView: View {
                             SavedTranslationCard(
                                 saved: saved,
                                 isFavorite: true,
-                                deleteTitle: "Remove from favorites",
+                                deleteTitle: "إزالة من المفضلة",
                                 onToggleFavorite: { model.removeFavorite(id: saved.id) },
                                 onDelete: { model.removeFavorite(id: saved.id) }
                             )
@@ -167,13 +167,13 @@ struct FavoritesView: View {
             .padding(.horizontal, 16)
             .padding(.bottom, 28)
         }
-        .confirmationDialog("Clear all favorites?", isPresented: $showClearConfirmation, titleVisibility: .visible) {
-            Button("Clear favorites", role: .destructive) {
+        .confirmationDialog("مسح كل المفضلة؟", isPresented: $showClearConfirmation, titleVisibility: .visible) {
+            Button("مسح المفضلة", role: .destructive) {
                 model.clearFavorites()
             }
-            Button("Cancel", role: .cancel) {}
+            Button("إلغاء", role: .cancel) {}
         } message: {
-            Text("This removes all \(model.favorites.count) favorites from this device.")
+            Text("سيحذف هذا كل المفضلة (\(model.favorites.count)) من هذا الجهاز.")
         }
     }
 }
@@ -189,18 +189,18 @@ struct SavedTranslationCard: View {
     @State private var didCopy = false
 
     private var sourceName: String {
-        TranslationLanguage.language(for: saved.sourceLanguageID)?.englishName ?? saved.sourceLanguageID
+        TranslationLanguage.language(for: saved.sourceLanguageID)?.arabicName ?? saved.sourceLanguageID
     }
 
     private var targetName: String {
-        TranslationLanguage.language(for: saved.targetLanguageID)?.englishName ?? saved.targetLanguageID
+        TranslationLanguage.language(for: saved.targetLanguageID)?.arabicName ?? saved.targetLanguageID
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 8) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("\(sourceName) → \(targetName)")
+                    Text("\(sourceName) ← \(targetName)")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
                     Text("\(saved.engineName) · \(Brand.relativeDate(saved.createdAt))")
@@ -236,14 +236,14 @@ struct SavedTranslationCard: View {
                         didCopy = false
                     }
                 } label: {
-                    Label(didCopy ? "Copied" : "Copy", systemImage: didCopy ? "checkmark" : "doc.on.doc")
+                    Label(didCopy ? "تم النسخ" : "نسخ", systemImage: didCopy ? "checkmark" : "doc.on.doc")
                         .font(.caption.weight(.semibold))
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.small)
 
                 Button(action: onToggleFavorite) {
-                    Label(isFavorite ? "Favorited" : "Favorite", systemImage: isFavorite ? "heart.fill" : "heart")
+                    Label(isFavorite ? "في المفضلة" : "مفضلة", systemImage: isFavorite ? "heart.fill" : "heart")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(isFavorite ? Color.pink : Brand.accent)
                 }

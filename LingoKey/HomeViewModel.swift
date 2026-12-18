@@ -176,7 +176,7 @@ final class HomeViewModel: ObservableObject {
                 if error == .cancelled || error == .stale {
                     return
                 }
-                self.errorMessage = error.errorDescription ?? "Translation failed."
+                self.errorMessage = error.errorDescription ?? "فشلت الترجمة."
             } catch {
                 guard !Task.isCancelled, self.requestToken == token else { return }
                 self.isTranslating = false

@@ -63,11 +63,11 @@ final class AppModel: ObservableObject {
         return [
             ModelPack(
                 id: OfflinePhrasebookEngine.engineID,
-                name: "Offline Phrasebook",
-                detail: "Project-authored exact phrases for English, Modern Standard Arabic, and experimental Iraqi Arabic. Bundled with the app and keyboard extension.",
+                name: "كتاب العبارات دون اتصال",
+                detail: "عبارات محددة من إعداد المشروع للإنجليزية والعربية الفصحى والعربية العراقية التجريبية. مضمّنة في التطبيق وإضافة لوحة المفاتيح.",
                 sourceLanguageIDs: ["en", "ar", "ar-IQ"],
                 targetLanguageIDs: ["en", "ar", "ar-IQ"],
-                licenseName: "CC0-1.0 (dataset)",
+                licenseName: "CC0-1.0 (مجموعة البيانات)",
                 sourceURL: nil,
                 byteSize: phrasebookSize,
                 isBundled: true
@@ -209,7 +209,7 @@ final class AppModel: ObservableObject {
     // MARK: Display helpers
 
     func displayName(for languageID: String) -> String {
-        TranslationLanguage.language(for: languageID)?.englishName ?? languageID
+        TranslationLanguage.language(for: languageID)?.arabicName ?? languageID
     }
 
     func route(forEngineID engineID: String) -> EngineRoute? {

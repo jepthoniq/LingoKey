@@ -12,19 +12,19 @@ public enum ModelManagerError: Error, Equatable, LocalizedError, Sendable {
     public var errorDescription: String? {
         switch self {
         case .unknownPack(let id):
-            return "Unknown model pack: \(id)."
+            return "حزمة نماذج غير معروفة: \(id)."
         case .noDownloadSource:
-            return "No download source is configured for this pack. LingoKey does not ship a model server."
+            return "لا يوجد مصدر تنزيل مُعدّ لهذه الحزمة. لا يشغّل LingoKey خادم نماذج."
         case .bundledPackCannotBeRemoved:
-            return "This pack is bundled with the app and can't be removed."
+            return "هذه الحزمة مضمّنة مع التطبيق ولا يمكن إزالتها."
         case .alreadyInstalled:
-            return "This pack is already installed."
+            return "هذه الحزمة مثبّتة بالفعل."
         case .downloadInProgress:
-            return "This pack is already downloading."
+            return "هذه الحزمة قيد التنزيل بالفعل."
         case .notInstalled:
-            return "This pack isn't installed."
+            return "هذه الحزمة غير مثبّتة."
         case .invalidDownload(let reason):
-            return "The download could not be installed: \(reason)"
+            return "تعذّر تثبيت التنزيل: \(reason)"
         }
     }
 }
@@ -252,7 +252,7 @@ public actor ModelManager {
             let attributes = try fileManager.attributesOfItem(atPath: partial.path)
             let size = (attributes[.size] as? NSNumber)?.int64Value ?? 0
             guard size > 0 else {
-                throw ModelManagerError.invalidDownload("The downloaded file is empty.")
+                throw ModelManagerError.invalidDownload("الملف المنزَّل فارغ.")
             }
             try? fileManager.removeItem(at: destination)
             try fileManager.moveItem(at: partial, to: destination)

@@ -2,23 +2,27 @@
 
 A free, offline-first, **user-initiated** translation app + custom iOS keyboard extension written in SwiftUI and UIKit.
 It types in English and Arabic, translates only when you ask, ships no accounts/ads/analytics/paid APIs, and is honest about what each translation path can and cannot do.
+The app interface is in Arabic (RTL).
 
-> **Build status — read this first**
+> **Build status**
 >
-> This project was authored on Windows without Xcode, macOS, or an iOS Simulator. The following **were actually run** on 2026-12-18:
+> Repository: **https://github.com/jepthoniq/LingoKey** (public, branch `main`).
+> CI runs on GitHub Actions (`.github/workflows/ios.yml`, runner label `xcode-27`, Xcode 27.1). The following **were actually run**:
 >
 > | Check | Result |
 > | --- | --- |
-> | Core unit tests (`swift test`, Linux Swift 6.4.2 via WSL) | **77 tests, 0 failures** (0.788 s) |
-> | Swift syntax parse of all 50 project Swift files (49 target files + `Benchmarks/LingoKeyBench.swift`; Linux `swiftc -frontend -parse`) | **0 failures** |
-> | Core + keyboard translation state machine typecheck (Linux SwiftPM scratch target) | **Build complete** |
-> | Release core microbenchmarks (`LingoKeyBench`, Linux x86_64 VM) | See [docs/PERFORMANCE.md](docs/PERFORMANCE.md) |
+> | GitHub Actions run [50281194163](https://github.com/jepthoniq/LingoKey/actions/runs/50281194163) (commit `8f7af9e`) | **All 3 jobs green**: core tests, iOS Simulator build + hosted tests, unsigned IPA |
+> | Hosted iOS tests (run [50279824987](https://github.com/jepthoniq/LingoKey/actions/runs/50279824987)) | **94 test cases passed** (77 core + 17 iOS), `** TEST SUCCEEDED **` |
+> | Core unit tests (`swift test`, Linux Swift 6.4.2 via WSL) | **77 tests, 0 failures** |
+> | Swift syntax parse of all 50 project Swift files (Linux `swiftc -frontend -parse`) | **50 parsed, 0 failures** |
 > | Xcode project structural validator (`Scripts/validate_project.py`) | **694 checks passed** |
+> | Unsigned IPA (CI artifact `LingoKey-unsigned-ipa`) | **Archive succeeded**; `Payload/LingoKey.app` + embedded `PlugIns/LingoKeyKeyboard.appex`; **must be re-signed before installing** |
 >
-> **Not run (impossible in this environment):** any `xcodebuild` build, iOS Simulator launch, iOS XCTest run, keyboard extension install, device signing/App Group provisioning, or real on-device performance measurement.
-> The iOS-only code (`LingoKey/`, `LingoKeyKeyboard/`, `Shared/iOS/`, `LingoKeyTests/iOS/`) has **never been compiled by Xcode** yet. Expect to fix ordinary first-build compiler issues when you open it on a Mac; treat nothing iOS-side as verified until you run it.
+> **Verified in CI:** Xcode builds/archives the app and keyboard extension, the iOS unit tests pass on the Simulator, and the unsigned IPA is produced.
 >
-> The project has **not** been uploaded to GitHub. A ready-to-use GitHub Actions workflow template is included at `.github/workflows/ios.yml` (see [docs/GITHUB_ACTIONS.md](docs/GITHUB_ACTIONS.md)).
+> **Still unverified (no physical device or signing identity):** real device installation, signed provisioning, App Groups on device, Apple Translation on a device, keyboard activation/Full Access/clipboard/haptics behavior, UI/accessibility/iPad/landscape review, and on-device performance.
+>
+> The Arabic UI localization was validated on Linux (parse + core tests); its Xcode build runs through the same GitHub Actions workflow.
 
 ---
 
@@ -39,7 +43,7 @@ The language catalog (`Shared/Core/Models/TranslationLanguage.swift`) lists 14 l
 ## Features
 
 **Host app (SwiftUI, iOS 18+):**
-- 8 screens inside a root/tab container (`RootView`/`MainTabView`): Onboarding/Welcome, Home, Languages, Models & Packs, Library (History & Favorites), Settings, Privacy & Data, Help & Setup.
+- Arabic (RTL) interface across 8 screens inside a root/tab container (`RootView`/`MainTabView`): Onboarding/Welcome, Home, Languages, Models & Packs, Library (History & Favorites), Settings, Privacy & Data, Help & Setup.
 - Free: no StoreKit/IAP, no ads, no accounts, no telemetry, no paid APIs, no keys, no backend.
 - Home translates on explicit tap, shows which engine actually handled the request, quality label/notices, and engine duration.
 - History is **off by default**; favorites are explicit; both are local and clearable; delete-all removes history, favorites, and the in-memory cache.
@@ -54,8 +58,15 @@ The language catalog (`Shared/Core/Models/TranslationLanguage.swift`) lists 14 l
 - Clipboard is read **only** when the keyboard becomes active (if the user opted in to clipboard suggestions **and** Full Access is granted) or on an explicit toolbar clipboard tap. Suggestion banner is compact; deduplicated; dismissed when typing starts; result requires a tap; never monitors the clipboard continuously; never logs clipboard text.
 - Typed translation uses selected source/target; Replace only when the source before the cursor is ≤120 characters and still matches at tap time; Replace does not save history; typing dismisses/cancels the panel; Copy requires Full Access and shows an explicit message otherwise.
 - History from the keyboard is written off the main thread only on Insert/Copy, only when history is enabled, and requires Full Access (App Group write).
+- The keyboard's notices, result panel, toolbar and clipboard suggestion are labeled in Arabic; the key layouts stay English/Arabic.
 
 See [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) for the complete implemented vs incomplete vs unverified list.
+
+---
+
+## Credit
+
+© 2026 **حسين علي الجبوري** (Hussein Ali Al-Jabouri). The credit is shown in the app's Settings/About and Help screens, and in this documentation.
 
 ---
 
@@ -84,25 +95,31 @@ LingoKey/
 │   └── iOS/                          # App Group storage, shared prefs, NaturalLanguage, Apple Translation
 ├── LingoKeyTests/
 │   ├── Core/                         # 77 SwiftPM/XCTest core tests
-│   └── iOS/                          # App Group, prefs, NaturalLanguage, Apple engine tests (unrun)
+│   └── iOS/                          # App Group, prefs, NaturalLanguage, Apple engine tests (17 hosted tests)
 ├── Benchmarks/LingoKeyBench.swift    # Release microbenchmarks for the core
 ├── Scripts/
 │   ├── generate_xcodeproj.py         # Regenerates LingoKey.xcodeproj deterministically
 │   ├── validate_project.py           # Structural validator for pbxproj/scheme/plists/assets
 │   └── generate_app_icon.py          # Original app icon generator (Pillow)
-├── .github/workflows/ios.yml         # GitHub Actions template (not yet run on GitHub)
+├── .github/workflows/ios.yml         # GitHub Actions: core, iOS Simulator tests, unsigned IPA
 └── docs/                             # Setup, architecture, engines, licensing, privacy, testing, performance
 ```
 
 ---
 
-## Quick start (on a Mac with Xcode 16 or later)
+## Quick start
 
-1. Copy the `LingoKey/` folder (it is the repo root) to your Mac.
+**Option A — download from CI (no Mac needed for the build):**
+1. Open the latest green run: https://github.com/jepthoniq/LingoKey/actions
+2. Download the `LingoKey-unsigned-ipa` artifact (a zip containing `LingoKey-unsigned.ipa`).
+3. Re-sign the IPA with your own Apple team/certificate and a provisioning profile that allows App Groups (`group.com.lingokey.app` for both bundle IDs), then install it (for example with Apple Configurator, Xcode Devices, or a signing tool). The unsigned IPA itself will not install.
+
+**Option B — build on a Mac with Xcode:**
+1. Clone https://github.com/jepthoniq/LingoKey.
 2. Open `LingoKey.xcodeproj` in Xcode.
 3. Select the **LingoKey** project → target **LingoKey** → *Signing & Capabilities* → choose your Team. Do the same for **LingoKeyKeyboard** (same Team; the App Group `group.com.lingokey.app` must be registered for both bundle IDs).
 4. Run the **LingoKey** scheme on an iOS 18+ **physical device** for system translation and keyboard testing (the Simulator lacks Apple's Translation framework; the phrasebook and UI can still be checked where the extension is supported).
-5. Enable the keyboard: Settings → General → Keyboard → Keyboards → Add New Keyboard → **LingoKey**. Turn on **Allow Full Access** only if you want clipboard features or keyboard history writing.
+5. Enable the keyboard: Settings → General → Keyboard → Keyboards → Add New Keyboard → **LingoKey**. Turn on **Allow Full Access** only if you want clipboard features or keyboard history writing. Then, in any text field, switch keyboards with the globe key (or long-press the globe) until **LingoKey** appears.
 6. Run tests with Product → Test (⌘U) or the `xcodebuild` command in [docs/TESTING.md](docs/TESTING.md).
 
 Full instructions and troubleshooting: [docs/SETUP.md](docs/SETUP.md).
@@ -110,21 +127,22 @@ CI/upload instructions: [docs/GITHUB_ACTIONS.md](docs/GITHUB_ACTIONS.md).
 
 ---
 
-## Validation commands and results (2026-12-18)
+## Validation commands and results
 
-Commands were run from a copy of `LingoKey/` at an ASCII temp path (`C:\Users\x2\AppData\Local\Temp\lk_validate\LingoKey`, WSL path `/mnt/c/Users/x2/AppData/Local/Temp/lk_validate/LingoKey`) using Swift 6.4.2 at `/opt/swift-6.4.2/usr/bin/swift` on Ubuntu-26.04 (WSL2, x86_64).
+Local core validation runs from a copy of the repo at an ASCII temp path (`C:\Users\x2\AppData\Local\Temp\lk_validate\LingoKey`, WSL path `/mnt/c/Users/x2/AppData/Local/Temp/lk_validate/LingoKey`) using Swift 6.4.2 at `/opt/swift-6.4.2/usr/bin/swift` on Ubuntu-26.04 (WSL2, x86_64).
 
 | Command | Result |
 | --- | --- |
-| `swift test` | Executed **77 tests, 0 failures**, 0.788 s (final fresh-copy Linux x86_64 rerun; earlier runs 0.665–0.857 s) |
-| `swift build -c release --product LingoKeyBench` | Build complete (24.46 s) |
-| `swiftc -frontend -parse -swift-version 5 <each Swift file>` | 50/50 parsed, 0 failures (49 target files + benchmark; syntax only; does not resolve Apple-only imports) |
-| Scratch SwiftPM typecheck of `Shared/Core` + `KeyboardTranslationController.swift` | Build complete (9.93 s) |
+| `swift test` | Executed **77 tests, 0 failures** |
+| `swift build -c release --product LingoKeyBench` | Build complete |
+| `swiftc -frontend -parse -swift-version 5 <each Swift file>` | 50/50 parsed, 0 failures (syntax only; does not resolve Apple-only imports) |
 | `python Scripts/generate_xcodeproj.py` | Regenerated project + shared scheme (deterministic) |
 | `python Scripts/validate_project.py` | **694 checks passed** (dangling refs, group paths, target membership, embed phase, deps, build settings, plist/entitlement consistency, scheme, privacy manifests, icon) |
-| `swiftc -frontend -parse` on iOS test files (`LingoKeyTests/iOS/*.swift`) | Parsed (included in the 50) |
+| GitHub Actions `core` job | `swift test` + release benchmark on the CI runner |
+| GitHub Actions `ios` job | Simulator build + hosted tests (`** TEST SUCCEEDED **`), xcresult artifact |
+| GitHub Actions `unsigned-ipa` job | `** ARCHIVE SUCCEEDED **`, unsigned IPA artifact |
 
-These checks are **not** a substitute for an Xcode build. Details and exact outputs: [docs/TESTING.md](docs/TESTING.md).
+These checks are **not** a substitute for testing on a physical device. Details and exact outputs: [docs/TESTING.md](docs/TESTING.md).
 Performance numbers and caveats: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 
 ---
@@ -149,4 +167,5 @@ Performance numbers and caveats: [docs/PERFORMANCE.md](docs/PERFORMANCE.md).
 - **NLLB (CC-BY-NC-4.0) and other restrictively licensed or unverified assets are intentionally excluded.**
 - `Shared/Core/Resources/phrasebook.json` is project-authored and released under **CC0-1.0**; it has **not** been validated by native speakers (Iraqi Arabic entries are experimental).
 - The app icon is an original generated raster; no third-party artwork or fonts are shipped.
+- © 2026 Hussein Ali Al-Jabouri / حسين علي الجبوري.
 - No source-code license has been chosen for the project itself; add one before publishing if desired. See [docs/LICENSING.md](docs/LICENSING.md).

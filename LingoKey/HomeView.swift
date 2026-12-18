@@ -8,10 +8,10 @@ struct HomeView: View {
     @State private var copiedRequestID: UUID?
 
     private let examples = [
-        "Hello",
-        "How are you?",
-        "Where is the airport?",
-        "Thank you very much"
+        "مرحبًا",
+        "كيف حالك؟",
+        "أين المطار؟",
+        "شكرًا جزيلًا"
     ]
 
     var body: some View {
@@ -39,8 +39,7 @@ struct HomeView: View {
             .scrollDismissesKeyboard(.interactively)
         }
         .navigationTitle("LingoKey")
-        .navigationBarTitleDisplayMode(.inline)
-        .translationTask(coordinator.configuration) { session in
+        .navigationBarTitleDisplayMode(.inline)        .translationTask(coordinator.configuration) { session in
             await coordinator.handle(session: session)
         }
         .onAppear {
@@ -70,7 +69,7 @@ struct HomeView: View {
                 .frame(width: 30, height: 30)
                 .background(Brand.accent.opacity(0.12), in: RoundedRectangle(cornerRadius: 9, style: .continuous))
             VStack(alignment: .leading, spacing: 4) {
-                Text(headline?.engineName ?? "No engine available for this selection")
+                Text(headline?.engineName ?? "لا يوجد محرك متاح لهذا الاختيار")
                     .font(.subheadline.weight(.semibold))
                 if let headline {
                     Text(availabilityText(for: headline))
@@ -78,19 +77,19 @@ struct HomeView: View {
                         .foregroundStyle(Brand.availabilityColor(headline.availability))
                         .fixedSize(horizontal: false, vertical: true)
                     if !headline.supportsStyle {
-                        Text("\(model.settings.style.displayName) tone is not offered by this engine.")
+                        Text("نمط \(model.settings.style.displayName) غير متاح من هذا المحرك.")
                             .font(.caption)
                             .foregroundStyle(.orange)
                     }
                 } else {
-                    Text("Check Models or choose a supported pair and Natural tone.")
+                    Text("تحقق من شاشة النماذج أو اختر زوج لغات مدعومًا والنمط «طبيعي».")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
             }
             Spacer(minLength: 0)
             if let headline {
-                Text(headline.capabilities.quality == .general ? "GENERAL" : (headline.capabilities.quality == .phrasebookOnly ? "PHRASEBOOK" : "EXPERIMENTAL"))
+                Text(headline.capabilities.quality == .general ? "عامة" : (headline.capabilities.quality == .phrasebookOnly ? "عبارات" : "تجريبية"))
                     .font(.caption2.weight(.bold))
                     .foregroundStyle(Brand.qualityColor(headline.capabilities.quality))
                     .padding(.horizontal, 8)
@@ -113,7 +112,7 @@ struct HomeView: View {
     private func availabilityText(for route: EngineRoute) -> String {
         switch route.availability {
         case .ready:
-            return route.kind == .system ? "Pair installed and ready on this device." : "Bundled offline phrasebook is ready."
+            return route.kind == .system ? "الزوج مثبّت وجاهز على هذا الجهاز." : "كتاب العبارات دون اتصال جاهز."
         case .needsDownload(let reason):
             return reason
         case .unavailable(let reason):
@@ -126,14 +125,14 @@ struct HomeView: View {
     private var languageBar: some View {
         HStack(spacing: 8) {
             Menu {
-                Section("Source (from)") {
+                Section("المصدر (من)") {
                     Button {
                         model.updateSettings { $0.autoDetectSource = true }
                     } label: {
                         if model.settings.autoDetectSource {
-                            Label("Auto-detect", systemImage: "checkmark")
+                            Label("الكشف التلقائي", systemImage: "checkmark")
                         } else {
-                            Text("Auto-detect")
+                            Text("الكشف التلقائي")
                         }
                     }
                     ForEach(TranslationLanguage.catalog) { language in
@@ -141,15 +140,15 @@ struct HomeView: View {
                             selectSource(language.id)
                         } label: {
                             if !model.settings.autoDetectSource && model.settings.sourceLanguageID == language.id {
-                                Label(language.displayName, systemImage: "checkmark")
+                                Label(language.arabicName, systemImage: "checkmark")
                             } else {
-                                Text(language.displayName)
+                                Text(language.arabicName)
                             }
                         }
                     }
                 }
             } label: {
-                languagePill(caption: "From", value: sourceDisplayName, alignment: .leading)
+                languagePill(caption: "من", value: sourceDisplayName, alignment: .leading)
             }
             .buttonStyle(.plain)
 
@@ -163,24 +162,24 @@ struct HomeView: View {
                     .background(Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 13, style: .continuous))
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Swap languages")
+            .accessibilityLabel("تبديل اللغتين")
 
             Menu {
-                Section("Target (to)") {
+                Section("الهدف (إلى)") {
                     ForEach(TranslationLanguage.catalog) { language in
                         Button {
                             selectTarget(language.id)
                         } label: {
                             if model.settings.targetLanguageID == language.id {
-                                Label(language.displayName, systemImage: "checkmark")
+                                Label(language.arabicName, systemImage: "checkmark")
                             } else {
-                                Text(language.displayName)
+                                Text(language.arabicName)
                             }
                         }
                     }
                 }
             } label: {
-                languagePill(caption: "To", value: targetDisplayName, alignment: .leading)
+                languagePill(caption: "إلى", value: targetDisplayName, alignment: .leading)
             }
             .buttonStyle(.plain)
         }
@@ -188,13 +187,13 @@ struct HomeView: View {
 
     private var sourceDisplayName: String {
         if model.settings.autoDetectSource {
-            return "Auto-detect"
+            return "الكشف التلقائي"
         }
-        return TranslationLanguage.language(for: model.settings.sourceLanguageID)?.englishName ?? "Choose"
+        return TranslationLanguage.language(for: model.settings.sourceLanguageID)?.arabicName ?? "اختر"
     }
 
     private var targetDisplayName: String {
-        TranslationLanguage.language(for: model.settings.targetLanguageID)?.englishName ?? "Choose"
+        TranslationLanguage.language(for: model.settings.targetLanguageID)?.arabicName ?? "اختر"
     }
 
     private func languagePill(caption: String, value: String, alignment: HorizontalAlignment) -> some View {
@@ -258,7 +257,7 @@ struct HomeView: View {
     private var inputCard: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
-                Text("Text to translate")
+                Text("النص المراد ترجمته")
                     .font(.subheadline.weight(.semibold))
                 Spacer()
                 toneMenu
@@ -266,7 +265,7 @@ struct HomeView: View {
 
             ZStack(alignment: .topLeading) {
                 if viewModel.inputText.isEmpty {
-                    Text("Type or paste text here (up to \(TranslationLimits.maxCharacters) characters)")
+                    Text("اكتب أو الصق النص هنا (حتى \(TranslationLimits.maxCharacters) حرفًا)")
                         .font(.body)
                         .foregroundStyle(.tertiary)
                         .padding(.top, 8)
@@ -284,7 +283,7 @@ struct HomeView: View {
             Divider()
 
             HStack {
-                Text("English and Arabic are written in their own direction.")
+                Text("الإنجليزية والعربية تُكتبان كلٌّ باتجاهه.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Spacer()
@@ -311,7 +310,7 @@ struct HomeView: View {
             }
         } label: {
             HStack(spacing: 4) {
-                Text("Tone")
+                Text("النبرة")
                     .foregroundStyle(.secondary)
                 Text(model.settings.style.displayName)
                     .fontWeight(.semibold)
@@ -329,7 +328,7 @@ struct HomeView: View {
 
     private var exampleChips: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Try an exact phrase from the offline phrasebook")
+            Text("جرّب عبارة محددة من كتاب العبارات دون اتصال")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 4)
@@ -362,10 +361,10 @@ struct HomeView: View {
         if viewModel.isTranslating {
             HStack(spacing: 12) {
                 ProgressView()
-                Text("Translating…")
+                Text("جارٍ الترجمة…")
                     .font(.subheadline.weight(.semibold))
                 Spacer()
-                Button("Cancel") {
+                Button("إلغاء") {
                     viewModel.cancel(coordinator: coordinator)
                 }
                 .buttonStyle(.bordered)
@@ -375,7 +374,7 @@ struct HomeView: View {
             Button {
                 viewModel.translate(model: model, coordinator: coordinator)
             } label: {
-                Label("Translate", systemImage: "character.bubble.fill")
+                Label("ترجمة", systemImage: "character.bubble.fill")
                     .font(.headline)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 5)
@@ -391,7 +390,7 @@ struct HomeView: View {
             Image(systemName: "exclamationmark.triangle.fill")
                 .foregroundStyle(.orange)
             VStack(alignment: .leading, spacing: 4) {
-                Text("Translation not available")
+                Text("الترجمة غير متاحة")
                     .font(.subheadline.weight(.semibold))
                 Text(message)
                     .font(.footnote)
@@ -411,9 +410,9 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Translation")
+                    Text("الترجمة")
                         .font(.headline)
-                    Text("\(model.displayName(for: result.sourceLanguageID)) → \(model.displayName(for: result.targetLanguageID))")
+                    Text("\(model.displayName(for: result.sourceLanguageID)) ← \(model.displayName(for: result.targetLanguageID))")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -433,7 +432,7 @@ struct HomeView: View {
             HStack(spacing: 6) {
                 Image(systemName: "cpu")
                     .font(.caption)
-                Text("\(result.engineName) · engine time \(String(format: "%.1f", result.durationMilliseconds)) ms")
+                Text("\(result.engineName) · زمن المحرك \(String(format: "%.1f", result.durationMilliseconds)) مللي ثانية")
                     .font(.caption)
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 0)
@@ -451,7 +450,7 @@ struct HomeView: View {
                         }
                     }
                 } label: {
-                    Label(copiedRequestID == result.requestID ? "Copied" : "Copy", systemImage: copiedRequestID == result.requestID ? "checkmark" : "doc.on.doc")
+                    Label(copiedRequestID == result.requestID ? "تم النسخ" : "نسخ", systemImage: copiedRequestID == result.requestID ? "checkmark" : "doc.on.doc")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
@@ -459,15 +458,15 @@ struct HomeView: View {
                 Button {
                     model.toggleFavorite(result)
                 } label: {
-                    Label(model.isFavorite(result) ? "Saved" : "Favorite", systemImage: model.isFavorite(result) ? "heart.fill" : "heart")
+                    Label(model.isFavorite(result) ? "محفوظة" : "مفضلة", systemImage: model.isFavorite(result) ? "heart.fill" : "heart")
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
             }
 
             Text(model.settings.historyEnabled
-                 ? "Saved to on-device history."
-                 : "History is off. This result isn't saved unless you add it to Favorites.")
+                 ? "حُفظت في السجل على الجهاز."
+                 : "السجل متوقف. لن تُحفظ هذه النتيجة إلا إذا أضفتها إلى المفضلة.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -479,7 +478,7 @@ struct HomeView: View {
             Image(systemName: "lock.shield")
                 .font(.footnote)
                 .foregroundStyle(Brand.accent)
-            Text("Translation happens only when you tap Translate. LingoKey has no accounts, ads, analytics, or paid servers.")
+            Text("لا تتم الترجمة إلا عند الضغط على «ترجمة». لا يملك LingoKey حسابات أو إعلانات أو تحليلات أو خوادم مدفوعة.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

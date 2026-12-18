@@ -15,7 +15,7 @@ struct OnboardingView: View {
                     featureGrid
                     setupCard
                     Button(action: onFinish) {
-                        Text("Get started")
+                        Text("لنبدأ")
                             .font(.headline)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, 6)
@@ -25,7 +25,7 @@ struct OnboardingView: View {
                     .foregroundStyle(Brand.accentDeep)
                     .controlSize(.large)
 
-                    Text("Free · No accounts · No analytics · No ads")
+                    Text("مجاني · بلا حسابات · بلا تحليلات · بلا إعلانات")
                         .font(.caption)
                         .foregroundStyle(.white.opacity(0.75))
                         .padding(.bottom, 8)
@@ -49,7 +49,7 @@ struct OnboardingView: View {
             Text("LingoKey")
                 .font(.system(size: 40, weight: .bold, design: .rounded))
                 .foregroundStyle(.white)
-            Text("Type in English and Arabic.\nTranslate only when you ask.")
+            Text("اكتب بالإنجليزية والعربية.\nوترجم فقط عندما تطلب.")
                 .font(.title3.weight(.medium))
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.white.opacity(0.92))
@@ -59,14 +59,14 @@ struct OnboardingView: View {
 
     private var honestCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("Honest by design", systemImage: "checkmark.seal.fill")
+            Label("صادق بالتصميم", systemImage: "checkmark.seal.fill")
                 .font(.headline)
                 .foregroundStyle(Brand.accent)
-            Text("LingoKey does not bundle a neural machine-translation model. The keyboard translates exact phrases from its bundled offline phrasebook. For free-form sentences, the LingoKey app uses Apple's system Translation framework on supported physical devices (iOS 18+).")
+            Text("لا يضمّن LingoKey نموذج ترجمة عصبيًا. تترجم لوحة المفاتيح عبارات محددة من كتاب العبارات المضمّن دون اتصال. للجمل الحرة، يستخدم تطبيق LingoKey إطار الترجمة النظامي من Apple على الأجهزة الفعلية المدعومة (iOS 18+).")
                 .font(.subheadline)
                 .foregroundStyle(.primary)
                 .fixedSize(horizontal: false, vertical: true)
-            Text("Iraqi Arabic entries are experimental and have not been validated by native speakers.")
+            Text("إدخالات العربية العراقية تجريبية ولم يتحقق منها متحدثون أصليون.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -77,14 +77,14 @@ struct OnboardingView: View {
 
     private var featureGrid: some View {
         VStack(spacing: 12) {
-            featureRow(icon: "keyboard", title: "English & Arabic keyboards",
-                       detail: "Full letter layouts, numbers and symbols, Arabic diacritics, shift/caps, and fast backspace repeat.")
-            featureRow(icon: "book.closed.fill", title: "Offline phrasebook",
-                       detail: "Works inside the keyboard without Full Access for the exact phrases it ships with.")
-            featureRow(icon: "lock.shield.fill", title: "Private defaults",
-                       detail: "No keystroke collection, no logging of what you type, and history is off until you turn it on.")
-            featureRow(icon: "hand.raised.fill", title: "You start every translation",
-                       detail: "Clipboard suggestions are optional and off by default. Nothing is translated automatically.")
+            featureRow(icon: "keyboard", title: "لوحات مفاتيح إنجليزية وعربية",
+                       detail: "تخطيطات حروف كاملة، أرقام ورموز، حركات عربية، Shift وقفل أحرف، وحذف متكرر سريع.")
+            featureRow(icon: "book.closed.fill", title: "كتاب عبارات دون اتصال",
+                       detail: "يعمل داخل لوحة المفاتيح دون وصول كامل للعبارات المحددة التي يشحنها.")
+            featureRow(icon: "lock.shield.fill", title: "إعدادات خصوصية افتراضية",
+                       detail: "لا جمع لضغطات المفاتيح، ولا تسجيل لما تكتبه، والسجل متوقف حتى تفعّله.")
+            featureRow(icon: "hand.raised.fill", title: "أنت تبدأ كل ترجمة",
+                       detail: "اقتراحات الحافظة اختيارية ومتوقفة افتراضيًا. لا شيء يُترجم تلقائيًا.")
         }
     }
 
@@ -112,11 +112,11 @@ struct OnboardingView: View {
 
     private var setupCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Set up the keyboard")
+            Text("إعداد لوحة المفاتيح")
                 .font(.headline)
-            setupStep(number: 1, text: "Open Settings › General › Keyboard › Keyboards › Add New Keyboard and choose LingoKey.")
-            setupStep(number: 2, text: "Allow Full Access only if you want clipboard suggestions or shared history from the keyboard. Typing and phrasebook translation work without it.")
-            setupStep(number: 3, text: "In any app, switch to LingoKey, type a phrase, then tap Translate.")
+            setupStep(number: 1, text: "افتح «الإعدادات › عام › لوحة المفاتيح › لوحات المفاتيح › إضافة لوحة مفاتيح جديدة» واختر LingoKey.")
+            setupStep(number: 2, text: "فعّل «السماح بالوصول الكامل» فقط إذا أردت اقتراحات الحافظة أو السجل المشترك من لوحة المفاتيح. الكتابة والترجمة من كتاب العبارات تعملان دونه.")
+            setupStep(number: 3, text: "في أي تطبيق، بدّل إلى LingoKey واكتب عبارة ثم اضغط «ترجمة».")
         }
         .padding(18)
         .background(.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))

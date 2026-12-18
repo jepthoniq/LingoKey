@@ -222,8 +222,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
 
         guard sourceLanguageID != targetLanguageID else {
             translationController.showError(
-                message: "The source and target languages are the same. Choose a different source or target language.",
-                badge: "UNAVAILABLE"
+                message: "لغة المصدر ولغة الهدف متطابقتان. اختر لغة مصدر أو هدفًا مختلفة.",
+                badge: "غير متاح"
             )
             return
         }
@@ -231,8 +231,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
             beforeContext: textDocumentProxy.documentContextBeforeInput
         ) else {
             translationController.showError(
-                message: "There's no text before the cursor to translate. Type a phrase first.",
-                badge: "UNAVAILABLE"
+                message: "لا يوجد نص قبل المؤشر لترجمته. اكتب عبارة أولًا.",
+                badge: "غير متاح"
             )
             return
         }
@@ -250,8 +250,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
 
         guard hasFullAccess else {
             translationController.showError(
-                message: "Clipboard access isn't available. Turn on Allow Full Access for LingoKey in Settings to read the clipboard, or type text and tap Translate instead.",
-                badge: "FULL ACCESS NEEDED"
+                message: "الوصول إلى الحافظة غير متاح. فعّل «السماح بالوصول الكامل» لـ LingoKey من الإعدادات لقراءة الحافظة، أو اكتب نصًا واضغط «ترجمة».",
+                badge: "الوصول الكامل مطلوب"
             )
             return
         }
@@ -259,8 +259,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
               let clipboardText = UIPasteboard.general.string,
               !clipboardText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
             translationController.showError(
-                message: "The clipboard doesn't contain any text to translate.",
-                badge: "UNAVAILABLE"
+                message: "لا تحتوي الحافظة على نص لترجمته.",
+                badge: "غير متاح"
             )
             return
         }
@@ -488,8 +488,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         guard let current = currentResult else { return }
         guard hasFullAccess else {
             translationController.showError(
-                message: "Copying needs Full Access. You can still tap Insert to add the translation to your text.",
-                badge: "FULL ACCESS NEEDED"
+                message: "النسخ يحتاج الوصول الكامل. يمكنك بدلًا من ذلك الضغط على «إدراج» لإضافة الترجمة إلى نصك.",
+                badge: "الوصول الكامل مطلوب"
             )
             return
         }
@@ -508,8 +508,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
               ),
               context == source else {
             translationController.showError(
-                message: "The text before the cursor changed, so Replace was cancelled. Nothing was changed. Tap Translate again to retry.",
-                badge: "UNAVAILABLE"
+                message: "تغيّر النص قبل المؤشر، لذا أُلغي الاستبدال. لم يتغير شيء. اضغط «ترجمة» مرة أخرى للمحاولة.",
+                badge: "غير متاح"
             )
             return
         }
