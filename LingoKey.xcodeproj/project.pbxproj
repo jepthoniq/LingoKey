@@ -112,6 +112,10 @@
 			isa = PBXBuildFile;
 			fileRef = 51C3A5BA267865AD707C4F5E /* NaturalLanguageDetectorTests.swift */;
 		};
+		4E751910D19EAFE580D09562 /* TranslationBubbleView.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = 6BAE3EAFE801F06043F465B7 /* TranslationBubbleView.swift */;
+		};
 		4F14F1DBDA2620F5441593E4 /* ModelManager.swift in Sources */ = {
 			isa = PBXBuildFile;
 			fileRef = E48B27A58D3D78E9FDD98539 /* ModelManager.swift */;
@@ -499,6 +503,12 @@
 			isa = PBXFileReference;
 			lastKnownFileType = text.json;
 			path = phrasebook.json;
+			sourceTree = "<group>";
+		};
+		6BAE3EAFE801F06043F465B7 /* TranslationBubbleView.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = TranslationBubbleView.swift;
 			sourceTree = "<group>";
 		};
 		72AC3A7CC46FBC4DF91FDBEA /* RootView.swift */ = {
@@ -937,6 +947,7 @@
 				58BC2969005C14DEABBD9978 /* KeyboardViewController.swift */,
 				8ED65560D98498988480B341 /* LingoKeyKeyboard.entitlements */,
 				C4BB709942134518462CACFD /* PrivacyInfo.xcprivacy */,
+				6BAE3EAFE801F06043F465B7 /* TranslationBubbleView.swift */,
 			);
 			path = LingoKeyKeyboard;
 			sourceTree = "<group>";
@@ -1129,6 +1140,7 @@
 				F6BD77EE8F6FBBB23772CB86 /* KeyboardTranslationController.swift in Sources */,
 				01C6ED66609C2EFA7445CC25 /* KeyboardView.swift in Sources */,
 				CEDC7BE7BDDE448E588D61B1 /* KeyboardViewController.swift in Sources */,
+				4E751910D19EAFE580D09562 /* TranslationBubbleView.swift in Sources */,
 				A0B619088C013206D7CB7217 /* HistoryModels.swift in Sources */,
 				A89D139148CEC900E6F839CE /* TranslationLanguage.swift in Sources */,
 				0FBAC9F7AAF55A450E4FC7FD /* TranslationModels.swift in Sources */,

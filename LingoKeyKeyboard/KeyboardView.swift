@@ -17,6 +17,8 @@ final class KeyboardView: UIView {
 
     private let rowsContainer = UIStackView()
     private let alternatesPopup = KeyAlternatesPopupView()
+    private let translationBubbleView = TranslationBubbleView()
+    private weak var translationBubbleKey: KeyboardKeyButton?
     private var currentLanguage: KeyboardLanguage = .english
     private var bannerHeightConstraint: NSLayoutConstraint?
     private var panelHeightConstraint: NSLayoutConstraint?
@@ -54,6 +56,10 @@ final class KeyboardView: UIView {
         addSubview(panelView)
         addSubview(rowsContainer)
         addSubview(alternatesPopup)
+        addSubview(translationBubbleView)
+        translationBubbleView.onClose = { [weak self] in
+            self?.hideTranslationBubble()
+        }
 
         let bannerHeight = bannerView.heightAnchor.constraint(equalToConstant: 0)
         let panelHeight = panelView.heightAnchor.constraint(equalToConstant: 0)
@@ -108,6 +114,7 @@ final class KeyboardView: UIView {
     func render(layout: KeyboardLayoutSpec, shiftState: ShiftState) {
         currentLanguage = layout.language
         alternatesPopup.isHidden = true
+        translationBubbleKey = nil
         for view in rowsContainer.arrangedSubviews {
             rowsContainer.removeArrangedSubview(view)
             view.removeFromSuperview()
@@ -256,6 +263,9 @@ final class KeyboardView: UIView {
 
             button.translatesAutoresizingMaskIntoConstraints = false
             stack.addArrangedSubview(button)
+            if spec.kind == .translationBubble {
+                translationBubbleKey = button
+            }
 
             let ratio = CGFloat(max(spec.widthWeight, 0.0001) / referenceTotalWeight)
             button.widthAnchor.constraint(
@@ -325,6 +335,54 @@ final class KeyboardView: UIView {
 
     private func hideAlternates() {
         alternatesPopup.isHidden = true
+    }
+
+    // MARK: Translation bubble
+
+    var isTranslationBubbleVisible: Bool {
+        !translationBubbleView.isHidden
+    }
+
+    var hasTranslationBubbleContent: Bool {
+        translationBubbleView.hasContent
+    }
+
+    func setTranslationBubbleLoading(_ loading: Bool) {
+        translationBubbleKey?.setTranslationLoading(loading)
+    }
+
+    func showTranslationBubble(text: String, footer: String, isError: Bool = false) {
+        translationBubbleView.configure(text: text, footer: footer, isError: isError)
+        guard let key = translationBubbleKey else { return }
+
+        let keyFrame = key.convert(key.bounds, to: self)
+        let width = min(320, bounds.width - 16)
+        let height = translationBubbleView.preferredHeight(forWidth: width)
+        var x = keyFrame.midX - width / 2
+        x = min(max(x, 8), max(bounds.width - width - 8, 8))
+        var y = keyFrame.minY - height - 6
+        if y < 2 {
+            y = keyFrame.maxY + 6
+        }
+        translationBubbleView.frame = CGRect(x: x, y: y, width: width, height: height)
+        translationBubbleView.tailX = min(max(keyFrame.midX - x, 16), width - 16)
+        translationBubbleView.alpha = 0
+        translationBubbleView.isHidden = false
+        bringSubviewToFront(translationBubbleView)
+        UIView.animate(withDuration: 0.18) {
+            self.translationBubbleView.alpha = 1
+        }
+    }
+
+    func showExistingTranslationBubble() {
+        guard translationBubbleView.hasContent else { return }
+        translationBubbleView.isHidden = false
+        bringSubviewToFront(translationBubbleView)
+    }
+
+    func hideTranslationBubble() {
+        translationBubbleView.isHidden = true
+        setTranslationBubbleLoading(false)
     }
 
     // MARK: Events

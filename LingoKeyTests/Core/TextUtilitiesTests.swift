@@ -190,7 +190,7 @@ final class TextUtilitiesTests: XCTestCase {
         XCTAssertTrue(layout.rows[2].keys.contains { $0.kind == .shift })
         XCTAssertTrue(layout.rows[2].keys.contains { $0.kind == .backspace })
         let bottomKinds = layout.rows[3].keys.map(\.kind)
-        XCTAssertEqual(bottomKinds, [.globe, .modeSwitch, .layoutSwitch, .space, .returnKey])
+        XCTAssertEqual(bottomKinds, [.globe, .modeSwitch, .translationBubble, .space, .layoutSwitch, .returnKey])
         XCTAssertEqual(layout.rows[3].keys.first { $0.kind == .layoutSwitch }?.label, "ع")
         XCTAssertEqual(layout.rows[3].keys.first { $0.kind == .modeSwitch }?.label, "123")
 

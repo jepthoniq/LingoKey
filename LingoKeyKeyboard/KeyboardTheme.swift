@@ -58,6 +58,14 @@ enum KeyboardTheme {
             : UIColor(red: 0.04, green: 0.44, blue: 0.39, alpha: 1)
     }
 
+    /// Bright green used by the primary Translate action, close to the iOS
+    /// keyboard apps the visual design follows.
+    static let translateGreen = UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0.32, green: 0.80, blue: 0.44, alpha: 1)
+            : UIColor(red: 0.13, green: 0.63, blue: 0.29, alpha: 1)
+    }
+
     static let accentPressed = UIColor { traits in
         traits.userInterfaceStyle == .dark
             ? UIColor(red: 0.16, green: 0.60, blue: 0.54, alpha: 1)

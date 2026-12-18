@@ -6,6 +6,7 @@ final class KeyboardKeyButton: UIButton {
     let spec: KeySpec
     private let normalBackground: UIColor
     private let highlightedBackground: UIColor
+    private let spinner = UIActivityIndicatorView(style: .medium)
     private(set) var lastTouchEvent: UIEvent?
 
     /// `symbolOverride` lets the keyboard show shift vs caps lock without
@@ -61,6 +62,16 @@ final class KeyboardKeyButton: UIButton {
         configureContent(symbolOverride: symbolOverride, isActive: isActive)
         backgroundColor = baseBackground
 
+        spinner.color = KeyboardTheme.secondaryText
+        spinner.hidesWhenStopped = true
+        spinner.isUserInteractionEnabled = false
+        spinner.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(spinner)
+        NSLayoutConstraint.activate([
+            spinner.centerXAnchor.constraint(equalTo: centerXAnchor),
+            spinner.centerYAnchor.constraint(equalTo: centerYAnchor)
+        ])
+
         addTarget(self, action: #selector(handleHighlight), for: [.touchDown, .touchDragEnter])
         addTarget(self, action: #selector(handleUnhighlight), for: [.touchUpInside, .touchUpOutside, .touchCancel, .touchDragExit])
     }
@@ -97,6 +108,19 @@ final class KeyboardKeyButton: UIButton {
 
     @objc private func handleUnhighlight() {
         isHighlighted = false
+    }
+
+    /// Shows a spinner on the translation-bubble key while a clipboard
+    /// translation is running.
+    func setTranslationLoading(_ loading: Bool) {
+        guard case .translationBubble = spec.kind else { return }
+        if loading {
+            imageView?.isHidden = true
+            spinner.startAnimating()
+        } else {
+            spinner.stopAnimating()
+            imageView?.isHidden = false
+        }
     }
 
     // MARK: Content
@@ -157,6 +181,13 @@ final class KeyboardKeyButton: UIButton {
             setTitle("◌", for: .normal)
             titleLabel?.font = UIFont.systemFont(ofSize: 20, weight: .regular)
             accessibilityLabel = "الحركات والهمزات"
+        case .translationBubble:
+            setTitle(nil, for: .normal)
+            setImage(
+                UIImage(systemName: "text.bubble", withConfiguration: symbolConfiguration),
+                for: .normal
+            )
+            accessibilityLabel = "عرض الترجمة"
         case .space:
             setImage(nil, for: .normal)
             setTitle(nil, for: .normal)

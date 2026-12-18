@@ -106,7 +106,7 @@ final class KeyboardToolbarView: UIView {
         translateButton.configuration = makeConfiguration(
             title: "ترجمة",
             systemImage: "character.bubble.fill",
-            background: KeyboardTheme.accent,
+            background: KeyboardTheme.translateGreen,
             foreground: KeyboardTheme.accentText,
             font: UIFont.systemFont(ofSize: 13, weight: .semibold),
             leadingInset: 8,

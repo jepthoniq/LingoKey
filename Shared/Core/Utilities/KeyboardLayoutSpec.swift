@@ -29,6 +29,7 @@ public enum KeyKind: Equatable, Sendable {
     case modeSwitch
     case layoutSwitch
     case diacritics
+    case translationBubble
     case space
     case returnKey
 
@@ -253,8 +254,9 @@ public enum KeyboardLayoutProvider {
             keys.append(KeySpec(kind: .globe, label: "globe", widthWeight: 1.15))
         }
         keys.append(KeySpec(kind: .modeSwitch, label: modeKeyLabel(language: language, page: page), widthWeight: 1.15))
+        keys.append(KeySpec(kind: .translationBubble, label: "translation", widthWeight: 1.05))
+        keys.append(KeySpec(kind: .space, label: "space", widthWeight: 3.4))
         keys.append(KeySpec(kind: .layoutSwitch, label: language.other.displayCode, widthWeight: 1.05))
-        keys.append(KeySpec(kind: .space, label: "space", widthWeight: 4.0))
         if language == .arabic && (page == .letters || page == .arabicDiacritics) {
             keys.append(KeySpec(kind: .diacritics, label: "◌", widthWeight: 1.2))
         }

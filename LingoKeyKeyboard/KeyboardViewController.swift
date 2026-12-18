@@ -88,10 +88,6 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
             self?.updateHeightConstraint()
         }
 
-        keyboardView.bannerView.onDismiss = { [weak self] in
-            self?.dismissClipboardSuggestion()
-        }
-
         keyboardView.panelView.onInsert = { [weak self] in self?.insertResult() }
         keyboardView.panelView.onCopy = { [weak self] in self?.copyResult() }
         keyboardView.panelView.onReplace = { [weak self] in self?.replaceWithResult() }
@@ -138,7 +134,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         NotificationCenter.default.removeObserver(self, name: UIPasteboard.changedNotification, object: nil)
         cancelClipboardCheck()
         clipboardResultInBubble = false
-        keyboardView.setBannerVisible(false)
+        keyboardView.hideTranslationBubble()
         stopBackspaceRepeat()
         translationController.cancel()
     }
@@ -314,6 +310,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
             switchKeyboardLanguage()
         case .diacritics:
             toggleArabicDiacritics()
+        case .translationBubble:
+            handleTranslationBubbleTap()
         case .globe:
             if let event = button.lastTouchEvent {
                 handleInputModeList(from: button, with: event)
@@ -372,6 +370,17 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         page = page == .arabicDiacritics ? .letters : .arabicDiacritics
         playSelectionHaptic()
         reloadKeyboardLayout()
+    }
+
+    private func handleTranslationBubbleTap() {
+        playSelectionHaptic()
+        if keyboardView.isTranslationBubbleVisible {
+            keyboardView.hideTranslationBubble()
+        } else if keyboardView.hasTranslationBubbleContent {
+            keyboardView.showExistingTranslationBubble()
+        } else {
+            checkClipboardOnActivation()
+        }
     }
 
     private func reloadKeyboardLayout() {
@@ -455,9 +464,11 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
             case .loading:
                 panelState = .hidden
                 keyboardView.setPanelState(.hidden)
+                keyboardView.setTranslationBubbleLoading(true)
                 return
             case .result(let result, _):
                 clipboardResultInBubble = false
+                keyboardView.setTranslationBubbleLoading(false)
                 showClipboardBubble(
                     text: result.translatedText,
                     footer: "\(languageName(result.sourceLanguageID)) ← \(languageName(result.targetLanguageID)) · \(result.engineName)"
@@ -466,11 +477,13 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
                 return
             case .error(let message, _):
                 clipboardResultInBubble = false
+                keyboardView.setTranslationBubbleLoading(false)
                 showClipboardBubble(text: message, footer: "تعذّرت الترجمة", isError: true)
                 translationController.cancel()
                 return
             case .idle:
                 clipboardResultInBubble = false
+                keyboardView.setTranslationBubbleLoading(false)
             }
         }
 
@@ -508,8 +521,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
     }
 
     private func showClipboardBubble(text: String, footer: String, isError: Bool = false) {
-        keyboardView.bannerView.configure(text: text, footer: footer, isError: isError)
-        keyboardView.setBannerVisible(true)
+        keyboardView.showTranslationBubble(text: text, footer: footer, isError: isError)
     }
 
     private func verifiedReplaceableSource(
@@ -676,7 +688,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
                     preferredEngineID: self.preferredTranslationEngineID
                 )
             case .ignore:
-                self.keyboardView.setBannerVisible(false)
+                self.keyboardView.hideTranslationBubble()
             }
         }
     }
@@ -708,12 +720,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
 
     private func hideBanner() {
         clipboardResultInBubble = false
-        keyboardView.setBannerVisible(false)
-    }
-
-    private func dismissClipboardSuggestion() {
-        hideBanner()
-        playSelectionHaptic()
+        keyboardView.hideTranslationBubble()
     }
 
     // MARK: Haptics
