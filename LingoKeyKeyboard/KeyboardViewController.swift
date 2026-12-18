@@ -364,7 +364,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
             needsGlobe: needsGlobe,
             shifted: shifted
         )
-        keyboardView.render(layout: layout, shiftState: shiftState)
+        keyboardView.render(layout: layout, shiftState: shiftState.state)
     }
 
     // MARK: Backspace repeat
