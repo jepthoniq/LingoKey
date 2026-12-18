@@ -39,7 +39,7 @@ enum Brand {
         case .phrasebookLimited:
             return "كتاب العبارات دون اتصال: عبارات مُختارة محددة فقط — ليست ترجمة عامة."
         case .iraqiExperimental:
-            return "العربية العراقية تجريبية ولم يتحقق منها متحدثون أصليون."
+            return "نتيجة من إصدار سابق كان يدعم لهجة عراقية تجريبية."
         case .systemNeedsDownload:
             return "يحتاج iOS إلى تنزيل زوج اللغات هذا. قد يعرض النظام التنزيل عند الترجمة."
         case .detectedApproximately:

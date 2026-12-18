@@ -5,9 +5,8 @@ import NaturalLanguage
 /// Runs only when the caller awaits it from a background/actor context; never
 /// on the keyboard's key-handling main thread.
 ///
-/// Iraqi Arabic is deliberately never auto-detected: it is an experimental
-/// profile users select explicitly. Arabic script is mapped to Modern Standard
-/// Arabic with an "approximate" flag when confidence is modest.
+/// Arabic script is mapped to Modern Standard Arabic with an "approximate"
+/// flag when confidence is modest.
 public struct NaturalLanguageDetector: LanguageDetector {
     public init() {}
 
@@ -46,7 +45,7 @@ public struct NaturalLanguageDetector: LanguageDetector {
             return nil
         }
         // Only auto-detect languages in our catalog with an explicit Apple
-        // identifier. Iraqi Arabic (ar-IQ) has none and is never auto-detected.
+        // identifier.
         return TranslationLanguage.catalog.first { $0.appleLanguageIdentifier == raw }?.id
     }
 }

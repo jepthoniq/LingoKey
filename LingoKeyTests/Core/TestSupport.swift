@@ -78,8 +78,8 @@ final class MockEngine: TranslationEngine, @unchecked Sendable {
         self.isOffline = isOffline
         self._availability = availability
         self._capabilities = capabilities ?? EngineCapabilities(
-            sourceLanguageIDs: ["en", "ar", "ar-IQ"],
-            targetLanguageIDs: ["en", "ar", "ar-IQ"],
+            sourceLanguageIDs: ["en", "ar"],
+            targetLanguageIDs: ["en", "ar"],
             supportedStyles: [.natural],
             quality: .phrasebookOnly,
             requiresDownload: false,
@@ -181,8 +181,8 @@ final class MockEngine: TranslationEngine, @unchecked Sendable {
 
 enum TestSupport {
     static func makeCapabilities(
-        sources: Set<String> = ["en", "ar", "ar-IQ"],
-        targets: Set<String> = ["en", "ar", "ar-IQ"],
+        sources: Set<String> = ["en", "ar"],
+        targets: Set<String> = ["en", "ar"],
         styles: Set<TranslationStyle> = [.natural],
         quality: TranslationQuality = .phrasebookOnly,
         requiresDownload: Bool = false,

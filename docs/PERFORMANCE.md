@@ -25,7 +25,7 @@ Everything below describes a Linux VM running Swift 6.4.2 on x86_64. It is usefu
 | Working copy | `C:\Users\x2\AppData\Local\Temp\lk_validate\LingoKey` (ASCII temp path; copy of `LingoKey/`) |
 | Build | `swift build -c release --product LingoKeyBench` → Build complete (24.46 s) |
 | Run | `.build/out/Products/Release-linux-x86_64/LingoKeyBench` |
-| Dataset | `phrasebook.json`: 84 entries, 9,462 bytes |
+| Dataset | `phrasebook.json`: 84 entries, 7,452 bytes |
 
 Benchmark harness: 20% warm-up iterations, then 5 timed rounds; reports mean and best microseconds per operation (`us/op`). Each measured closure is `async` and awaited once per operation.
 
@@ -33,7 +33,7 @@ Benchmark harness: 20% warm-up iterations, then 5 timed rounds; reports mean and
 
 ```
 LingoKey core microbenchmarks
-Phrasebook: 84 entries, 9462 bytes on disk
+Phrasebook: 84 entries, 7452 bytes on disk
 KeyboardLayoutProvider.layout en letters                           mean   78.316 us/op  best   73.398 us/op  (20000 ops x 5 rounds)
 KeyboardLayoutProvider.layout en letters shifted                   mean   85.436 us/op  best   79.805 us/op  (20000 ops x 5 rounds)
 KeyboardLayoutProvider.layout en numbers                           mean   75.154 us/op  best   71.287 us/op  (20000 ops x 5 rounds)

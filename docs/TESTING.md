@@ -27,7 +27,7 @@ This file separates **what was actually executed** (with dates, environment, and
 | `TestSupport.swift` | Shared fixtures/helpers (temporary directories, sample requests, fake engines, etc.) |
 | `PhrasebookEngineTests.swift` | Dataset decode/validation, bundled resource loading + real byte size, exact hits both directions, misses → `.phraseNotFound`, limited/experimental notices, style rejection, lazy loading behavior |
 | `EngineRegistryTests.swift` | Live capability/availability reporting per pair, unsupported pairs, scoring, route ordering, `selectRoute`, preferred-engine handling, download-needed route usability |
-| `TranslationManagerTests.swift` | Explicit and auto-detected source language, approximate detection notice, same-language rejection, routing/errors (preferred unavailable, style unsupported, engine unavailable), cancellation, stale-result protection, debounce option, timeout, in-memory cache behavior/clear, `ar-IQ` quality upgrade to experimental |
+| `TranslationManagerTests.swift` | Explicit and auto-detected source language, approximate detection notice, same-language rejection, routing/errors (preferred unavailable, style unsupported, engine unavailable), cancellation, stale-result protection, debounce option, timeout, in-memory cache behavior/clear,  |
 | `TranslationLibraryTests.swift` | History opt-in (nil when disabled), limit 200, ordering, favorites add/dedupe/remove/clear, history remove/clear, delete all, persistence reload/atomic write/flush |
 | `ModelManagerTests.swift` | Bundled pack always installed, unknown pack errors, no download source with `downloader == nil`, mock download progress/install/state manifest persistence, cancel, retry, failure, remove, storage accounting |
 | `TextUtilitiesTests.swift` | Direction + Arabic script ranges, normalization (harakat/tatweel/case/punctuation/whitespace), source extraction/limit, clipboard policy decisions (empty/too short/long/URL/duplicate/same target/pair unsupported), fingerprint, shift state machine (one-shot/double-tap caps), keyboard layouts for English/Arabic pages, shifted variants, RTL row ordering, globe key presence, mode-key labels |
@@ -55,8 +55,8 @@ Timings vary by run (observed 0.665–0.857 s) and are not a performance claim.
 | --- | --- | --- |
 | `SharedPreferencesTests.swift` | 6 | Fresh suite defaults, round-trip persistence across instances, unrelated keys untouched, clearing preferred engine removes key, reset defaults, only known `lingokey.settings.*` keys written with short values (no text content) |
 | `AppStorageLocationTests.swift` | 4 | App Group identifier constant matches entitlements, file paths inside `LingoKeyData`, shared container reporting consistency, `TranslationLibrary` round-trip in host app storage |
-| `SystemTranslationEngineTests.swift` | 4 | Engine metadata/capabilities (no `ar-IQ`, natural-only, not keyboard-usable), direct `translate` refuses with `.systemSessionRequired`, `en→ar-IQ` unavailable, Simulator reports explicit unavailability / device base availability ready |
-| `NaturalLanguageDetectorTests.swift` | 3 | Empty/whitespace → nil, English detection, Arabic script maps to `ar` and never `ar-IQ` |
+| `SystemTranslationEngineTests.swift` | 4 | Engine metadata/capabilities (natural-only, not keyboard-usable), direct `translate` refuses with `.systemSessionRequired`, Simulator reports explicit unavailability / device base availability ready |
+| `NaturalLanguageDetectorTests.swift` | 3 | Empty/whitespace → nil, English detection, Arabic script maps to `ar` |
 
 Expected total when the hosted test target runs in Xcode: **99 methods** (82 core + 17 iOS). This total was verified in GitHub Actions run [50309327166](https://github.com/jepthoniq/LingoKey/actions/runs/50309327166), where all 99 cases passed.
 
@@ -142,11 +142,11 @@ Run these once Xcode builds the project; record actual device/iOS version and re
 - [ ] Onboarding shows; Get started persists and enters tabs.
 - [ ] Home: explicit Translate with English → Arabic phrasebook phrase (`Hello` → Arabic); result card shows "Offline Phrasebook", limited/experimental badges, engine time; copy/favorite work.
 - [ ] Home: free-form sentence with Apple Translation on a physical iOS 18+ device (supported pair) triggers system translation; needs-download pair shows system download flow; unsupported pair/Simulator shows explicit error (no fake result).
-- [ ] Auto-detect English and Arabic; approximate notice when low confidence; `ar-IQ` never auto-detected.
+- [ ] Auto-detect English and Arabic; approximate notice when low confidence; Arabic auto-detection covers Modern Standard Arabic only.
 - [ ] Non-natural tone with forced phrasebook/Apple shows explicit "style unsupported" error.
 - [ ] Preferred engine forced to unavailable/wrong-pair engine shows explicit error, no silent fallback.
 - [ ] Languages screen lists 14 entries, RTL/LTR and EXPERIMENTAL labels; source==target handling.
-- [ ] Models & Packs: live routes/availability; phrasebook size 9,462 bytes; no fake download UI.
+- [ ] Models & Packs: live routes/availability; phrasebook size 7,452 bytes; no fake download UI.
 - [ ] History off by default; turning on then translating adds entry; Clear history works; favorites add/remove/dedupe; Delete all data clears history + favorites and in-memory cache.
 - [ ] Privacy & Help screens render; deletion confirmations work.
 - [ ] Memory warning clears cache (simulate in Simulator); light/dark mode.

@@ -65,7 +65,7 @@ final class ModelManagerTests: XCTestCase {
         [
             ModelPack(
                 id: "offline.phrasebook", name: "Offline Phrasebook", detail: "Bundled exact phrases",
-                sourceLanguageIDs: ["en", "ar", "ar-IQ"], targetLanguageIDs: ["en", "ar", "ar-IQ"],
+                sourceLanguageIDs: ["en", "ar"], targetLanguageIDs: ["en", "ar"],
                 licenseName: "CC0-1.0", sourceURL: "https://example.invalid/phrasebook",
                 byteSize: 500, isBundled: true
             ),

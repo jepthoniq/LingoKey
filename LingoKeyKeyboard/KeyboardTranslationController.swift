@@ -75,8 +75,7 @@ final class KeyboardTranslationController {
     // MARK: Clipboard text
 
     /// Translates clipboard text after detecting its language. Arabic-script
-    /// text is tried first as Modern Standard Arabic and, only if that exact
-    /// phrase is missing, as experimental Iraqi Arabic. Nothing is inserted.
+    /// text is looked up as Modern Standard Arabic. Nothing is inserted.
     func translateClipboard(text: String, targetLanguageID: String, preferredEngineID: String?) {
         let trimmed = TextUtilities.trimmed(text)
         guard !trimmed.isEmpty else {
@@ -108,7 +107,7 @@ final class KeyboardTranslationController {
                     )
                     return
                 }
-                candidates = targetLanguageID == "ar-IQ" ? ["ar"] : ["ar", "ar-IQ"]
+                candidates = ["ar"]
             } else if let detectedID = detection?.languageID {
                 let detectedName = TranslationLanguage.language(for: detectedID)?.arabicName ?? detectedID
                 if detectedID == targetLanguageID {
@@ -129,7 +128,7 @@ final class KeyboardTranslationController {
                 }
                 guard TranslationLanguage.phrasebookLanguageIDs.contains(detectedID) else {
                     self.setError(
-                        message: "يبدو أن هذا النص \(detectedName). يغطي كتاب العبارات دون اتصال في لوحة المفاتيح الإنجليزية والعربية الفصحى والعربية العراقية التجريبية فقط.",
+                        message: "يبدو أن هذا النص \(detectedName). يغطي كتاب العبارات دون اتصال في لوحة المفاتيح الإنجليزية والعربية الفصحى فقط.",
                         badge: "محدودة · كتاب العبارات",
                         generation: gen
                     )
@@ -253,7 +252,7 @@ final class KeyboardTranslationController {
             )
         case .unsupportedLanguagePair:
             return (
-                "كتاب العبارات دون اتصال لا يغطي زوج اللغات هذا. يترجم الإنجليزية والعربية الفصحى والعربية العراقية التجريبية فقط.",
+                "كتاب العبارات دون اتصال لا يغطي زوج اللغات هذا. يترجم الإنجليزية والعربية الفصحى فقط.",
                 "محدودة · كتاب العبارات"
             )
         case .sameLanguage:

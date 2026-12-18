@@ -37,7 +37,7 @@ Utilities/
   KeyboardLayoutSpec.swift    KeyboardLayoutProvider: en/ar letters/numbers/symbols/diacritics pages, RTL row order
   TextUtilities.swift         Normalization, Arabic script detection, KeyboardTextExtractor, ClipboardSuggestionPolicy,
                               LocalFingerprint, ShiftStateMachine, translation limits helpers
-Resources/phrasebook.json     Project-authored CC0-1.0 exact phrases (84 entries, 9,462 bytes)
+Resources/phrasebook.json     Project-authored CC0-1.0 exact phrases (84 entries, 7,452 bytes)
 ```
 
 ### Translation flow (`TranslationManager`, actor)
@@ -54,7 +54,7 @@ Resources/phrasebook.json     Project-authored CC0-1.0 exact phrases (84 entries
 
 ### Phrasebook engine
 
-`OfflinePhrasebookEngine` lazily loads/validates the bundled JSON on a background actor hop; index construction is never triggered on keyboard key taps. Lookup normalizes text (trim, Arabic diacritics/tatweel/case normalization) and requires an exact phrase match in the source column plus a non-empty text in the target column of the same entry. It supports only `.natural` style, always adds `.phrasebookLimited`, adds `.iraqiExperimental` whenever `ar-IQ` is source or target, and throws `phraseNotFound` otherwise. It never falls back word-by-word or to another language.
+`OfflinePhrasebookEngine` lazily loads/validates the bundled JSON on a background actor hop; index construction is never triggered on keyboard key taps. Lookup normalizes text (trim, Arabic diacritics/tatweel/case normalization) and requires an exact phrase match in the source column plus a non-empty text in the target column of the same entry. It supports only `.natural` style, always adds `.phrasebookLimited`, and throws `phraseNotFound` otherwise. It never falls back word-by-word or to another language.
 
 ### Persistence & shared container
 
@@ -72,7 +72,7 @@ Resources/phrasebook.json     Project-authored CC0-1.0 exact phrases (84 entries
 
 - `AppStorageLocation` — App Group paths (see above).
 - `SharedPreferences` — shared settings.
-- `NaturalLanguageDetector` — `NLLanguageRecognizer` (Apple NaturalLanguage framework). Maps `zh`/`zh-Hans` → `zh-Hans`; rejects `zh-Hant*`; maps only catalog languages that have an Apple identifier; **never auto-detects `ar-IQ`** (Arabic script resolves to `ar` with an approximate flag when confidence < 0.65).
+- `NaturalLanguageDetector` — `NLLanguageRecognizer` (Apple NaturalLanguage framework). Maps `zh`/`zh-Hans` → `zh-Hans`; rejects `zh-Hant*`; maps only catalog languages that have an Apple identifier (Arabic script resolves to `ar` with an approximate flag when confidence < 0.65).
 - `SystemTranslationEngine` — host-only engine adapter (`id = apple.translation`). `availability(for:)` calls real `LanguageAvailability().status(from:to:)` and maps `.installed → .ready`, `.supported → .needsDownload(reason)`, `.unsupported → .unavailable(reason)`, unknown default → `.unavailable`. In Simulator builds, availability is explicitly `.unavailable`. `translate(_:)` throws `.systemSessionRequired` because actual translation must run through SwiftUI's session modifier, never by fabricating output.
 - `SystemTranslationCoordinator` — `@MainActor ObservableObject` that bridges async requests to `.translationTask(coordinator.configuration) { session in await coordinator.handle(session: session) }`. It stores a *pending request* but **never stores or reuses a `TranslationSession`**; the session is used only inside the action closure. Same-language-pair re-requests call `configuration.invalidate()` to obtain a fresh session. `reset()` on view disappearance cancels pending work and clears configuration.
 
@@ -104,7 +104,7 @@ Resources/phrasebook.json     Project-authored CC0-1.0 exact phrases (84 entries
   - Typing cancels/dismisses translation panel and clipboard suggestion; stale async results rejected by generation.
   - Toolbar actions: Translate typed text (selected source → selected target via keyboard's phrasebook-only registry), Clipboard (requires Full Access, reads pasteboard once, auto-detect), result panel actions (Insert/Copy/Replace per rules below).
   - History writer saves only on Insert/Copy, only when Full Access is on and the latest shared setting has history enabled at tap time, on a utility queue (re-reading settings at the moment of the tap; the library write is off the main thread).
-- `KeyboardTranslationController.swift` — `@MainActor` state machine using `TranslationManager` actor: `.idle`, `.loading`, `.result(result, replaceableSource)`, `.error(message, badge)`. Each new request cancels prior task/increments generation; `finish` ignores cancelled/stale; explicit `phraseNotFound` maps to "LIMITED · PHRASEBOOK"; clipboard flows detect language first (Arabic script tries `ar`, then `ar-IQ` if MSA phrase missing; unsupported languages get an explicit limited message).
+- `KeyboardTranslationController.swift` — `@MainActor` state machine using `TranslationManager` actor: `.idle`, `.loading`, `.result(result, replaceableSource)`, `.error(message, badge)`. Each new request cancels prior task/increments generation; `finish` ignores cancelled/stale; explicit `phraseNotFound` maps to "LIMITED · PHRASEBOOK"; clipboard flows detect language first (Arabic script is tried as `ar`; unsupported languages get an explicit limited message).
 - `KeyboardView.swift` — builds keys from `KeyboardLayoutSpec` provider for current language/page/shift, lays out rows with RTL handling, toolbar, result panel/banner area, adaptive height.
 - `KeyboardLayoutSpec.swift` (core) — English QWERTY + Arabic letters/diacritics/numbers/symbols, shifted variants, fixed mode-switch labels (`123`/`١٢٣`, `#+=`, `ABC`), `needsGlobe` control.
 - `KeyboardKeyButton.swift` — key rendering, popup/feedback, touch tracking (shift caps, backspace repeat begins after delay; see controller).

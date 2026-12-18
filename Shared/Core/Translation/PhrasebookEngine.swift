@@ -121,7 +121,7 @@ public final class OfflinePhrasebookEngine: TranslationEngine, @unchecked Sendab
     public init(
         id: String = OfflinePhrasebookEngine.engineID,
         displayName: String = "كتاب العبارات دون اتصال",
-        engineDescription: String = "كتاب عبارات مضمّن للعبارات المحددة بالإنجليزية والعربية الفصحى والعربية العراقية التجريبية. ليس ترجمة عامة.",
+        engineDescription: String = "كتاب عبارات مضمّن للعبارات المحددة بالإنجليزية والعربية الفصحى. ليس ترجمة عامة.",
         loader: @escaping @Sendable () throws -> PhrasebookDataset = { try PhrasebookDataset.bundled() }
     ) {
         self.id = id
@@ -233,9 +233,6 @@ public final class OfflinePhrasebookEngine: TranslationEngine, @unchecked Sendab
         }
 
         var notices: [TranslationNotice] = [.phrasebookLimited]
-        if request.sourceLanguageID == "ar-IQ" || request.targetLanguageID == "ar-IQ" {
-            notices.append(.iraqiExperimental)
-        }
         return EngineTranslationOutput(text: translated, notices: notices)
     }
 

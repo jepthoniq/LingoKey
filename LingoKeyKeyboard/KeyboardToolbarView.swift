@@ -36,8 +36,7 @@ final class KeyboardToolbarView: UIView {
         sourceID: String,
         targetID: String,
         availableLanguageIDs: [String] = TranslationLanguage.phrasebookLanguageIDs
-    ) {
-        self.sourceID = sourceID
+    ) {        self.sourceID = sourceID
         self.targetID = targetID
         self.availableLanguageIDs = availableLanguageIDs
 
@@ -73,6 +72,11 @@ final class KeyboardToolbarView: UIView {
         targetButton.accessibilityHint = "يعرض لغات الهدف المتاحة"
     }
 
+    /// Replaces the Translate icon with a spinner while a request runs.
+    func setTranslating(_ translating: Bool) {
+        translateButton.configuration?.showsActivityIndicator = translating
+    }
+
     // MARK: Setup
 
     private func setup() {
@@ -106,7 +110,7 @@ final class KeyboardToolbarView: UIView {
         swapButton.accessibilityLabel = "تبديل اللغتين"
 
         translateButton.configuration = makeConfiguration(
-            title: "ترجمة",
+            title: nil,
             systemImage: "character.bubble.fill",
             background: KeyboardTheme.translateGreen,
             foreground: KeyboardTheme.accentText,
@@ -203,7 +207,6 @@ final class KeyboardToolbarView: UIView {
         switch languageID {
         case "en": return "EN"
         case "ar": return "AR"
-        case "ar-IQ": return "IQ"
         default: return String(languageID.prefix(2)).uppercased()
         }
     }

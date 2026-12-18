@@ -84,14 +84,14 @@ final class TranslationManagerTests: XCTestCase {
         XCTAssertTrue(result.notices.contains(.systemNeedsDownload))
     }
 
-    func testIraqiArabicPhrasebookResultIsMarkedExperimental() async throws {
+    func testLimitedPhrasebookResultKeepsLimitedQuality() async throws {
         let engine = MockEngine()
-        engine.configure(output: EngineTranslationOutput(text: "شلونك؟", notices: [.phrasebookLimited, .iraqiExperimental]))
+        engine.configure(output: EngineTranslationOutput(text: "مرحبا", notices: [.phrasebookLimited]))
         let manager = makeManager(engine: engine)
-        let result = try await manager.translate(request("How are you?", target: "ar-IQ"))
-        XCTAssertEqual(result.quality, .experimental)
+        let result = try await manager.translate(request("Hello", target: "ar"))
+        XCTAssertEqual(result.quality, .phrasebookOnly)
         XCTAssertTrue(result.isLimited)
-        XCTAssertTrue(result.notices.contains(.iraqiExperimental))
+        XCTAssertTrue(result.notices.contains(.phrasebookLimited))
     }
 
     // MARK: Validation and error states
@@ -307,10 +307,16 @@ final class TranslationManagerTests: XCTestCase {
 
     func testCacheKeySeparatesLanguagesAndStyles() async throws {
         let engine = MockEngine()
-        engine.configure(capabilities: TestSupport.makeCapabilities(styles: [.natural, .formal]))
+        engine.configure(
+            capabilities: TestSupport.makeCapabilities(
+                sources: ["en"],
+                targets: ["ar", "fr"],
+                styles: [.natural, .formal]
+            )
+        )
         let manager = makeManager(engine: engine)
         _ = try await manager.translate(request("Hello", target: "ar"))
-        _ = try await manager.translate(request("Hello", target: "ar-IQ"))
+        _ = try await manager.translate(request("Hello", target: "fr"))
         _ = try await manager.translate(request("Hello", target: "ar", style: .formal))
         XCTAssertEqual(engine.callCount, 3)
     }

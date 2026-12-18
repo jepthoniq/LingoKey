@@ -22,8 +22,8 @@ This file is deliberately blunt. It separates what was tested from what was only
 | Area | Limitation |
 | --- | --- |
 | General translation coverage | Google's public keyless endpoint (multilingual, network required) plus Apple's system Translation in the app (physical iOS 18+ devices, Apple-supported pairs, may need iOS download). Google is unofficial and may change or be blocked. No bundled neural MT. Language catalog has 14 IDs; actual per-pair support is dynamic. |
-| Keyboard translation | With Full Access: Google (network) for normal pairs plus the phrasebook for `ar-IQ`/offline matching. Without Full Access: phrasebook only (84 exact phrases, Natural tone, en/ar/ar-IQ). No tone selection, no Apple Translation in the keyboard. |
-| Phrasebook | Exact match only (case/diacritic/punctuation-normalized), never word-by-word or fuzzy. Not comprehensive. Not validated by native speakers; **Iraqi Arabic is experimental** and auto-detection never selects it. Some `ar` and `ar-IQ` strings are identical; an `ar ↔ ar-IQ` request may return identical text when the dataset rows match. |
+| Keyboard translation | With Full Access: Google (network) for normal pairs plus the phrasebook for offline matching. Without Full Access: phrasebook only (84 exact phrases, Natural tone, en/ar). No tone selection, no Apple Translation in the keyboard. |
+| Phrasebook | Exact match only (case/diacritic/punctuation-normalized), never word-by-word or fuzzy. Not comprehensive. Not validated by native speakers. |
 | Tones | Only `.natural` is supported by the shipped engines. Casual/formal/slang/literal are rejected with an explicit "style unsupported" error; no engine fakes tone support. |
 | Keyboard languages/layouts | Only English QWERTY and Arabic layouts (letters/numbers/symbols/diacritics). No other language layouts, no emoji key/page, no predictive text, no autocorrect, no swipe typing. |
 | UI localization | The app UI and keyboard chrome are Arabic-only (hardcoded Arabic strings, RTL layout; no localization catalogs, no English UI). Translated content keeps its own direction. Other UI languages are not implemented. |
@@ -34,7 +34,7 @@ This file is deliberately blunt. It separates what was tested from what was only
 ## 3. Incomplete / known likely issues to check on device
 
 1. **Compilation and hosted tests are verified in CI** (Xcode 27.1, iOS 27.1 Simulator). Remaining risks are runtime/device behavior:
-   - `SystemTranslationEngineTests` on a physical device expects `.ready` from `availability()` and `.unavailable` for `ar-IQ`; the Simulator path expects `.unavailable`. All passed in CI on the Simulator, but the physical-device branch has not executed.
+   - `SystemTranslationEngineTests` on a physical device expects `.ready` from `availability()` and `.unavailable` ; the Simulator path expects `.unavailable`. All passed in CI on the Simulator, but the physical-device branch has not executed.
    - `SharedPreferencesTests` passed on the Simulator using the throwaway suite when the App Group container is unavailable; behavior inside the real App Group on device is unverified.
 2. **Result panel error text**: `KeyboardResultPanelView` uses a fixed 112 pt panel height with error message `numberOfLines = 3` plus badge. Some long error messages (e.g., Full Access explanation, changed-text Replace cancellation) may truncate or wrap awkwardly on smaller widths. Needs visual testing and possible layout adjustment.
 3. **Keyboard height constraint**: adaptive height uses a `view.heightAnchor` constraint updated from `KeyboardMetrics.totalHeight(...)` and `view.safeAreaInsets.bottom`. Verify on devices with home indicator, in landscape, and with the banner/panel visible. `allowsSelfSizing` is not used.

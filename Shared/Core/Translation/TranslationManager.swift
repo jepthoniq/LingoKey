@@ -252,10 +252,7 @@ public actor TranslationManager {
             notices.append(notice)
         }
 
-        var quality = bestRoute.capabilities.quality
-        if (source.id == "ar-IQ" || target.id == "ar-IQ") && quality == .phrasebookOnly {
-            quality = .experimental
-        }
+        let quality = bestRoute.capabilities.quality
 
         return TranslationResult(
             requestID: request.id,

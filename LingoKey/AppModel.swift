@@ -69,9 +69,9 @@ final class AppModel: ObservableObject {
             ModelPack(
                 id: OfflinePhrasebookEngine.engineID,
                 name: "كتاب العبارات دون اتصال",
-                detail: "عبارات محددة من إعداد المشروع للإنجليزية والعربية الفصحى والعربية العراقية التجريبية. مضمّنة في التطبيق وإضافة لوحة المفاتيح.",
-                sourceLanguageIDs: ["en", "ar", "ar-IQ"],
-                targetLanguageIDs: ["en", "ar", "ar-IQ"],
+                detail: "عبارات محددة من إعداد المشروع للإنجليزية والعربية الفصحى. مضمّنة في التطبيق وإضافة لوحة المفاتيح.",
+                sourceLanguageIDs: ["en", "ar"],
+                targetLanguageIDs: ["en", "ar"],
                 licenseName: "CC0-1.0 (مجموعة البيانات)",
                 sourceURL: nil,
                 byteSize: phrasebookSize,

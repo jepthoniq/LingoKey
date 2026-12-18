@@ -440,7 +440,6 @@ final class KeyboardResultPanelView: UIView {
         switch languageID {
         case "en": return "الإنجليزية"
         case "ar": return "العربية"
-        case "ar-IQ": return "العربية العراقية"
         default: return TranslationLanguage.language(for: languageID)?.arabicName ?? languageID
         }
     }

@@ -22,7 +22,7 @@ public struct TranslationLanguage: Codable, Hashable, Identifiable, Sendable {
     /// Experimental entries are never marketed as fully supported.
     public let isExperimental: Bool
     /// Identifier passed to Apple's Translation framework. `nil` means we do not
-    /// claim the framework supports this language (for example Iraqi Arabic).
+    /// claim the framework supports this language.
     public let appleLanguageIdentifier: String?
     /// Identifier used by the bundled offline phrasebook, when present.
     public let phrasebookIdentifier: String?
@@ -60,7 +60,6 @@ public struct TranslationLanguage: Codable, Hashable, Identifiable, Sendable {
         switch id {
         case "en": return "الإنجليزية"
         case "ar": return "العربية الفصحى"
-        case "ar-IQ": return "العربية العراقية (تجريبية)"
         case "fr": return "الفرنسية"
         case "de": return "الألمانية"
         case "es": return "الإسبانية"
@@ -81,8 +80,7 @@ public struct TranslationLanguage: Codable, Hashable, Identifiable, Sendable {
     public var flagCountryCode: String? {
         switch id {
         case "en": return "GB"
-        case "ar": return "SA"
-        case "ar-IQ": return "IQ"
+        case "ar": return "IQ"
         case "fr": return "FR"
         case "de": return "DE"
         case "es": return "ES"
@@ -103,9 +101,9 @@ public struct TranslationLanguage: Codable, Hashable, Identifiable, Sendable {
         flagCountryCode.map { "flag_\($0)" }
     }
 
-    /// English, Modern Standard Arabic, and a small experimental Iraqi Arabic
-    /// profile. Other languages are listed so users can search and understand
-    /// what the system engine may offer, but only engines decide availability.
+    /// English and Modern Standard Arabic. Other languages are listed so users
+    /// can search and understand what the system/Google engines may offer, but
+    /// only engines decide availability.
     public static let catalog: [TranslationLanguage] = [
         TranslationLanguage(id: "en", bcp47: "en", englishName: "English", nativeName: "English",
                             direction: .ltr, script: .latin,
@@ -113,9 +111,6 @@ public struct TranslationLanguage: Codable, Hashable, Identifiable, Sendable {
         TranslationLanguage(id: "ar", bcp47: "ar", englishName: "Arabic (Modern Standard)", nativeName: "العربية الفصحى",
                             direction: .rtl, script: .arabic,
                             appleLanguageIdentifier: "ar", phrasebookIdentifier: "ar"),
-        TranslationLanguage(id: "ar-IQ", bcp47: "ar-IQ", englishName: "Iraqi Arabic (experimental)", nativeName: "العامية العراقية",
-                            direction: .rtl, script: .arabic, isExperimental: true,
-                            appleLanguageIdentifier: nil, phrasebookIdentifier: "ar-IQ"),
         TranslationLanguage(id: "fr", bcp47: "fr", englishName: "French", nativeName: "Français",
                             direction: .ltr, script: .latin, appleLanguageIdentifier: "fr"),
         TranslationLanguage(id: "de", bcp47: "de", englishName: "German", nativeName: "Deutsch",
@@ -145,7 +140,7 @@ public struct TranslationLanguage: Codable, Hashable, Identifiable, Sendable {
 
     /// Languages the bundled phrasebook can actually route. Used to keep
     /// keyboard menus honest even before an engine is queried.
-    public static let phrasebookLanguageIDs: [String] = ["en", "ar", "ar-IQ"]
+    public static let phrasebookLanguageIDs: [String] = ["en", "ar"]
 
     public static func language(for id: String) -> TranslationLanguage? {
         catalog.first { $0.id == id }
@@ -157,7 +152,6 @@ public struct TranslationLanguage: Codable, Hashable, Identifiable, Sendable {
 
     public static var english: TranslationLanguage { language(for: "en")! }
     public static var arabic: TranslationLanguage { language(for: "ar")! }
-    public static var iraqiArabic: TranslationLanguage { language(for: "ar-IQ")! }
 }
 
 /// Identifies a directed language pair.

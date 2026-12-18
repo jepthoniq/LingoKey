@@ -21,7 +21,7 @@ final class PhrasebookEngineTests: XCTestCase {
         XCTAssertTrue(dataset.provenance.contains("Project-authored"))
         XCTAssertTrue(dataset.reviewStatus.contains("Not native-speaker validated"))
         XCTAssertGreaterThanOrEqual(dataset.entries.count, 60)
-        XCTAssertEqual(Set(dataset.languageIDs), ["en", "ar", "ar-IQ"])
+        XCTAssertEqual(Set(dataset.languageIDs), ["en", "ar"])
         let ids = dataset.entries.map(\.id)
         XCTAssertEqual(ids.count, Set(ids).count, "Entry ids must be unique")
         XCTAssertNotNil(PhrasebookDataset.bundledByteSize())
@@ -50,31 +50,28 @@ final class PhrasebookEngineTests: XCTestCase {
         XCTAssertEqual(output.notices, [.phrasebookLimited])
     }
 
-    func testEnglishToIraqiArabicIsMarkedExperimental() async throws {
-        let engine = makeEngine()
-        let output = try await engine.translate(request("How are you?", "en", "ar-IQ"))
-        XCTAssertEqual(output.text, "شلونك؟")
-        XCTAssertTrue(output.notices.contains(.phrasebookLimited))
-        XCTAssertTrue(output.notices.contains(.iraqiExperimental))
+    func testRemovedIraqiDialectIsNotInCatalog() {
+        XCTAssertNil(TranslationLanguage.language(for: "ar-IQ"))
+        XCTAssertEqual(TranslationLanguage.phrasebookLanguageIDs, ["en", "ar"])
     }
 
-    func testModernStandardAndIraqiTargetsDifferWhereCurated() async throws {
+    func testArabicTargetIsModernStandard() async throws {
         let engine = makeEngine()
         let msa = try await engine.translate(request("Where is the bathroom?", "en", "ar"))
-        let iraqi = try await engine.translate(request("Where is the bathroom?", "en", "ar-IQ"))
         XCTAssertEqual(msa.text, "أين الحمام؟")
-        XCTAssertEqual(iraqi.text, "وين الحمام؟")
-        XCTAssertNotEqual(msa.text, iraqi.text)
     }
 
-    func testIraqiSourceTranslatesToEnglish() async throws {
+    func testIraqiDialectRequestIsRejected() async throws {
         let engine = makeEngine()
-        let output = try await engine.translate(request("شلونك؟", "ar-IQ", "en"))
-        XCTAssertEqual(output.text, "How are you?")
-        XCTAssertTrue(output.notices.contains(.iraqiExperimental))
+        do {
+            _ = try await engine.translate(request("How are you?", "en", "ar-IQ"))
+            XCTFail("Expected the removed Iraqi dialect to have no phrase")
+        } catch let error as TranslationError {
+            XCTAssertEqual(error, .phraseNotFound)
+        }
     }
 
-    func testIraqiOnlyPhraseIsNotClaimedForModernStandard() async throws {
+    func testUnknownArabicPhraseIsNotGuessed() async throws {
         let engine = makeEngine()
         do {
             _ = try await engine.translate(request("شلونك؟", "ar", "en"))
@@ -137,7 +134,7 @@ final class PhrasebookEngineTests: XCTestCase {
     func testCapabilitiesOnlyCoverDatasetLanguages() async throws {
         let engine = makeEngine()
         let caps = await engine.capabilities(for: LanguagePair(sourceID: "en", targetID: "ar"))
-        XCTAssertEqual(caps.sourceLanguageIDs, ["en", "ar", "ar-IQ"])
+        XCTAssertEqual(caps.sourceLanguageIDs, ["en", "ar"])
         XCTAssertEqual(caps.supportedStyles, [.natural])
         XCTAssertEqual(caps.quality, .phrasebookOnly)
         XCTAssertFalse(caps.requiresDownload)

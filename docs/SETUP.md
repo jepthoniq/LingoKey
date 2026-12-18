@@ -47,7 +47,7 @@ The generator scans: `LingoKey/`, `LingoKeyKeyboard/`, `LingoKeyTests/Core/`, `L
 3. Complete Onboarding → **Get started**.
 4. Translate:
    - **Apple Translation (system)** is offered only on a physical device and only for pairs Apple supports on it. The first request may cause iOS to offer/perform a language download; availability is shown live in Models & Packs and on Home. If a pair is unsupported or still needs a download the UI says so — nothing is faked.
-   - **Offline Phrasebook** works for the 84 bundled exact phrases (English, Modern Standard Arabic, experimental Iraqi Arabic). Try an example phrase from Home (for example `Hello`, `How are you?`, `Where is the airport?`, `Thank you very much`), or type one of the phrases from `Shared/Core/Resources/phrasebook.json`. Free-form sentences produce an explicit "not in the offline phrasebook" error unless Apple Translation handles the pair.
+   - **Offline Phrasebook** works for the 84 bundled exact phrases (English and Modern Standard Arabic). Try an example phrase from Home (for example `Hello`, `How are you?`, `Where is the airport?`, `Thank you very much`), or type one of the phrases from `Shared/Core/Resources/phrasebook.json`. Free-form sentences produce an explicit "not in the offline phrasebook" error unless Apple Translation handles the pair.
 
 ### Simulator expectations
 
@@ -89,7 +89,7 @@ Full Access does **not** enable any network access in this codebase: no engine i
 | Backspace | Deletes one character; press-and-hold repeats |
 | Globe | `handleInputModeList(from:with:)` → system keyboard picker; advances when no event is supplied |
 | **Translate** (toolbar) | Translates text before the cursor (up to 500 characters context extraction) using selected source → target via the offline phrasebook, asynchronously. Shows a loading panel; typing again cancels/dismisses it. |
-| **Clipboard** (toolbar) | With Full Access, translates the current clipboard text using language auto-detection (English/Arabic; Arabic tries Modern Standard first, then experimental Iraqi Arabic only if the exact phrase is missing). Without Full Access shows an explicit "Full Access needed" state. |
+| **Clipboard** (toolbar) | With Full Access, translates the current clipboard text using language auto-detection (English/Arabic; Arabic tries Modern Standard first, then  only if the exact phrase is missing). Without Full Access shows an explicit "Full Access needed" state. |
 | Result panel **Insert** | Inserts the translated text at the cursor; if history is enabled + Full Access + shared container, saves history off the main thread. |
 | Result panel **Copy** | Copies result to the clipboard (needs Full Access; otherwise explicit error). Saves history under the same rules as Insert. |
 | Result panel **Replace** | Offered only for typed requests where the source before the cursor is ≤120 characters. At tap time the controller re-checks the source still matches; if the text changed it cancels and says so. Does not save history. |

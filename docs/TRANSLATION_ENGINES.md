@@ -6,10 +6,10 @@
 | --- | --- | --- | --- | --- | --- | --- |
 | `google.translate` | `GoogleTranslationEngine` | **App and keyboard extension** (keyboard needs Full Access for network) | `general` | `.natural` only | No | Yes, for the catalog languages Google supports, through the public keyless `translate_a/single` endpoint. Text is sent to Google. Not the official paid API; it may change or be blocked. |
 | `apple.translation` | `SystemTranslationEngine` + `SystemTranslationCoordinator` | LingoKey **app only**, physical iOS 18+ device | `general` | `.natural` only | No (system-managed) | Yes, for language pairs Apple supports/installs on that device. Availability is queried live per directed pair. Translation is executed only inside SwiftUI's `.translationTask` session. |
-| `offline.phrasebook` | `OfflinePhrasebookEngine` | **App and keyboard extension** | `phrasebookOnly` (becomes `experimental` in the manager for any request touching `ar-IQ`) | `.natural` only | Yes | Only for the **84 exact phrases** bundled in `Shared/Core/Resources/phrasebook.json`, across `en`, `ar`, and `ar-IQ` columns. Not free-form. |
+| `offline.phrasebook` | `OfflinePhrasebookEngine` | **App and keyboard extension** | `phrasebookOnly`  | `.natural` only | Yes | Only for the **84 exact phrases** bundled in `Shared/Core/Resources/phrasebook.json`, across `en` and `ar` columns. Not free-form. |
 | `neuralModel` | — | — | — | — | — | **Not implemented or shipped.** `EngineKind.neuralModel` and `ModelManager` exist only to support adding a future reviewed, licence-cleared pack; no weights, runtime, download URL, or downloader are present. |
 
-The keyboard extension registry contains `GoogleTranslationEngine` and `OfflinePhrasebookEngine`. The Apple engine and coordinator are not compiled into the extension. Without Full Access the keyboard forces the phrasebook; with Full Access the registry can choose Google for normal pairs and the phrasebook for `ar-IQ` or exact offline phrases.
+The keyboard extension registry contains `GoogleTranslationEngine` and `OfflinePhrasebookEngine`. The Apple engine and coordinator are not compiled into the extension. Without Full Access the keyboard forces the phrasebook; with Full Access the registry can choose Google for normal pairs and the phrasebook for exact offline phrases.
 
 ## 2. Engine contract
 
@@ -66,11 +66,10 @@ Scoring (`EngineRegistry.score`):
 - Framework: Apple `Translation` (iOS 18+), `LanguageAvailability`, `TranslationSession`, SwiftUI `.translationTask`.
 - `availability(for pair:)` on physical devices calls `LanguageAvailability().status(from: Locale.Language(identifier:), to: Locale.Language(identifier:))` and maps `.installed → .ready`, `.supported → .needsDownload(...)`, `.unsupported → .unavailable(...)`, `@unknown default → .unavailable(...)`.
 - Simulator (`#if targetEnvironment(simulator)`): explicitly `.unavailable` — Apple's Translation framework does not run there.
-- `ar-IQ` has `appleLanguageIdentifier = nil`, so it is never routed to Apple.
 - Capabilities claim the catalog languages that carry an Apple identifier, `.natural` only, `quality = .general`, `requiresDownload = true`, `isKeyboardUsable = false`.
 - Translation path: `HomeViewModel` calls `registry.selectRoute`; if the selected route kind is `.system`, it builds notices (`.systemNeedsDownload` when needed, `.detectedApproximately`) and awaits `SystemTranslationCoordinator.translate(...)`. `HomeView` attaches `.translationTask(coordinator.configuration) { session in await coordinator.handle(session: session) }`. The coordinator triggers a `TranslationSession.Configuration(source:target:)`; same-pair repeats call `invalidate()` to obtain a fresh session. **No `TranslationSession` is stored** — it is used only inside the action closure, avoiding use-after-invalidation.
 - Cancellation: coordinator generation/pending continuation; cancelPending on Home cancel, reset() on view disappearance.
-- Language detection in the app uses `NaturalLanguageDetector` (`NLLanguageRecognizer`). Arabic script maps to `ar`; `ar-IQ` is never auto-detected; `zh`/`zh-Hans` → `zh-Hans`; `zh-Hant*` is rejected; only catalog languages with Apple identifiers are returned. Low confidence (< 0.65) sets `isApproximate`, which surfaces as a `.detectedApproximately` notice.
+- Language detection in the app uses `NaturalLanguageDetector` (`NLLanguageRecognizer`). Arabic script maps to `ar`; `zh`/`zh-Hans` → `zh-Hans`; `zh-Hant*` is rejected; only catalog languages with Apple identifiers are returned. Low confidence (< 0.65) sets `isApproximate`, which surfaces as a `.detectedApproximately` notice.
 
 **Limitations:** not in Simulator, not in keyboard, no tone options, pair availability/device downloads controlled by Apple, actual supported pair list is whatever Apple ships on the user's iOS version/device. The iOS build and hosted tests pass in CI on the Simulator; the physical-device translation path remains unverified.
 
@@ -79,7 +78,7 @@ Scoring (`EngineRegistry.score`):
 **File:** `Shared/Core/Translation/GoogleTranslationEngine.swift`.
 
 - Endpoint: `https://translate.googleapis.com/translate_a/single?client=gtx&sl=…&tl=…&dt=t&q=…` — the keyless public endpoint used by the Google Translate web widget, **not** the official paid Cloud Translation API. It may change, rate-limit, or be blocked; failures are explicit.
-- Language codes: catalog `bcp47` values, with `zh-Hans → zh-CN`, `zh-Hant → zh-TW`, and `ar-IQ` excluded (Google does not offer a distinct Iraqi dialect; the phrasebook handles it).
+- Language codes: catalog `bcp47` values, with `zh-Hans → zh-CN`, `zh-Hant → zh-TW`, .
 - Capabilities: general quality, `.natural` only, no download, keyboard-usable. Availability is reported ready; network failures surface when a request runs.
 - Response parsing: joins the translated segments from Google's nested array reply. Empty or unparseable replies throw `.engineFailed` instead of returning invented text.
 - Transport is injectable, so the Linux tests cover URL construction, parsing, HTTP errors, style rejection, and language claims without network access.
@@ -89,12 +88,12 @@ Scoring (`EngineRegistry.score`):
 
 **Files:** `Shared/Core/Translation/PhrasebookEngine.swift`, `Shared/Core/Resources/phrasebook.json`.
 
-- Dataset: version `1.0.0`, license `CC0-1.0`, project-authored, 84 entries, 9,462 bytes, every entry containing `en`, `ar` (Modern Standard Arabic), and `ar-IQ` (experimental Iraqi Arabic). `reviewStatus` explicitly states it is **not native-speaker validated**; Iraqi Arabic is experimental.
+- Dataset: version `1.0.0`, license `CC0-1.0`, project-authored, 84 entries, 7,452 bytes, every entry containing `en` and `ar` (Modern Standard Arabic). `reviewStatus` explicitly states it is **not native-speaker validated**.
 - Bundling: `phrasebook.json` is copied into **both** the app and keyboard resources. `PhrasebookDataset.bundled()` uses `Bundle.module` under SwiftPM (`#if SWIFT_PACKAGE`) and `Bundle(for: PhrasebookBundleToken.self)` inside Xcode targets.
 - Loading: lazy, guarded by `NSLock`; the first engine call loads/validates JSON and builds `index[languageID][normalizedText] -> PhrasebookEntry`. Validation rejects empty entries/text. Loading is never triggered by key taps.
-- Lookup: trims text, normalizes via `TextUtilities.normalizedForLookup` (case folding, whitespace/diacritic/tatweel normalization), requires exact key match in the source column **and** a non-empty target-column text in the same entry. Both directions between columns are possible when the exact phrase exists (e.g. en→ar, ar→en, en→ar-IQ, ar-IQ→en). No word-by-word alignment, no fuzzy machine translation, no cross-language fallback.
+- Lookup: trims text, normalizes via `TextUtilities.normalizedForLookup` (case folding, whitespace/diacritic/tatweel normalization), requires exact key match in the source column **and** a non-empty target-column text in the same entry. Both directions between columns are possible when the exact phrase exists (e.g. en→ar, ar→en). No word-by-word alignment, no fuzzy machine translation, no cross-language fallback.
 - Styles: only `.natural`; anything else throws `.styleUnsupported`.
-- Notices: always adds `.phrasebookLimited`; adds `.iraqiExperimental` when source or target is `ar-IQ`. `TranslationManager` upgrades a phrasebook result touching `ar-IQ` to `quality = .experimental`; everything else remains `.phrasebookOnly`. `TranslationResult.isLimited` is true for both non-general qualities.
+- Notices: always adds `.phrasebookLimited`. Results remain `.phrasebookOnly`. `TranslationResult.isLimited` is true for both non-general qualities.
 - Miss behavior: throws `TranslationError.phraseNotFound`. The app shows the error; the keyboard shows `محدودة · كتاب العبارات` with the Arabic message "هذه العبارة غير موجودة في كتاب العبارات دون اتصال…".
 - Performance: index construction is lazy and off-main; per-lookup cost is measured in [PERFORMANCE.md](PERFORMANCE.md) (Linux microbenchmark, not iOS).
 
@@ -104,8 +103,8 @@ Scoring (`EngineRegistry.score`):
 
 1. Reject empty or >600-character clipboard text with explicit states.
 2. Detect language via `TranslationManager.detectLanguage` (NaturalLanguage on device; heuristic for Arabic script).
-3. Arabic script: if target is `ar`, show "already the target language" error; otherwise try source `ar` first and, only on `.phraseNotFound`, try `ar-IQ` if target differs (experimental Iraqi path). Never claims success if neither phrase exists.
-4. Non-Arabic: if detected language equals target → explicit "already the target language" error; if not in `{en, ar, ar-IQ}` → explicit limited message naming the detected language; if detection fails → explicit "couldn't identify as English or Arabic".
+3. Arabic script: translate as Modern Standard Arabic (`ar`), or report an explicit error when the phrase is unknown or already the target.
+4. Non-Arabic: if detected language equals target → explicit "already the target language" error; if not in `{en, ar}` → explicit limited message naming the detected language; if detection fails → explicit "couldn't identify as English or Arabic".
 5. Requests use `preferredEngineID = OfflinePhrasebookEngine.engineID`.
 6. Insert/Copy only on explicit user tap; results are never auto-inserted.
 
@@ -121,7 +120,6 @@ Scoring (`EngineRegistry.score`):
 | --- | --- | --- | --- | --- | --- |
 | `en` | English | LTR | `en` | `en` | Keyboard layout |
 | `ar` | Arabic (Modern Standard) | RTL | `ar` | `ar` | Keyboard layout; auto-detected for Arabic script |
-| `ar-IQ` | Iraqi Arabic | RTL | — (never sent to Apple) | `ar-IQ` | **Experimental**, never auto-detected, no native-speaker validation |
 | `fr`, `de`, `es`, `tr`, `ru`, `zh-Hans`, `ja`, `ko`, `it`, `pt`, `hi` | French, German, Spanish, Turkish, Russian, Chinese (Simplified), Japanese, Korean, Italian, Portuguese, Hindi | LTR | same as ID | — | Shown so users can select targets Apple may support; real support checked at runtime; **not in the phrasebook and have no keyboard layouts** |
 
 Default settings: source `en`, target `ar`, style `.natural`, auto-detect off. If the user picks the same language for source and target, `AppModel.refreshRoutes()` normalizes the pair for display; translation requests still reject same-language with `TranslationError.sameLanguage`.

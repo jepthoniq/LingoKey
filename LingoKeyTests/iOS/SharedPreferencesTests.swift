@@ -91,7 +91,7 @@ final class SharedPreferencesTests: XCTestCase {
         let preferences = SharedPreferences(userDefaults: defaults)
         preferences.update { settings in
             settings.sourceLanguageID = "ar"
-            settings.targetLanguageID = "ar-IQ"
+            settings.targetLanguageID = "fr"
             settings.style = .natural
             settings.historyEnabled = true
             settings.clipboardSuggestionsEnabled = true

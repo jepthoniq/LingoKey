@@ -135,10 +135,7 @@ public final class GoogleTranslationEngine: TranslationEngine, @unchecked Sendab
     }
 
     /// Google expects its own language codes for a few catalog entries.
-    /// Iraqi Arabic is intentionally excluded: Google does not offer a
-    /// distinct Iraqi dialect, so the phrasebook remains its honest path.
     static func googleCode(for languageID: String) -> String? {
-        if languageID == "ar-IQ" { return nil }
         switch languageID {
         case "zh-Hans": return "zh-CN"
         case "zh-Hant": return "zh-TW"

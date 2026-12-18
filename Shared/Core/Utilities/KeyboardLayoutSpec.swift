@@ -89,7 +89,7 @@ public enum KeyboardLayoutProvider {
 
     public static let arabicDiacriticRow1 = ["َ", "ُ", "ِ", "ً", "ٌ", "ٍ", "ْ", "ّ", "ٰ", "ـ", "أ", "إ"]
     public static let arabicDiacriticRow2 = ["آ", "ٱ", "چ", "گ", "پ", "ژ", "ڤ", "ة", "ى", "ؤ", "ئ"]
-    /// Extra Arabic-script letters useful for Iraqi and loanword spelling.
+    /// Extra Arabic-script letters useful for Arabic-script spelling and loanwords.
     public static let arabicDiacriticRow3 = ["ذ", "ر", "ز", "و", "ء", "لا", "ظ", "ط", "ض", "ص", "ث"]
 
     public static let englishNumberRow1 = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]
@@ -220,7 +220,7 @@ public enum KeyboardLayoutProvider {
 
     private static func arabicDiacriticRows() -> [KeyboardRowSpec] {
         // Secondary page: harakat, hamza forms, and Arabic-script letters that
-        // are common in Iraqi spelling and loanwords.
+        // are common in spelling and loanwords.
         let row1 = characterKeys(arabicDiacriticRow1)
         let row2 = characterKeys(arabicDiacriticRow2)
         let row3: [KeySpec] = characterKeys(arabicDiacriticRow3)
