@@ -14,8 +14,8 @@ The app interface is in Arabic (RTL).
 > | GitHub Actions run [50288025474](https://github.com/jepthoniq/LingoKey/actions/runs/50288025474) (commit `e5924c8`, after the Arabic UI) | **All 3 jobs green**: core tests, iOS Simulator build + hosted tests, unsigned IPA |
 > | Hosted iOS tests (run [50279824987](https://github.com/jepthoniq/LingoKey/actions/runs/50279824987)) | **94 test cases passed** (77 core + 17 iOS), `** TEST SUCCEEDED **` |
 > | Core unit tests (`swift test`, Linux Swift 6.4.2 via WSL) | **77 tests, 0 failures** |
-> | Swift syntax parse of all 50 project Swift files (Linux `swiftc -frontend -parse`) | **50 parsed, 0 failures** |
-> | Xcode project structural validator (`Scripts/validate_project.py`) | **694 checks passed** |
+> | Swift syntax parse of all 52 project Swift files (Linux `swiftc -frontend -parse`) | **52 parsed, 0 failures** |
+> | Xcode project structural validator (`Scripts/validate_project.py`) | **710 checks passed** |
 > | Unsigned IPA (CI artifact `LingoKey-unsigned-ipa`) | **Archive succeeded**; `Payload/LingoKey.app` + embedded `PlugIns/LingoKeyKeyboard.appex`; **must be re-signed before installing** |
 >
 > **Verified in CI:** Xcode builds/archives the app and keyboard extension, the iOS unit tests pass on the Simulator, and the unsigned IPA is produced.
@@ -52,6 +52,8 @@ The language catalog (`Shared/Core/Models/TranslationLanguage.swift`) lists 14 l
 **Keyboard extension (`UIInputViewController`):**
 - Fast main-thread typing path: insert/delete/shift/space/return/`123`/`#+=`/ABC/globe; no inference, JSON decoding, file I/O, or network on key taps.
 - English QWERTY and Arabic layouts (RTL-aware), number and symbol pages, shift/caps, repeating backspace.
+- iOS-style long-press alternates on letter keys (accented Latin letters, Arabic hamza/letter variants) with slide-to-select.
+- The Arabic letter page matches the stock iOS structure: 9 letters plus Backspace on the third row, a dedicated diacritics key in the bottom row, and no Shift key.
 - Public `handleInputModeList(from:with:)` globe switching (uses `advanceToNextInputMode()` when no event is available); globe omitted when `needsInputModeSwitchKey == false`.
 - Light/dark theme; adaptive height via an auto-layout constraint updated on width/state changes.
 - Translation is async off the main thread through `TranslationManager` (actor) with cancellation, generation tokens, stale-result protection, and explicit errors.
@@ -135,9 +137,9 @@ Local core validation runs from a copy of the repo at an ASCII temp path (`C:\Us
 | --- | --- |
 | `swift test` | Executed **77 tests, 0 failures** |
 | `swift build -c release --product LingoKeyBench` | Build complete |
-| `swiftc -frontend -parse -swift-version 5 <each Swift file>` | 50/50 parsed, 0 failures (syntax only; does not resolve Apple-only imports) |
+| `swiftc -frontend -parse -swift-version 5 <each Swift file>` | 52/52 parsed, 0 failures (syntax only; does not resolve Apple-only imports) |
 | `python Scripts/generate_xcodeproj.py` | Regenerated project + shared scheme (deterministic) |
-| `python Scripts/validate_project.py` | **694 checks passed** (dangling refs, group paths, target membership, embed phase, deps, build settings, plist/entitlement consistency, scheme, privacy manifests, icon) |
+| `python Scripts/validate_project.py` | **710 checks passed** (dangling refs, group paths, target membership, embed phase, deps, build settings, plist/entitlement consistency, scheme, privacy manifests, icon) |
 | GitHub Actions `core` job | `swift test` + release benchmark on the CI runner |
 | GitHub Actions `ios` job | Simulator build + hosted tests (`** TEST SUCCEEDED **`), xcresult artifact |
 | GitHub Actions `unsigned-ipa` job | `** ARCHIVE SUCCEEDED **`, unsigned IPA artifact |
