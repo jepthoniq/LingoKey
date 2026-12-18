@@ -199,6 +199,8 @@ final class TextUtilitiesTests: XCTestCase {
         XCTAssertEqual(KeyAlternates.alternates(for: "q", language: .english), [])
         XCTAssertEqual(KeyAlternates.alternates(for: "ا", language: .arabic), ["ا", "أ", "إ", "آ", "ٱ"])
         XCTAssertTrue(KeyAlternates.alternates(for: "و", language: .arabic).contains("ؤ"))
+        XCTAssertEqual(TranslationLanguage.language(for: "en")?.flagEmoji, "🇬🇧")
+        XCTAssertEqual(TranslationLanguage.language(for: "ar-IQ")?.flagEmoji, "🇮🇶")
     }
 
     func testArabicLetterLayoutContainsExpectedLetters() {

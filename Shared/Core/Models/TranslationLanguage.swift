@@ -76,6 +76,28 @@ public struct TranslationLanguage: Codable, Hashable, Identifiable, Sendable {
         }
     }
 
+    /// Decorative flag shown next to the language name. Flags are only a visual
+    /// label for a language, not a claim about where it is spoken.
+    public var flagEmoji: String {
+        switch id {
+        case "en": return "🇬🇧"
+        case "ar": return "🇸🇦"
+        case "ar-IQ": return "🇮🇶"
+        case "fr": return "🇫🇷"
+        case "de": return "🇩🇪"
+        case "es": return "🇪🇸"
+        case "tr": return "🇹🇷"
+        case "ru": return "🇷🇺"
+        case "zh-Hans": return "🇨🇳"
+        case "ja": return "🇯🇵"
+        case "ko": return "🇰🇷"
+        case "it": return "🇮🇹"
+        case "pt": return "🇵🇹"
+        case "hi": return "🇮🇳"
+        default: return "🌐"
+        }
+    }
+
     /// English, Modern Standard Arabic, and a small experimental Iraqi Arabic
     /// profile. Other languages are listed so users can search and understand
     /// what the system engine may offer, but only engines decide availability.

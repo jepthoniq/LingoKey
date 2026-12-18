@@ -39,6 +39,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
     private var lastHandledClipboardFingerprint: String?
     private var clipboardCheckTask: Task<Void, Never>?
     private var clipboardCheckGeneration = 0
+    private var clipboardPollTimer: Timer?
+    private var lastObservedPasteboardChangeCount = 0
     private var isKeyboardVisible = false
     /// True while a clipboard translation should be displayed in the banner
     /// bubble instead of the result panel.
@@ -125,12 +127,14 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         updateHeightConstraint()
         prepareHapticsIfEnabled()
         updateClipboardObservation()
+        startClipboardPollingIfAllowed()
         checkClipboardOnActivation()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         isKeyboardVisible = false
+        stopClipboardPolling()
         NotificationCenter.default.removeObserver(self, name: UIPasteboard.changedNotification, object: nil)
         cancelClipboardCheck()
         clipboardResultInBubble = false
@@ -150,6 +154,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
     deinit {
         backspaceDelayTimer?.invalidate()
         backspaceRepeatTimer?.invalidate()
+        clipboardPollTimer?.invalidate()
         NotificationCenter.default.removeObserver(self)
     }
 
@@ -637,6 +642,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
     private func checkClipboardOnActivation() {
         cancelClipboardCheck()
         hideBanner()
+        lastObservedPasteboardChangeCount = UIPasteboard.general.changeCount
 
         guard hasFullAccess else { return }
         guard UIPasteboard.general.hasStrings,
@@ -714,6 +720,33 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
     }
 
     @objc private func clipboardDidChange() {
+        guard isKeyboardVisible, panelState == .hidden else { return }
+        checkClipboardOnActivation()
+    }
+
+    /// Watches only the pasteboard change counter while the keyboard is visible
+    /// with Full Access. Content is read by `checkClipboardOnActivation` only
+    /// after the counter changes.
+    private func startClipboardPollingIfAllowed() {
+        stopClipboardPolling()
+        guard hasFullAccess else { return }
+        lastObservedPasteboardChangeCount = UIPasteboard.general.changeCount
+        let timer = Timer(timeInterval: 0.8, repeats: true) { [weak self] _ in
+            self?.pasteboardPollFired()
+        }
+        clipboardPollTimer = timer
+        RunLoop.main.add(timer, forMode: .common)
+    }
+
+    private func stopClipboardPolling() {
+        clipboardPollTimer?.invalidate()
+        clipboardPollTimer = nil
+    }
+
+    private func pasteboardPollFired() {
+        let count = UIPasteboard.general.changeCount
+        guard count != lastObservedPasteboardChangeCount else { return }
+        lastObservedPasteboardChangeCount = count
         guard isKeyboardVisible, panelState == .hidden else { return }
         checkClipboardOnActivation()
     }

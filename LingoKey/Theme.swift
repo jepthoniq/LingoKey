@@ -177,3 +177,18 @@ struct LabeledIconButton: View {
         .controlSize(.regular)
     }
 }
+
+/// Circular flag badge shown next to a language name. Decorative only.
+struct LanguageFlag: View {
+    let languageID: String
+    var size: CGFloat = 22
+
+    var body: some View {
+        Text(TranslationLanguage.language(for: languageID)?.flagEmoji ?? "🌐")
+            .font(.system(size: size * 0.56))
+            .frame(width: size, height: size)
+            .background(Circle().fill(Color(uiColor: .tertiarySystemFill)))
+            .clipShape(Circle())
+            .accessibilityHidden(true)
+    }
+}

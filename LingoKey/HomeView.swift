@@ -148,16 +148,17 @@ struct HomeView: View {
                         Button {
                             selectSource(language.id)
                         } label: {
+                            let title = "\(language.flagEmoji) \(language.arabicName)"
                             if !model.settings.autoDetectSource && model.settings.sourceLanguageID == language.id {
-                                Label(language.arabicName, systemImage: "checkmark")
+                                Label(title, systemImage: "checkmark")
                             } else {
-                                Text(language.arabicName)
+                                Text(title)
                             }
                         }
                     }
                 }
             } label: {
-                languagePill(caption: "من", value: sourceDisplayName, alignment: .leading)
+                languagePill(caption: "من", value: sourceDisplayName, languageID: model.settings.autoDetectSource ? "auto" : model.settings.sourceLanguageID, alignment: .leading)
             }
             .buttonStyle(.plain)
 
@@ -179,16 +180,17 @@ struct HomeView: View {
                         Button {
                             selectTarget(language.id)
                         } label: {
+                            let title = "\(language.flagEmoji) \(language.arabicName)"
                             if model.settings.targetLanguageID == language.id {
-                                Label(language.arabicName, systemImage: "checkmark")
+                                Label(title, systemImage: "checkmark")
                             } else {
-                                Text(language.arabicName)
+                                Text(title)
                             }
                         }
                     }
                 }
             } label: {
-                languagePill(caption: "إلى", value: targetDisplayName, alignment: .leading)
+                languagePill(caption: "إلى", value: targetDisplayName, languageID: model.settings.targetLanguageID, alignment: .leading)
             }
             .buttonStyle(.plain)
         }
@@ -205,12 +207,13 @@ struct HomeView: View {
         TranslationLanguage.language(for: model.settings.targetLanguageID)?.arabicName ?? "اختر"
     }
 
-    private func languagePill(caption: String, value: String, alignment: HorizontalAlignment) -> some View {
+    private func languagePill(caption: String, value: String, languageID: String, alignment: HorizontalAlignment) -> some View {
         VStack(alignment: alignment, spacing: 2) {
             Text(caption.uppercased())
                 .font(.caption2.weight(.bold))
                 .foregroundStyle(.secondary)
             HStack(spacing: 4) {
+                LanguageFlag(languageID: languageID, size: 18)
                 Text(value)
                     .font(.subheadline.weight(.semibold))
                     .lineLimit(1)

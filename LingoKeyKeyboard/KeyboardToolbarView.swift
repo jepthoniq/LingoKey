@@ -214,7 +214,8 @@ final class KeyboardToolbarView: UIView {
     }
 
     private func longTitle(_ languageID: String) -> String {
-        TranslationLanguage.language(for: languageID)?.arabicName ?? languageID
+        guard let language = TranslationLanguage.language(for: languageID) else { return languageID }
+        return "\(language.flagEmoji) \(language.arabicName)"
     }
 
     // MARK: Actions
