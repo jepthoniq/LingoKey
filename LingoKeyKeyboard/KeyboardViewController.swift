@@ -1,0 +1,657 @@
+import UIKit
+
+/// Custom keyboard extension controller.
+///
+/// Main-thread typing path: key taps only call `UITextDocumentProxy`, toggle
+/// cheap state, and (when a layout actually changes) rebuild the key rows.
+/// Translation, language detection, and phrasebook loading happen inside
+/// `TranslationManager` and its engines off the main thread. Nothing is
+/// translated, inserted, or read from the clipboard without an explicit user
+/// action, except the opt-in clipboard suggestion check on activation.
+final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDelegate {
+    private let keyboardView = KeyboardView()
+    private let preferences = SharedPreferences.shared
+    private let historyWriter = KeyboardHistoryWriter()
+    private lazy var translationController: KeyboardTranslationController = {
+        let registry = EngineRegistry(engines: [OfflinePhrasebookEngine()])
+        let detector = NaturalLanguageDetector()
+        let manager = TranslationManager(registry: registry, detector: detector)
+        return KeyboardTranslationController(manager: manager)
+    }()
+
+    private let keyHaptic = UIImpactFeedbackGenerator(style: .light)
+    private let actionHaptic = UIImpactFeedbackGenerator(style: .medium)
+    private let selectionHaptic = UISelectionFeedbackGenerator()
+
+    private var settings = SharedSettings()
+    private var hasLoadedInitialState = false
+
+    private var keyboardLanguage: KeyboardLanguage = .english
+    private var page: KeyboardPage = .letters
+    private var shiftState = ShiftStateMachine()
+    private var sourceLanguageID = "en"
+    private var targetLanguageID = "ar"
+
+    private var heightConstraint: NSLayoutConstraint?
+    private var lastNeedsGlobe: Bool?
+    private var panelState: KeyboardPanelState = .hidden
+
+    private var pendingSuggestionText: String?
+    private var lastHandledClipboardFingerprint: String?
+    private var clipboardCheckTask: Task<Void, Never>?
+    private var clipboardCheckGeneration = 0
+    private var isKeyboardVisible = false
+
+    private var backspaceDelayTimer: Timer?
+    private var backspaceRepeatTimer: Timer?
+    private var backspaceDeletedOnPress = false
+
+    // MARK: Lifecycle
+
+    override func loadView() {
+        view = keyboardView
+    }
+
+    override func viewDidLoad() {
+        super.viewDidLoad()
+
+        keyboardView.toolbarView.delegate = self
+        keyboardView.onKeyTap = { [weak self] spec, button in
+            self?.handleKeyTap(spec, button: button)
+        }
+        keyboardView.onBackspacePress = { [weak self] pressed in
+            self?.setBackspacePressed(pressed)
+        }
+        keyboardView.contentHeightDidChange = { [weak self] in
+            self?.updateHeightConstraint()
+        }
+
+        keyboardView.bannerView.onTranslate = { [weak self] in
+            self?.acceptClipboardSuggestion()
+        }
+        keyboardView.bannerView.onDismiss = { [weak self] in
+            self?.dismissClipboardSuggestion()
+        }
+
+        keyboardView.panelView.onInsert = { [weak self] in self?.insertResult() }
+        keyboardView.panelView.onCopy = { [weak self] in self?.copyResult() }
+        keyboardView.panelView.onReplace = { [weak self] in self?.replaceWithResult() }
+        keyboardView.panelView.onDismiss = { [weak self] in self?.cancelTranslation() }
+        keyboardView.panelView.onCancel = { [weak self] in self?.cancelTranslation() }
+
+        translationController.onStateChange = { [weak self] state in
+            self?.translationStateChanged(state)
+        }
+
+        let initialHeight = KeyboardMetrics.totalHeight(
+            width: 390,
+            bottomInset: 0,
+            showsBanner: false,
+            showsPanel: false
+        )
+        let constraint = view.heightAnchor.constraint(equalToConstant: initialHeight)
+        constraint.isActive = true
+        heightConstraint = constraint
+
+        refreshToolbar()
+        reloadKeyboardLayout()
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        isKeyboardVisible = true
+        reloadSettings()
+        if !hasLoadedInitialState {
+            hasLoadedInitialState = true
+            initializeLanguagePairFromSettings()
+            refreshToolbar()
+        }
+        reloadKeyboardLayout()
+        updateHeightConstraint()
+        prepareHapticsIfEnabled()
+        checkClipboardOnActivation()
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        isKeyboardVisible = false
+        cancelClipboardCheck()
+        pendingSuggestionText = nil
+        keyboardView.setBannerVisible(false)
+        stopBackspaceRepeat()
+        translationController.cancel()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        if lastNeedsGlobe != needsInputModeSwitchKey {
+            reloadKeyboardLayout()
+        }
+        updateHeightConstraint()
+    }
+
+    deinit {
+        backspaceDelayTimer?.invalidate()
+        backspaceRepeatTimer?.invalidate()
+    }
+
+    // MARK: Settings and initial state
+
+    private func reloadSettings() {
+        settings = preferences.settings
+    }
+
+    private func initializeLanguagePairFromSettings() {
+        let allowed = TranslationLanguage.phrasebookLanguageIDs
+        var target = allowed.contains(settings.targetLanguageID) ? settings.targetLanguageID : "ar"
+        var source: String
+
+        if settings.autoDetectSource {
+            // The compact keyboard toolbar has no auto-detect option. Pick the
+            // opposite phrasebook language so the first tap does something
+            // useful; the user can change either side explicitly.
+            source = target == "en" ? "ar" : "en"
+        } else {
+            source = allowed.contains(settings.sourceLanguageID) ? settings.sourceLanguageID : "en"
+        }
+
+        if source == target {
+            switch target {
+            case "en":
+                source = "ar"
+            case "ar", "ar-IQ":
+                source = "en"
+            default:
+                target = "ar"
+                source = "en"
+            }
+        }
+        sourceLanguageID = source
+        targetLanguageID = target
+    }
+
+    private func refreshToolbar() {
+        keyboardView.toolbarView.update(sourceID: sourceLanguageID, targetID: targetLanguageID)
+    }
+
+    private func updateHeightConstraint() {
+        guard let heightConstraint else { return }
+        let width = view.bounds.width > 0 ? view.bounds.width : 390
+        let height = KeyboardMetrics.totalHeight(
+            width: width,
+            bottomInset: view.safeAreaInsets.bottom,
+            showsBanner: keyboardView.showsBanner,
+            showsPanel: keyboardView.showsPanel
+        )
+        if abs(heightConstraint.constant - height) > 0.5 {
+            heightConstraint.constant = height
+        }
+    }
+
+    // MARK: KeyboardToolbarViewDelegate
+
+    func toolbarDidSelectSource(_ languageID: String) {
+        guard TranslationLanguage.phrasebookLanguageIDs.contains(languageID) else { return }
+        if languageID == targetLanguageID {
+            targetLanguageID = sourceLanguageID
+        }
+        sourceLanguageID = languageID
+        languagePairDidChange()
+    }
+
+    func toolbarDidSelectTarget(_ languageID: String) {
+        guard TranslationLanguage.phrasebookLanguageIDs.contains(languageID) else { return }
+        if languageID == sourceLanguageID {
+            sourceLanguageID = targetLanguageID
+        }
+        targetLanguageID = languageID
+        languagePairDidChange()
+    }
+
+    func toolbarDidTapSwap() {
+        let oldSource = sourceLanguageID
+        sourceLanguageID = targetLanguageID
+        targetLanguageID = oldSource
+        languagePairDidChange()
+    }
+
+    func toolbarDidTapTranslate() {
+        cancelClipboardCheck()
+        hideBanner()
+        playActionHaptic()
+
+        guard sourceLanguageID != targetLanguageID else {
+            translationController.showError(
+                message: "The source and target languages are the same. Choose a different source or target language.",
+                badge: "UNAVAILABLE"
+            )
+            return
+        }
+        guard let source = KeyboardTextExtractor.extractSource(
+            beforeContext: textDocumentProxy.documentContextBeforeInput
+        ) else {
+            translationController.showError(
+                message: "There's no text before the cursor to translate. Type a phrase first.",
+                badge: "UNAVAILABLE"
+            )
+            return
+        }
+        translationController.translateTyped(
+            text: source,
+            sourceLanguageID: sourceLanguageID,
+            targetLanguageID: targetLanguageID
+        )
+    }
+
+    func toolbarDidTapClipboard() {
+        cancelClipboardCheck()
+        hideBanner()
+        playActionHaptic()
+
+        guard hasFullAccess else {
+            translationController.showError(
+                message: "Clipboard access isn't available. Turn on Allow Full Access for LingoKey in Settings to read the clipboard, or type text and tap Translate instead.",
+                badge: "FULL ACCESS NEEDED"
+            )
+            return
+        }
+        guard UIPasteboard.general.hasStrings,
+              let clipboardText = UIPasteboard.general.string,
+              !clipboardText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            translationController.showError(
+                message: "The clipboard doesn't contain any text to translate.",
+                badge: "UNAVAILABLE"
+            )
+            return
+        }
+        translationController.translateClipboard(text: clipboardText, targetLanguageID: targetLanguageID)
+    }
+
+    func toolbarDidTapDismiss() {
+        cancelClipboardCheck()
+        hideBanner()
+        translationController.cancel()
+        stopBackspaceRepeat()
+        dismissKeyboard()
+    }
+
+    private func languagePairDidChange() {
+        refreshToolbar()
+        cancelClipboardCheck()
+        hideBanner()
+        translationController.cancel()
+        playSelectionHaptic()
+    }
+
+    // MARK: Typing path
+
+    private func handleKeyTap(_ spec: KeySpec, button: KeyboardKeyButton) {
+        switch spec.kind {
+        case .character(let value):
+            insertCharacter(value)
+        case .space:
+            dismissPanelForTextChange()
+            textDocumentProxy.insertText(" ")
+            playKeyHaptic()
+        case .returnKey:
+            dismissPanelForTextChange()
+            textDocumentProxy.insertText("\n")
+            playKeyHaptic()
+        case .backspace:
+            break // Driven by touch-down/touch-up for repeat behavior.
+        case .shift:
+            handleShift()
+        case .modeSwitch:
+            page = KeyboardLayoutProvider.nextPage(after: page, language: keyboardLanguage)
+            playSelectionHaptic()
+            reloadKeyboardLayout()
+        case .layoutSwitch:
+            switchKeyboardLanguage()
+        case .globe:
+            if let event = button.lastTouchEvent {
+                handleInputModeList(from: button, with: event)
+            } else {
+                advanceToNextInputMode()
+            }
+        }
+    }
+
+    private func insertCharacter(_ value: String) {
+        dismissPanelForTextChange()
+        let inserted: String
+        if keyboardLanguage == .english && page == .letters && shiftState.isUppercase {
+            inserted = value.uppercased()
+        } else {
+            inserted = value
+        }
+        textDocumentProxy.insertText(inserted)
+
+        if keyboardLanguage == .english && page == .letters && shiftState.state == .oneShot {
+            shiftState.consumeLetter()
+            reloadKeyboardLayout()
+        }
+        playKeyHaptic()
+    }
+
+    private func handleShift() {
+        playSelectionHaptic()
+        if keyboardLanguage == .arabic {
+            guard page == .letters || page == .arabicDiacritics else { return }
+            page = page == .letters ? .arabicDiacritics : .letters
+            reloadKeyboardLayout()
+            return
+        }
+        guard keyboardLanguage == .english, page == .letters else { return }
+        shiftState.tapShift(at: CACurrentMediaTime())
+        reloadKeyboardLayout()
+    }
+
+    private func switchKeyboardLanguage() {
+        keyboardLanguage = keyboardLanguage.other
+        page = .letters
+        shiftState.reset()
+        playSelectionHaptic()
+        reloadKeyboardLayout()
+    }
+
+    private func reloadKeyboardLayout() {
+        let needsGlobe = needsInputModeSwitchKey
+        lastNeedsGlobe = needsGlobe
+        let shifted = keyboardLanguage == .english && page == .letters && shiftState.isUppercase
+        let layout = KeyboardLayoutProvider.layout(
+            language: keyboardLanguage,
+            page: page,
+            needsGlobe: needsGlobe,
+            shifted: shifted
+        )
+        keyboardView.render(layout: layout, shiftState: shiftState)
+    }
+
+    // MARK: Backspace repeat
+
+    private func setBackspacePressed(_ pressed: Bool) {
+        if pressed {
+            backspaceDeletedOnPress = false
+            dismissPanelForTextChange()
+            textDocumentProxy.deleteBackward()
+            backspaceDeletedOnPress = true
+            playKeyHaptic()
+            scheduleBackspaceDelay()
+        } else {
+            let shouldDeleteOnce = !backspaceDeletedOnPress
+            backspaceDeletedOnPress = false
+            stopBackspaceRepeat()
+            if shouldDeleteOnce {
+                // Accessibility activation can trigger touch-up without a
+                // touch-down; still honor the press exactly once.
+                dismissPanelForTextChange()
+                textDocumentProxy.deleteBackward()
+            }
+        }
+    }
+
+    private func scheduleBackspaceDelay() {
+        stopBackspaceRepeat()
+        // Block-based timers with weak captures: the run loop must not retain
+        // the controller, otherwise the extension could never be deallocated
+        // while a repeat timer is armed.
+        let timer = Timer(timeInterval: 0.45, repeats: false) { [weak self] _ in
+            self?.backspaceDelayFired()
+        }
+        backspaceDelayTimer = timer
+        RunLoop.main.add(timer, forMode: .common)
+    }
+
+    private func backspaceDelayFired() {
+        backspaceDelayTimer = nil
+        guard backspaceDeletedOnPress else { return }
+        let timer = Timer(timeInterval: 0.09, repeats: true) { [weak self] _ in
+            self?.backspaceRepeatFired()
+        }
+        backspaceRepeatTimer = timer
+        RunLoop.main.add(timer, forMode: .common)
+    }
+
+    private func backspaceRepeatFired() {
+        guard backspaceDeletedOnPress else {
+            stopBackspaceRepeat()
+            return
+        }
+        textDocumentProxy.deleteBackward()
+    }
+
+    private func stopBackspaceRepeat() {
+        backspaceDelayTimer?.invalidate()
+        backspaceDelayTimer = nil
+        backspaceRepeatTimer?.invalidate()
+        backspaceRepeatTimer = nil
+    }
+
+    // MARK: Translation panel
+
+    private func translationStateChanged(_ state: KeyboardTranslationController.State) {
+        let newPanelState: KeyboardPanelState
+        switch state {
+        case .idle:
+            newPanelState = .hidden
+        case .loading:
+            newPanelState = .loading
+        case .result(let result, let replaceableSource):
+            newPanelState = .result(
+                result,
+                replaceableSource: verifiedReplaceableSource(replaceableSource, for: result)
+            )
+        case .error(let message, let badge):
+            newPanelState = .error(message: message, badge: badge)
+        }
+        panelState = newPanelState
+        keyboardView.setPanelState(newPanelState)
+    }
+
+    private func verifiedReplaceableSource(_ candidate: String?, for result: TranslationResult) -> String? {
+        guard let candidate,
+              KeyboardTextExtractor.canReplaceSource(candidate),
+              candidate == result.sourceText,
+              let current = KeyboardTextExtractor.extractSource(
+                beforeContext: textDocumentProxy.documentContextBeforeInput
+              ),
+              current == candidate else {
+            return nil
+        }
+        return candidate
+    }
+
+    private var currentResult: (result: TranslationResult, replaceableSource: String?)? {
+        guard case .result(let result, let replaceableSource) = panelState else { return nil }
+        return (result, replaceableSource)
+    }
+
+    private func dismissPanelForTextChange() {
+        guard panelState != .hidden else { return }
+        translationController.cancel()
+    }
+
+    private func cancelTranslation() {
+        translationController.cancel()
+        playSelectionHaptic()
+    }
+
+    private func insertResult() {
+        guard let current = currentResult else { return }
+        textDocumentProxy.insertText(current.result.translatedText)
+        saveHistoryIfAllowed(current.result)
+        playActionHaptic()
+        translationController.cancel()
+    }
+
+    private func copyResult() {
+        guard let current = currentResult else { return }
+        guard hasFullAccess else {
+            translationController.showError(
+                message: "Copying needs Full Access. You can still tap Insert to add the translation to your text.",
+                badge: "FULL ACCESS NEEDED"
+            )
+            return
+        }
+        UIPasteboard.general.string = current.result.translatedText
+        saveHistoryIfAllowed(current.result)
+        keyboardView.panelView.showCopiedConfirmation()
+        playActionHaptic()
+    }
+
+    private func replaceWithResult() {
+        guard let current = currentResult, let source = current.replaceableSource else { return }
+        guard KeyboardTextExtractor.canReplaceSource(source),
+              source == current.result.sourceText,
+              let context = KeyboardTextExtractor.extractSource(
+                beforeContext: textDocumentProxy.documentContextBeforeInput
+              ),
+              context == source else {
+            translationController.showError(
+                message: "The text before the cursor changed, so Replace was cancelled. Nothing was changed. Tap Translate again to retry.",
+                badge: "UNAVAILABLE"
+            )
+            return
+        }
+
+        for _ in source {
+            textDocumentProxy.deleteBackward()
+        }
+        textDocumentProxy.insertText(current.result.translatedText)
+        playActionHaptic()
+        translationController.cancel()
+    }
+
+    private func saveHistoryIfAllowed(_ result: TranslationResult) {
+        let latest = preferences.settings
+        settings.historyEnabled = latest.historyEnabled
+        guard latest.historyEnabled, hasFullAccess else { return }
+        historyWriter.record(result: result)
+    }
+
+    // MARK: Clipboard suggestion (opt-in, activation-time only)
+
+    private func checkClipboardOnActivation() {
+        cancelClipboardCheck()
+        hideBanner()
+
+        guard settings.clipboardSuggestionsEnabled, hasFullAccess else { return }
+        guard UIPasteboard.general.hasStrings,
+              let clipboardText = UIPasteboard.general.string else {
+            return
+        }
+        let trimmed = TextUtilities.trimmed(clipboardText)
+        guard !trimmed.isEmpty else { return }
+
+        let fingerprint = LocalFingerprint.fingerprint(trimmed)
+        let target = targetLanguageID
+        let generation = clipboardCheckGeneration
+
+        clipboardCheckTask = Task { @MainActor [weak self] in
+            guard let self else { return }
+            let detection = await self.translationController.detectLanguage(for: trimmed)
+            guard !Task.isCancelled,
+                  self.isKeyboardVisible,
+                  self.clipboardCheckGeneration == generation,
+                  self.panelState == .hidden else {
+                return
+            }
+
+            let detectedID = detection?.languageID
+            let pairSupported: Bool = {
+                guard let detectedID,
+                      TranslationLanguage.phrasebookLanguageIDs.contains(detectedID),
+                      TranslationLanguage.phrasebookLanguageIDs.contains(target) else {
+                    return false
+                }
+                return detectedID != target
+            }()
+
+            let decision = ClipboardSuggestionPolicy().evaluate(
+                text: trimmed,
+                targetLanguageID: target,
+                detectedLanguageID: detectedID,
+                isPairSupported: pairSupported,
+                fingerprint: fingerprint,
+                lastHandledFingerprint: self.lastHandledClipboardFingerprint
+            )
+            switch decision {
+            case .suggest:
+                self.lastHandledClipboardFingerprint = fingerprint
+                self.pendingSuggestionText = trimmed
+                self.keyboardView.setBannerVisible(true)
+            case .ignore:
+                self.keyboardView.setBannerVisible(false)
+            }
+        }
+    }
+
+    private func cancelClipboardCheck() {
+        clipboardCheckGeneration += 1
+        clipboardCheckTask?.cancel()
+        clipboardCheckTask = nil
+    }
+
+    private func hideBanner() {
+        pendingSuggestionText = nil
+        keyboardView.setBannerVisible(false)
+    }
+
+    private func acceptClipboardSuggestion() {
+        guard let text = pendingSuggestionText, hasFullAccess else {
+            dismissClipboardSuggestion()
+            return
+        }
+        hideBanner()
+        playActionHaptic()
+        translationController.translateClipboard(text: text, targetLanguageID: targetLanguageID)
+    }
+
+    private func dismissClipboardSuggestion() {
+        hideBanner()
+        playSelectionHaptic()
+    }
+
+    // MARK: Haptics
+
+    private func prepareHapticsIfEnabled() {
+        guard settings.hapticsEnabled else { return }
+        keyHaptic.prepare()
+        actionHaptic.prepare()
+        selectionHaptic.prepare()
+    }
+
+    private func playKeyHaptic() {
+        guard settings.hapticsEnabled else { return }
+        keyHaptic.impactOccurred(intensity: 0.65)
+    }
+
+    private func playActionHaptic() {
+        guard settings.hapticsEnabled else { return }
+        actionHaptic.impactOccurred(intensity: 0.8)
+    }
+
+    private func playSelectionHaptic() {
+        guard settings.hapticsEnabled else { return }
+        selectionHaptic.selectionChanged()
+    }
+}
+
+// MARK: - History writer
+
+/// Lazily opens the shared library on a utility queue so neither the keyboard
+/// main thread nor translation results wait on disk I/O. Only Insert and Copy
+/// call this, and only when history is enabled and Full Access is allowed.
+private final class KeyboardHistoryWriter: @unchecked Sendable {
+    private let queue = DispatchQueue(label: "com.lingokey.keyboard.history", qos: .utility)
+    private var library: TranslationLibrary?
+
+    func record(result: TranslationResult) {
+        queue.async { [self] in
+            if library == nil {
+                library = TranslationLibrary(fileURL: AppStorageLocation.libraryFileURL())
+            }
+            library?.recordHistory(from: result, historyEnabled: true)
+        }
+    }
+}

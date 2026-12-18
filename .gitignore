@@ -1,0 +1,25 @@
+# Swift Package Manager
+.build/
+.swiftpm/
+Package.resolved
+
+# Xcode build products & local state
+DerivedData/
+build/
+*.xcarchive
+*.ipa
+*.xcresult
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+
+# macOS
+.DS_Store
+
+# Local secrets / signing material (never commit)
+*.p12
+*.cer
+*.mobileprovision
+*.provisionprofile
+.env
