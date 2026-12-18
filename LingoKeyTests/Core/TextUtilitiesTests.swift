@@ -199,6 +199,8 @@ final class TextUtilitiesTests: XCTestCase {
         XCTAssertEqual(KeyAlternates.alternates(for: "q", language: .english), [])
         XCTAssertEqual(KeyAlternates.alternates(for: "ا", language: .arabic), ["ا", "أ", "إ", "آ", "ٱ"])
         XCTAssertTrue(KeyAlternates.alternates(for: "و", language: .arabic).contains("ؤ"))
+        XCTAssertTrue(KeyAlternates.alternates(for: "ه", language: .arabic).isEmpty)
+        XCTAssertTrue(KeyAlternates.alternates(for: "ة", language: .arabic).isEmpty)
         XCTAssertEqual(TranslationLanguage.language(for: "en")?.flagAssetName, "flag_GB")
         XCTAssertEqual(TranslationLanguage.language(for: "ar")?.flagAssetName, "flag_IQ")
     }
