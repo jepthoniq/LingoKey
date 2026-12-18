@@ -11,7 +11,7 @@ The app interface is in Arabic (RTL).
 >
 > | Check | Result |
 > | --- | --- |
-> | GitHub Actions run [50281194163](https://github.com/jepthoniq/LingoKey/actions/runs/50281194163) (commit `8f7af9e`) | **All 3 jobs green**: core tests, iOS Simulator build + hosted tests, unsigned IPA |
+> | GitHub Actions run [50288025474](https://github.com/jepthoniq/LingoKey/actions/runs/50288025474) (commit `e5924c8`, after the Arabic UI) | **All 3 jobs green**: core tests, iOS Simulator build + hosted tests, unsigned IPA |
 > | Hosted iOS tests (run [50279824987](https://github.com/jepthoniq/LingoKey/actions/runs/50279824987)) | **94 test cases passed** (77 core + 17 iOS), `** TEST SUCCEEDED **` |
 > | Core unit tests (`swift test`, Linux Swift 6.4.2 via WSL) | **77 tests, 0 failures** |
 > | Swift syntax parse of all 50 project Swift files (Linux `swiftc -frontend -parse`) | **50 parsed, 0 failures** |
@@ -22,7 +22,7 @@ The app interface is in Arabic (RTL).
 >
 > **Still unverified (no physical device or signing identity):** real device installation, signed provisioning, App Groups on device, Apple Translation on a device, keyboard activation/Full Access/clipboard/haptics behavior, UI/accessibility/iPad/landscape review, and on-device performance.
 >
-> The Arabic UI localization was validated on Linux (parse + core tests); its Xcode build runs through the same GitHub Actions workflow.
+> The Arabic UI localization was validated on Linux (parse + core tests) and built/tested successfully in CI (run 50288025474).
 
 ---
 

@@ -16,7 +16,7 @@ This file separates **what was actually executed** (with dates, environment, and
 | Device archive + unsigned IPA | GitHub Actions `unsigned-ipa` job | **`** ARCHIVE SUCCEEDED **`**, artifact uploaded | 2026-12-18 |
 | Physical-device install/signing, Apple Translation on device, keyboard activation on device, UI/accessibility/iPad/landscape review, on-device performance | No device or signing identity available | **NOT VERIFIED** | — |
 
-> The Xcode build and hosted tests are verified in CI (runs [50279824987](https://github.com/jepthoniq/LingoKey/actions/runs/50279824987) and [50281194163](https://github.com/jepthoniq/LingoKey/actions/runs/50281194163)). Static checks and Linux core tests do not prove behavior on a physical device.
+> The Xcode build and hosted tests are verified in CI (runs [50288025474](https://github.com/jepthoniq/LingoKey/actions/runs/50288025474), [50281194163](https://github.com/jepthoniq/LingoKey/actions/runs/50281194163) and [50279824987](https://github.com/jepthoniq/LingoKey/actions/runs/50279824987)). Static checks and Linux core tests do not prove behavior on a physical device.
 
 ## 2. Test inventory
 

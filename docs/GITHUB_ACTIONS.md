@@ -29,11 +29,14 @@ Notes:
 
 | Run | Commit | Result |
 | --- | --- | --- |
-| [50279824987](https://github.com/jepthoniq/LingoKey/actions/runs/50279824987) | `5318071` | 3/3 jobs green; 94 hosted test cases passed (77 core + 17 iOS), `** TEST SUCCEEDED **`; archive succeeded |
+| [50288025474](https://github.com/jepthoniq/LingoKey/actions/runs/50288025474) | `e5924c8` | 3/3 jobs green after the Arabic UI localization |
 | [50281194163](https://github.com/jepthoniq/LingoKey/actions/runs/50281194163) | `8f7af9e` | 3/3 jobs green (core tests, Simulator build + hosted tests, unsigned IPA) |
+| [50279824987](https://github.com/jepthoniq/LingoKey/actions/runs/50279824987) | `5318071` | 3/3 jobs green; 94 hosted test cases passed (77 core + 17 iOS), `** TEST SUCCEEDED **`; archive succeeded |
 
-Earlier runs `50278020543` (cancelled while queued on `macos-15`) and `50279560526` (first real Xcode
-compile error in `KeyboardViewController.swift`, fixed in `5318071`) are kept in the Actions history.
+Earlier runs: `50278020543` (cancelled while queued on `macos-15`), `50279560526` (first real Xcode
+compile error in `KeyboardViewController.swift`, fixed in `5318071`), and `50285822329` (one iOS test
+asserted the old English Simulator message after the UI was localized; fixed in `e5924c8`). They are
+kept in the Actions history.
 
 ## Downloading the unsigned IPA
 
