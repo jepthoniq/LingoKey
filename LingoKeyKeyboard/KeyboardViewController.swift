@@ -1,38 +1,23 @@
 import UIKit
 
-private let keyboardClipboardSuggestionsKey = "lingokey.keyboard.clipboardSuggestions"
-
 /// Custom keyboard extension controller.
 ///
 /// Main-thread typing path: key taps only call `UITextDocumentProxy`, toggle
 /// cheap state, and (when a layout actually changes) rebuild the key rows.
-/// Translation, language detection, and phrasebook loading happen inside
-/// `TranslationManager` and its engines off the main thread. Nothing is
-/// translated, inserted, or read from the clipboard without an explicit user
-/// action, except the opt-in clipboard suggestion check on activation.
+/// Translation, language detection, and phrasebook/Google loading happen inside
+/// `TranslationManager` and its engines off the main thread. With Full Access,
+/// the clipboard is read once when the keyboard activates (and when iOS reports
+/// a pasteboard change) to show an automatic translation bubble.
 final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDelegate {
     private let keyboardView = KeyboardView()
     private let preferences = SharedPreferences.shared
     private let historyWriter = KeyboardHistoryWriter()
     private lazy var translationController: KeyboardTranslationController = {
-        let registry = EngineRegistry(engines: [OfflinePhrasebookEngine()])
+        let registry = EngineRegistry(engines: [GoogleTranslationEngine(), OfflinePhrasebookEngine()])
         let detector = NaturalLanguageDetector()
         let manager = TranslationManager(registry: registry, detector: detector)
         return KeyboardTranslationController(manager: manager)
     }()
-
-    /// Local clipboard-suggestion preference used only when the App Group is
-    /// unavailable (for example a free-account sideload with no App Groups).
-    /// The app's shared setting wins whenever the shared container exists.
-    private var localClipboardSuggestions = UserDefaults.standard.bool(
-        forKey: keyboardClipboardSuggestionsKey
-    )
-
-    private var clipboardSuggestionsEnabled: Bool {
-        AppStorageLocation.isUsingSharedContainer()
-            ? settings.clipboardSuggestionsEnabled
-            : localClipboardSuggestions
-    }
 
     private let keyHaptic = UIImpactFeedbackGenerator(style: .light)
     private let actionHaptic = UIImpactFeedbackGenerator(style: .medium)
@@ -51,20 +36,34 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
     private var lastNeedsGlobe: Bool?
     private var panelState: KeyboardPanelState = .hidden
 
-    private var pendingSuggestionText: String?
     private var lastHandledClipboardFingerprint: String?
     private var clipboardCheckTask: Task<Void, Never>?
     private var clipboardCheckGeneration = 0
     private var isKeyboardVisible = false
+    /// True while a clipboard translation should be displayed in the banner
+    /// bubble instead of the result panel.
+    private var clipboardResultInBubble = false
 
     /// When the user taps Translate, the successful result replaces the source
-    /// text immediately; the panel then offers Undo.
+    /// text immediately and no extra result interface is shown.
     private var pendingAutoReplace = false
-    private var lastReplacement: (source: String, translated: String)?
 
     private var backspaceDelayTimer: Timer?
     private var backspaceRepeatTimer: Timer?
     private var backspaceDeletedOnPress = false
+
+    private var availableLanguageIDs: [String] {
+        hasFullAccess
+            ? TranslationLanguage.catalog.map(\.id)
+            : TranslationLanguage.phrasebookLanguageIDs
+    }
+
+    private var preferredTranslationEngineID: String? {
+        // With Full Access the registry can pick Google for normal pairs and
+        // fall back to the phrasebook for ar-IQ. Without it there is no network,
+        // so the phrasebook is forced.
+        hasFullAccess ? nil : OfflinePhrasebookEngine.engineID
+    }
 
     // MARK: Lifecycle
 
@@ -76,9 +75,6 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         super.viewDidLoad()
 
         keyboardView.toolbarView.delegate = self
-        keyboardView.toolbarView.onClipboardLongPress = { [weak self] in
-            self?.showClipboardOptions()
-        }
         keyboardView.onKeyTap = { [weak self] spec, button in
             self?.handleKeyTap(spec, button: button)
         }
@@ -92,9 +88,6 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
             self?.updateHeightConstraint()
         }
 
-        keyboardView.bannerView.onTranslate = { [weak self] in
-            self?.acceptClipboardSuggestion()
-        }
         keyboardView.bannerView.onDismiss = { [weak self] in
             self?.dismissClipboardSuggestion()
         }
@@ -104,7 +97,6 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         keyboardView.panelView.onReplace = { [weak self] in self?.replaceWithResult() }
         keyboardView.panelView.onDismiss = { [weak self] in self?.cancelTranslation() }
         keyboardView.panelView.onCancel = { [weak self] in self?.cancelTranslation() }
-        keyboardView.panelView.onUndo = { [weak self] in self?.undoReplacement() }
 
         translationController.onStateChange = { [weak self] state in
             self?.translationStateChanged(state)
@@ -145,7 +137,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         isKeyboardVisible = false
         NotificationCenter.default.removeObserver(self, name: UIPasteboard.changedNotification, object: nil)
         cancelClipboardCheck()
-        pendingSuggestionText = nil
+        clipboardResultInBubble = false
         keyboardView.setBannerVisible(false)
         stopBackspaceRepeat()
         translationController.cancel()
@@ -172,14 +164,14 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
     }
 
     private func initializeLanguagePairFromSettings() {
-        let allowed = TranslationLanguage.phrasebookLanguageIDs
+        let allowed = availableLanguageIDs
         var target = allowed.contains(settings.targetLanguageID) ? settings.targetLanguageID : "ar"
         var source: String
 
         if settings.autoDetectSource {
             // The compact keyboard toolbar has no auto-detect option. Pick the
-            // opposite phrasebook language so the first tap does something
-            // useful; the user can change either side explicitly.
+            // opposite language so the first tap does something useful; the
+            // user can change either side explicitly.
             source = target == "en" ? "ar" : "en"
         } else {
             source = allowed.contains(settings.sourceLanguageID) ? settings.sourceLanguageID : "en"
@@ -201,7 +193,11 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
     }
 
     private func refreshToolbar() {
-        keyboardView.toolbarView.update(sourceID: sourceLanguageID, targetID: targetLanguageID)
+        keyboardView.toolbarView.update(
+            sourceID: sourceLanguageID,
+            targetID: targetLanguageID,
+            availableLanguageIDs: availableLanguageIDs
+        )
     }
 
     private func updateHeightConstraint() {
@@ -221,7 +217,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
     // MARK: KeyboardToolbarViewDelegate
 
     func toolbarDidSelectSource(_ languageID: String) {
-        guard TranslationLanguage.phrasebookLanguageIDs.contains(languageID) else { return }
+        guard availableLanguageIDs.contains(languageID) else { return }
         if languageID == targetLanguageID {
             targetLanguageID = sourceLanguageID
         }
@@ -230,7 +226,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
     }
 
     func toolbarDidSelectTarget(_ languageID: String) {
-        guard TranslationLanguage.phrasebookLanguageIDs.contains(languageID) else { return }
+        guard availableLanguageIDs.contains(languageID) else { return }
         if languageID == sourceLanguageID {
             sourceLanguageID = targetLanguageID
         }
@@ -270,33 +266,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         translationController.translateTyped(
             text: source,
             sourceLanguageID: sourceLanguageID,
-            targetLanguageID: targetLanguageID
+            targetLanguageID: targetLanguageID,
+            preferredEngineID: preferredTranslationEngineID
         )
-    }
-
-    func toolbarDidTapClipboard() {
-        pendingAutoReplace = false
-        cancelClipboardCheck()
-        hideBanner()
-        playActionHaptic()
-
-        guard hasFullAccess else {
-            translationController.showError(
-                message: "الوصول إلى الحافظة غير متاح. فعّل «السماح بالوصول الكامل» لـ LingoKey من الإعدادات لقراءة الحافظة، أو اكتب نصًا واضغط «ترجمة».",
-                badge: "الوصول الكامل مطلوب"
-            )
-            return
-        }
-        guard UIPasteboard.general.hasStrings,
-              let clipboardText = UIPasteboard.general.string,
-              !clipboardText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
-            translationController.showError(
-                message: "لا تحتوي الحافظة على نص لترجمته.",
-                badge: "غير متاح"
-            )
-            return
-        }
-        translationController.translateClipboard(text: clipboardText, targetLanguageID: targetLanguageID)
     }
 
     func toolbarDidTapDismiss() {
@@ -478,11 +450,34 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
     // MARK: Translation panel
 
     private func translationStateChanged(_ state: KeyboardTranslationController.State) {
+        if clipboardResultInBubble {
+            switch state {
+            case .loading:
+                panelState = .hidden
+                keyboardView.setPanelState(.hidden)
+                return
+            case .result(let result, _):
+                clipboardResultInBubble = false
+                showClipboardBubble(
+                    text: result.translatedText,
+                    footer: "\(languageName(result.sourceLanguageID)) ← \(languageName(result.targetLanguageID)) · \(result.engineName)"
+                )
+                translationController.cancel()
+                return
+            case .error(let message, _):
+                clipboardResultInBubble = false
+                showClipboardBubble(text: message, footer: "تعذّرت الترجمة", isError: true)
+                translationController.cancel()
+                return
+            case .idle:
+                clipboardResultInBubble = false
+            }
+        }
+
         let newPanelState: KeyboardPanelState
         switch state {
         case .idle:
             pendingAutoReplace = false
-            lastReplacement = nil
             newPanelState = .hidden
         case .loading:
             newPanelState = .loading
@@ -495,20 +490,26 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
                 )
                 : nil
             pendingAutoReplace = false
-            if let source = autoReplaceSource, autoReplace(result: result, source: source) {
-                newPanelState = .replaced(result)
-            } else {
-                newPanelState = .result(
-                    result,
-                    replaceableSource: verifiedReplaceableSource(replaceableSource, for: result)
-                )
+            if let source = autoReplaceSource {
+                autoReplace(result: result, source: source)
             }
+            // No extra result interface: the text itself was replaced.
+            newPanelState = .hidden
         case .error(let message, let badge):
             pendingAutoReplace = false
             newPanelState = .error(message: message, badge: badge)
         }
         panelState = newPanelState
         keyboardView.setPanelState(newPanelState)
+    }
+
+    private func languageName(_ languageID: String) -> String {
+        TranslationLanguage.language(for: languageID)?.arabicName ?? languageID
+    }
+
+    private func showClipboardBubble(text: String, footer: String, isError: Bool = false) {
+        keyboardView.bannerView.configure(text: text, footer: footer, isError: isError)
+        keyboardView.setBannerVisible(true)
     }
 
     private func verifiedReplaceableSource(
@@ -545,40 +546,13 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         }
         textDocumentProxy.insertText(result.translatedText)
         saveHistoryIfAllowed(result)
-        lastReplacement = (source: source, translated: result.translatedText)
         playActionHaptic()
         return true
     }
 
-    private func undoReplacement() {
-        guard let last = lastReplacement,
-              let context = textDocumentProxy.documentContextBeforeInput,
-              let deleteCount = KeyboardTextExtractor.replacementDeleteCount(
-                beforeContext: context,
-                source: last.translated
-              ) else {
-            lastReplacement = nil
-            translationController.cancel()
-            return
-        }
-        for _ in 0..<deleteCount {
-            textDocumentProxy.deleteBackward()
-        }
-        textDocumentProxy.insertText(last.source)
-        lastReplacement = nil
-        playSelectionHaptic()
-        translationController.cancel()
-    }
-
     private var currentResult: (result: TranslationResult, replaceableSource: String?)? {
-        switch panelState {
-        case .result(let result, let replaceableSource):
-            return (result, replaceableSource)
-        case .replaced(let result):
-            return (result, nil)
-        default:
-            return nil
-        }
+        guard case .result(let result, let replaceableSource) = panelState else { return nil }
+        return (result, replaceableSource)
     }
 
     private func dismissPanelForTextChange() {
@@ -611,16 +585,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
             return
         }
         UIPasteboard.general.string = current.result.translatedText
-        if !isShowingReplacedResult {
-            saveHistoryIfAllowed(current.result)
-        }
+        saveHistoryIfAllowed(current.result)
         keyboardView.panelView.showCopiedConfirmation()
         playActionHaptic()
-    }
-
-    private var isShowingReplacedResult: Bool {
-        if case .replaced = panelState { return true }
-        return false
     }
 
     private func replaceWithResult() {
@@ -653,45 +620,13 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         historyWriter.record(result: result)
     }
 
-    // MARK: Clipboard suggestion (opt-in, activation-time only)
+    // MARK: Clipboard translation (automatic, activation-time only)
 
-    private func showClipboardOptions() {
-        playSelectionHaptic()
-        let usesSharedSettings = AppStorageLocation.isUsingSharedContainer()
-        let enabled = clipboardSuggestionsEnabled
-        let message: String
-        if usesSharedSettings {
-            message = enabled
-                ? "اقتراحات الحافظة مفعّلة. يمكنك إيقافها من تطبيق LingoKey."
-                : "اقتراحات الحافظة متوقفة. يمكنك تفعيلها من تطبيق LingoKey."
-        } else {
-            message = enabled
-                ? "اقتراح ترجمة النص المنسوخ مفعّل. سيظهر الاقتراح عند تفعيل لوحة المفاتيح إذا كانت الحافظة تحتوي نصًا جديدًا."
-                : "اقتراح ترجمة النص المنسوخ متوقف. فعّله ليظهر اقتراح عند تفعيل لوحة المفاتيح إذا كانت الحافظة تحتوي نصًا جديدًا."
-        }
-        let alert = UIAlertController(title: "الحافظة", message: message, preferredStyle: .alert)
-        if !usesSharedSettings {
-            alert.addAction(UIAlertAction(title: enabled ? "إيقاف الاقتراح" : "تشغيل الاقتراح", style: .default) { [weak self] _ in
-                guard let self else { return }
-                self.localClipboardSuggestions = !enabled
-                UserDefaults.standard.set(self.localClipboardSuggestions, forKey: keyboardClipboardSuggestionsKey)
-                if self.localClipboardSuggestions {
-                    self.updateClipboardObservation()
-                    self.checkClipboardOnActivation()
-                } else {
-                    self.updateClipboardObservation()
-                    self.hideBanner()
-                }
-            })
-        }
-        alert.addAction(UIAlertAction(title: "إغلاق", style: .cancel))
-        present(alert, animated: true)
-    }
-
-    private func checkClipboardOnActivation() {        cancelClipboardCheck()
+    private func checkClipboardOnActivation() {
+        cancelClipboardCheck()
         hideBanner()
 
-        guard clipboardSuggestionsEnabled, hasFullAccess else { return }
+        guard hasFullAccess else { return }
         guard UIPasteboard.general.hasStrings,
               let clipboardText = UIPasteboard.general.string else {
             return
@@ -716,8 +651,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
             let detectedID = detection?.languageID
             let pairSupported: Bool = {
                 guard let detectedID,
-                      TranslationLanguage.phrasebookLanguageIDs.contains(detectedID),
-                      TranslationLanguage.phrasebookLanguageIDs.contains(target) else {
+                      TranslationLanguage.language(for: detectedID) != nil,
+                      TranslationLanguage.language(for: target) != nil else {
                     return false
                 }
                 return detectedID != target
@@ -734,8 +669,12 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
             switch decision {
             case .suggest:
                 self.lastHandledClipboardFingerprint = fingerprint
-                self.pendingSuggestionText = trimmed
-                self.keyboardView.setBannerVisible(true)
+                self.clipboardResultInBubble = true
+                self.translationController.translateClipboard(
+                    text: trimmed,
+                    targetLanguageID: target,
+                    preferredEngineID: self.preferredTranslationEngineID
+                )
             case .ignore:
                 self.keyboardView.setBannerVisible(false)
             }
@@ -748,12 +687,12 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         clipboardCheckTask = nil
     }
 
-    /// Registers for pasteboard changes only while the keyboard is visible and
-    /// the user opted in with Full Access. iOS does not guarantee cross-process
-    /// pasteboard notifications, so activation still performs a fresh check.
+    /// Registers for pasteboard changes while the keyboard is visible. iOS does
+    /// not guarantee cross-process pasteboard notifications, so activation
+    /// still performs a fresh check.
     private func updateClipboardObservation() {
         NotificationCenter.default.removeObserver(self, name: UIPasteboard.changedNotification, object: nil)
-        guard clipboardSuggestionsEnabled, hasFullAccess else { return }
+        guard hasFullAccess else { return }
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(clipboardDidChange),
@@ -768,19 +707,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
     }
 
     private func hideBanner() {
-        pendingSuggestionText = nil
+        clipboardResultInBubble = false
         keyboardView.setBannerVisible(false)
-    }
-
-    private func acceptClipboardSuggestion() {
-        pendingAutoReplace = false
-        guard let text = pendingSuggestionText, hasFullAccess else {
-            dismissClipboardSuggestion()
-            return
-        }
-        hideBanner()
-        playActionHaptic()
-        translationController.translateClipboard(text: text, targetLanguageID: targetLanguageID)
     }
 
     private func dismissClipboardSuggestion() {

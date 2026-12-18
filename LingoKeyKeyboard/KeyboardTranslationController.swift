@@ -43,7 +43,12 @@ final class KeyboardTranslationController {
     /// Translates text before the cursor with the user-selected phrasebook
     /// source and target languages. The request carries the exact source text
     /// so the caller can verify it before offering Replace.
-    func translateTyped(text: String, sourceLanguageID: String, targetLanguageID: String) {
+    func translateTyped(
+        text: String,
+        sourceLanguageID: String,
+        targetLanguageID: String,
+        preferredEngineID: String?
+    ) {
         // The source is passed through even when it is long: the host decides
         // whether to offer the manual Replace button (120-character limit) or
         // the automatic replace-with-undo flow.
@@ -55,7 +60,7 @@ final class KeyboardTranslationController {
                 sourceLanguageID: sourceLanguageID,
                 targetLanguageID: targetLanguageID,
                 style: .natural,
-                preferredEngineID: OfflinePhrasebookEngine.engineID
+                preferredEngineID: preferredEngineID
             )
             do {
                 let result = try await self.manager.translate(request)
@@ -72,7 +77,7 @@ final class KeyboardTranslationController {
     /// Translates clipboard text after detecting its language. Arabic-script
     /// text is tried first as Modern Standard Arabic and, only if that exact
     /// phrase is missing, as experimental Iraqi Arabic. Nothing is inserted.
-    func translateClipboard(text: String, targetLanguageID: String) {
+    func translateClipboard(text: String, targetLanguageID: String, preferredEngineID: String?) {
         let trimmed = TextUtilities.trimmed(text)
         guard !trimmed.isEmpty else {
             cancelActiveWork()
@@ -149,7 +154,7 @@ final class KeyboardTranslationController {
                     sourceLanguageID: candidate,
                     targetLanguageID: targetLanguageID,
                     style: .natural,
-                    preferredEngineID: OfflinePhrasebookEngine.engineID
+                    preferredEngineID: preferredEngineID
                 )
                 do {
                     let result = try await self.manager.translate(request)

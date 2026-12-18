@@ -23,6 +23,10 @@
 			isa = PBXBuildFile;
 			fileRef = E89BCD5FFCB7D8037DEA6859 /* TranslationModels.swift */;
 		};
+		117E07A260EDC0EF28EC3646 /* GoogleTranslationEngine.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = 2877DB841FD33E998BBF008F /* GoogleTranslationEngine.swift */;
+		};
 		127D75C60E2179945D40DCF8 /* RootView.swift in Sources */ = {
 			isa = PBXBuildFile;
 			fileRef = 72AC3A7CC46FBC4DF91FDBEA /* RootView.swift */;
@@ -288,6 +292,10 @@
 			isa = PBXBuildFile;
 			fileRef = 2643332F04CDA154690497B0 /* TranslationLanguage.swift */;
 		};
+		F48D29E272333391A2C59D99 /* GoogleTranslationEngineTests.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = 097EA01ADAC915732DCC59D0 /* GoogleTranslationEngineTests.swift */;
+		};
 		F67C3AF5C443A3CDB6448C39 /* LanguagesView.swift in Sources */ = {
 			isa = PBXBuildFile;
 			fileRef = 0DE75C82519A28F90C574B28 /* LanguagesView.swift */;
@@ -303,6 +311,10 @@
 		FCB8741F2AA1152CFFC4E612 /* ClipboardSuggestionBannerView.swift in Sources */ = {
 			isa = PBXBuildFile;
 			fileRef = C78249FCA0C7769CED120CA1 /* ClipboardSuggestionBannerView.swift */;
+		};
+		FF353BDFCBE1B4BDBB0D2E9B /* GoogleTranslationEngine.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = 2877DB841FD33E998BBF008F /* GoogleTranslationEngine.swift */;
 		};
 /* End PBXBuildFile section */
 
@@ -338,6 +350,12 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		097EA01ADAC915732DCC59D0 /* GoogleTranslationEngineTests.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = GoogleTranslationEngineTests.swift;
+			sourceTree = "<group>";
+		};
 		0C67063839B3DC810F957D02 /* SystemTranslationEngine.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -372,6 +390,12 @@
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = NaturalLanguageDetector.swift;
+			sourceTree = "<group>";
+		};
+		2877DB841FD33E998BBF008F /* GoogleTranslationEngine.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = GoogleTranslationEngine.swift;
 			sourceTree = "<group>";
 		};
 		2898EE4B6B0E57B7B2E42C27 /* TranslationLibrary.swift */ = {
@@ -832,6 +856,7 @@
 			isa = PBXGroup;
 			children = (
 				DA716C7EA04F9E08940CDE8F /* EngineRegistryTests.swift */,
+				097EA01ADAC915732DCC59D0 /* GoogleTranslationEngineTests.swift */,
 				7A0E11F063A63AC4F5389151 /* ModelManagerTests.swift */,
 				43B0F0347F303D84FA040EA9 /* PhrasebookEngineTests.swift */,
 				F690DDA2EE1420C20BC5740C /* TestSupport.swift */,
@@ -870,6 +895,7 @@
 			isa = PBXGroup;
 			children = (
 				DC2A57DB15DFF0A66269DB2C /* EngineRegistry.swift */,
+				2877DB841FD33E998BBF008F /* GoogleTranslationEngine.swift */,
 				367E5D5667F35A28F7FBDDF0 /* HeuristicLanguageDetector.swift */,
 				D6A292575AC4578B001F89D7 /* PhrasebookEngine.swift */,
 				DD97334CA4D12E2C8DDA8F2C /* TranslationEngine.swift */,
@@ -1074,6 +1100,7 @@
 				4F14F1DBDA2620F5441593E4 /* ModelManager.swift in Sources */,
 				2AE9B4E5197B76572F0275D1 /* TranslationLibrary.swift in Sources */,
 				CA8BAB481CACBF5790772A2D /* EngineRegistry.swift in Sources */,
+				117E07A260EDC0EF28EC3646 /* GoogleTranslationEngine.swift in Sources */,
 				6EFE48982883ED82C6A0B0AD /* HeuristicLanguageDetector.swift in Sources */,
 				76B6438BA5EBBE69E9EC1005 /* PhrasebookEngine.swift in Sources */,
 				86744705C5F0434C600D6949 /* TranslationEngine.swift in Sources */,
@@ -1108,6 +1135,7 @@
 				6EEBBF21B531F53C3E8E0188 /* ModelManager.swift in Sources */,
 				CBF18150A88E3DF898345716 /* TranslationLibrary.swift in Sources */,
 				C004ADE8B8D0B75677BFC10E /* EngineRegistry.swift in Sources */,
+				FF353BDFCBE1B4BDBB0D2E9B /* GoogleTranslationEngine.swift in Sources */,
 				E05CDDD35493EE2AFBFE7E31 /* HeuristicLanguageDetector.swift in Sources */,
 				2448414F1A01EF1E4E0E9D1D /* PhrasebookEngine.swift in Sources */,
 				68419A4A0A34BED25F32EAC0 /* TranslationEngine.swift in Sources */,
@@ -1126,6 +1154,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C243DF68327D39560AE0FE96 /* EngineRegistryTests.swift in Sources */,
+				F48D29E272333391A2C59D99 /* GoogleTranslationEngineTests.swift in Sources */,
 				289722737AE677E90DEECC34 /* ModelManagerTests.swift in Sources */,
 				AFF8DA70D9B59273DC3A0BB5 /* PhrasebookEngineTests.swift in Sources */,
 				7E0D3DF96183CDC1915BAC10 /* TestSupport.swift in Sources */,

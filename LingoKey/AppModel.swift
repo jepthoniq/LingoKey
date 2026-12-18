@@ -10,6 +10,7 @@ import Translation
 final class AppModel: ObservableObject {
     let preferences: SharedPreferences
     let systemEngine: SystemTranslationEngine
+    let googleEngine: GoogleTranslationEngine
     let phrasebookEngine: OfflinePhrasebookEngine
     let registry: EngineRegistry
     let detector: NaturalLanguageDetector
@@ -31,10 +32,14 @@ final class AppModel: ObservableObject {
         self.settings = preferences.settings
 
         let systemEngine = SystemTranslationEngine()
+        let googleEngine = GoogleTranslationEngine()
         let phrasebookEngine = OfflinePhrasebookEngine()
         self.systemEngine = systemEngine
+        self.googleEngine = googleEngine
         self.phrasebookEngine = phrasebookEngine
-        let registry = EngineRegistry(engines: [systemEngine, phrasebookEngine])
+        // Google is listed first so it wins ties against Apple Translation;
+        // the phrasebook remains the offline fallback.
+        let registry = EngineRegistry(engines: [googleEngine, systemEngine, phrasebookEngine])
         self.registry = registry
         let detector = NaturalLanguageDetector()
         self.detector = detector

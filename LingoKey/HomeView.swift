@@ -63,7 +63,7 @@ struct HomeView: View {
     private var engineSummary: some View {
         let headline = headlineRoute
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: headline?.kind == .system ? "sparkles" : "book.closed.fill")
+            Image(systemName: headline?.kind == .system ? "sparkles" : (headline?.kind == .webService ? "globe" : "book.closed.fill"))
                 .font(.title3)
                 .foregroundStyle(Brand.accent)
                 .frame(width: 30, height: 30)
@@ -112,7 +112,16 @@ struct HomeView: View {
     private func availabilityText(for route: EngineRoute) -> String {
         switch route.availability {
         case .ready:
-            return route.kind == .system ? "الزوج مثبّت وجاهز على هذا الجهاز." : "كتاب العبارات دون اتصال جاهز."
+            switch route.kind {
+            case .system:
+                return "الزوج مثبّت وجاهز على هذا الجهاز."
+            case .webService:
+                return "ترجمة Google جاهزة (تحتاج اتصالًا بالشبكة)."
+            case .phrasebook:
+                return "كتاب العبارات دون اتصال جاهز."
+            case .neuralModel:
+                return "حزمة النموذج جاهزة."
+            }
         case .needsDownload(let reason):
             return reason
         case .unavailable(let reason):

@@ -173,6 +173,8 @@ private struct EngineStatusCard: View {
             return "إطار النظام"
         case .phrasebook:
             return "كتاب عبارات مضمّن"
+        case .webService:
+            return "خدمة ترجمة عبر الشبكة"
         case .neuralModel:
             return "حزمة نموذج عصبي"
         }

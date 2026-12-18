@@ -19,6 +19,7 @@ public enum TranslationStyle: String, Codable, CaseIterable, Identifiable, Senda
 public enum EngineKind: String, Codable, Sendable {
     case system
     case phrasebook
+    case webService
     case neuralModel
 }
 

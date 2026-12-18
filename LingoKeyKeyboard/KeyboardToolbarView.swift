@@ -5,28 +5,24 @@ protocol KeyboardToolbarViewDelegate: AnyObject {
     func toolbarDidSelectTarget(_ languageID: String)
     func toolbarDidTapSwap()
     func toolbarDidTapTranslate()
-    func toolbarDidTapClipboard()
     func toolbarDidTapDismiss()
 }
 
 /// Compact toolbar shown above the keyboard: source/target phrasebook menus,
-/// swap, Translate, explicit clipboard translate, and dismiss.
+/// swap, Translate, and dismiss.
 final class KeyboardToolbarView: UIView {
     weak var delegate: KeyboardToolbarViewDelegate?
-    /// Long-press on the clipboard button: lets the user manage clipboard
-    /// suggestions when the app's shared settings are unavailable.
-    var onClipboardLongPress: (() -> Void)?
 
     private let stack = UIStackView()
     private let sourceButton = UIButton(type: .system)
     private let targetButton = UIButton(type: .system)
     private let swapButton = UIButton(type: .system)
     private let translateButton = UIButton(type: .system)
-    private let clipboardButton = UIButton(type: .system)
     private let dismissButton = UIButton(type: .system)
 
     private var sourceID = "en"
     private var targetID = "ar"
+    private var availableLanguageIDs: [String] = TranslationLanguage.phrasebookLanguageIDs
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -38,9 +34,14 @@ final class KeyboardToolbarView: UIView {
         fatalError("KeyboardToolbarView is created in code")
     }
 
-    func update(sourceID: String, targetID: String) {
+    func update(
+        sourceID: String,
+        targetID: String,
+        availableLanguageIDs: [String] = TranslationLanguage.phrasebookLanguageIDs
+    ) {
         self.sourceID = sourceID
         self.targetID = targetID
+        self.availableLanguageIDs = availableLanguageIDs
 
         sourceButton.configuration = makeConfiguration(
             title: shortCode(sourceID),
@@ -66,8 +67,8 @@ final class KeyboardToolbarView: UIView {
         targetButton.menu = makeLanguageMenu(selectedID: targetID, title: "الترجمة إلى", isSource: false)
         sourceButton.accessibilityLabel = "لغة المصدر: \(longTitle(sourceID))"
         targetButton.accessibilityLabel = "لغة الهدف: \(longTitle(targetID))"
-        sourceButton.accessibilityHint = "يعرض لغات المصدر في كتاب العبارات"
-        targetButton.accessibilityHint = "يعرض لغات الهدف في كتاب العبارات"
+        sourceButton.accessibilityHint = "يعرض لغات المصدر المتاحة"
+        targetButton.accessibilityHint = "يعرض لغات الهدف المتاحة"
     }
 
     // MARK: Setup
@@ -114,16 +115,6 @@ final class KeyboardToolbarView: UIView {
         translateButton.accessibilityLabel = "ترجمة"
         translateButton.accessibilityHint = "يترجم النص قبل المؤشر بكتاب العبارات دون اتصال، أو يترجم نص الحافظة المحدد"
 
-        clipboardButton.configuration = makeConfiguration(
-            title: nil,
-            systemImage: "doc.on.clipboard",
-            background: KeyboardTheme.specialKeyBackground,
-            foreground: KeyboardTheme.keyText,
-            font: UIFont.systemFont(ofSize: 13, weight: .semibold)
-        )
-        clipboardButton.accessibilityLabel = "ترجمة النص المنسوخ"
-        clipboardButton.accessibilityHint = "يقرأ الحافظة مرة واحدة ويترجمها بكتاب العبارات دون اتصال"
-
         dismissButton.configuration = makeConfiguration(
             title: nil,
             systemImage: "chevron.down",
@@ -133,13 +124,13 @@ final class KeyboardToolbarView: UIView {
         )
         dismissButton.accessibilityLabel = "إخفاء لوحة المفاتيح"
 
-        let buttons = [sourceButton, swapButton, targetButton, translateButton, clipboardButton, dismissButton]
+        let buttons = [sourceButton, swapButton, targetButton, translateButton, dismissButton]
         for button in buttons {
             button.translatesAutoresizingMaskIntoConstraints = false
             stack.addArrangedSubview(button)
         }
 
-        for button in [sourceButton, swapButton, targetButton, clipboardButton, dismissButton] {
+        for button in [sourceButton, swapButton, targetButton, dismissButton] {
             button.setContentHuggingPriority(.required, for: .horizontal)
             button.setContentCompressionResistancePriority(.required, for: .horizontal)
         }
@@ -148,10 +139,6 @@ final class KeyboardToolbarView: UIView {
 
         swapButton.addTarget(self, action: #selector(swapTapped), for: .touchUpInside)
         translateButton.addTarget(self, action: #selector(translateTapped), for: .touchUpInside)
-        clipboardButton.addTarget(self, action: #selector(clipboardTapped), for: .touchUpInside)
-        clipboardButton.addGestureRecognizer(
-            UILongPressGestureRecognizer(target: self, action: #selector(clipboardLongPressed(_:)))
-        )
         dismissButton.addTarget(self, action: #selector(dismissTapped), for: .touchUpInside)
 
         update(sourceID: sourceID, targetID: targetID)
@@ -195,7 +182,7 @@ final class KeyboardToolbarView: UIView {
     // MARK: Menus
 
     private func makeLanguageMenu(selectedID: String, title: String, isSource: Bool) -> UIMenu {
-        let actions = TranslationLanguage.phrasebookLanguageIDs.map { languageID -> UIAction in
+        let actions = availableLanguageIDs.map { languageID -> UIAction in
             let state: UIMenuElement.State = languageID == selectedID ? .on : .off
             return UIAction(title: longTitle(languageID), state: state) { [weak self] _ in
                 guard let self else { return }
@@ -214,17 +201,12 @@ final class KeyboardToolbarView: UIView {
         case "en": return "EN"
         case "ar": return "AR"
         case "ar-IQ": return "IQ"
-        default: return languageID.uppercased()
+        default: return String(languageID.prefix(2)).uppercased()
         }
     }
 
     private func longTitle(_ languageID: String) -> String {
-        switch languageID {
-        case "en": return "الإنجليزية"
-        case "ar": return "العربية — الفصحى"
-        case "ar-IQ": return "العربية العراقية — تجريبية"
-        default: return languageID
-        }
+        TranslationLanguage.language(for: languageID)?.arabicName ?? languageID
     }
 
     // MARK: Actions
@@ -235,15 +217,6 @@ final class KeyboardToolbarView: UIView {
 
     @objc private func translateTapped() {
         delegate?.toolbarDidTapTranslate()
-    }
-
-    @objc private func clipboardTapped() {
-        delegate?.toolbarDidTapClipboard()
-    }
-
-    @objc private func clipboardLongPressed(_ recognizer: UILongPressGestureRecognizer) {
-        guard recognizer.state == .began else { return }
-        onClipboardLongPress?()
     }
 
     @objc private func dismissTapped() {

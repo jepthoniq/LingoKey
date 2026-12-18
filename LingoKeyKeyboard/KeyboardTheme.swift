@@ -120,7 +120,7 @@ enum KeyboardTheme {
 /// suggestion banner or the translation panel is visible.
 enum KeyboardMetrics {
     static let toolbarHeight: CGFloat = 40
-    static let bannerHeight: CGFloat = 34
+    static let bannerHeight: CGFloat = 52
     static let panelHeight: CGFloat = 112
     static let rowSpacing: CGFloat = 6
     static let keySpacing: CGFloat = 5
