@@ -7,9 +7,9 @@ This file separates **what was actually executed** (with dates, environment, and
 | Layer | How verified | Result | Date |
 | --- | --- | --- | --- |
 | SwiftPM core package + core tests (`Shared/Core`, `LingoKeyTests/Core`) | `swift test` on Linux x86_64 (WSL2 Ubuntu 26.04, Swift 6.4.2) | **82 tests, 0 failures** | 2026-12-18 |
-| Syntax of all Swift files (project + benchmark) | `swiftc -frontend -parse -swift-version 5` per file | **54/54 parsed, 0 failures** (syntax only) | 2026-12-18 |
+| Syntax of all Swift files (project + benchmark) | `swiftc -frontend -parse -swift-version 5` per file | **55/55 parsed, 0 failures** (syntax only) | 2026-12-18 |
 | Core benchmark | `swift build -c release --product LingoKeyBench` + run binary | Build complete; results in [PERFORMANCE.md](PERFORMANCE.md) | 2026-12-18 |
-| Xcode project structure | `python Scripts/validate_project.py` | **727 checks passed** across 181 reachable objects | 2026-12-18 |
+| Xcode project structure | `python Scripts/validate_project.py` | **734 checks passed** across 181 reachable objects | 2026-12-18 |
 | Workflow YAML + shell syntax + docs links | Temp Python/PyYAML helper + WSL `bash -n` | **90 checks passed** | 2026-12-18 |
 | App target, keyboard extension target, iOS-only code | GitHub Actions `ios` job: Xcode 27.1 Simulator build | **Build succeeded** | 2026-12-18 |
 | iOS tests (17 XCTest methods, hosted) | GitHub Actions `ios` job: `xcodebuild test` | **99 test cases passed** (82 core + 17 iOS), `** TEST SUCCEEDED **` | 2026-12-18 |
@@ -80,10 +80,10 @@ Choose a simulator that exists in your Xcode (`xcrun simctl list devices availab
 swiftc -frontend -parse -swift-version 5 <file.swift>
 ```
 
-Run over every Swift file under `LingoKey/`, `LingoKeyKeyboard/`, `LingoKeyTests/`, `Shared/`, and `Benchmarks/` (54 files):
+Run over every Swift file under `LingoKey/`, `LingoKeyKeyboard/`, `LingoKeyTests/`, `Shared/`, and `Benchmarks/` (55 files):
 
 ```
-PARSED=54 FAILED=0
+PARSED=55 FAILED=0
 ```
 
 What this proves: no syntax errors. What it does **not** prove: type correctness, availability of Apple-only APIs, protocol conformance, concurrency diagnostics, or linking. It was also run on all iOS-only Swift files.
@@ -108,16 +108,16 @@ python Scripts/validate_project.py
 Actual output (repeated after adding Privacy manifests, benchmark, docs, and workflow):
 
 ```
-Wrote LingoKey.xcodeproj\project.pbxproj (55011 bytes)
+Wrote LingoKey.xcodeproj\project.pbxproj (55531 bytes)
 Wrote LingoKey.xcodeproj\xcshareddata\xcschemes\LingoKey.xcscheme (3951 bytes)
-Targets: LingoKey (32 sources, 3 resources), LingoKeyKeyboard (26 sources, 2 resources), LingoKeyTests (12 sources)
-Validated 727 checks on LingoKey.xcodeproj\project.pbxproj and related files.
-Objects: 186 (reachable: 186)
-Sources: app=32 keyboard=26 tests=12; resources: app=3 keyboard=2; embed=1
+Targets: LingoKey (32 sources, 3 resources), LingoKeyKeyboard (27 sources, 2 resources), LingoKeyTests (12 sources)
+Validated 734 checks on LingoKey.xcodeproj\project.pbxproj and related files.
+Objects: 188 (reachable: 188)
+Sources: app=32 keyboard=27 tests=12; resources: app=3 keyboard=2; embed=1
 All structural checks passed.
 ```
 
-The validator actually parses `project.pbxproj` (OpenStep plist) and verifies: every 24-hex reference resolves; all 186 objects reachable from root; every group path resolves to a real file on disk (including asset catalog and icon PNG); target source/resource phases match an independent directory scan; duplicate membership absent; keyboard extension embedded via `PBXCopyFilesBuildPhase` (`dstSubfolderSpec=13`, `RemoveHeadersOnCopy`) with target dependency; test target hosted by app via `TEST_HOST`/`BUNDLE_LOADER` and depends on app; bundle IDs; deployment target 18.0; Swift 5.0; Debug testability; keyboard `APPLICATION_EXTENSION_API_ONLY=YES`, `SKIP_INSTALL=YES`, runpaths; `SystemTranslationEngine`/`Coordinator` excluded from keyboard; Info.plist extension keys and `RequestsOpenAccess`/`IsASCIICapable`; entitlements App Group consistency with `AppStorageLocation`; privacy manifests declarations; shared scheme XML targets/actions; asset catalog JSON and 1024×1024 8-bit RGB PNG header. Plists are parsed with Python `plistlib`; JSON with `json`.
+The validator actually parses `project.pbxproj` (OpenStep plist) and verifies: every 24-hex reference resolves; all 188 objects reachable from root; every group path resolves to a real file on disk (including asset catalog and icon PNG); target source/resource phases match an independent directory scan; duplicate membership absent; keyboard extension embedded via `PBXCopyFilesBuildPhase` (`dstSubfolderSpec=13`, `RemoveHeadersOnCopy`) with target dependency; test target hosted by app via `TEST_HOST`/`BUNDLE_LOADER` and depends on app; bundle IDs; deployment target 18.0; Swift 5.0; Debug testability; keyboard `APPLICATION_EXTENSION_API_ONLY=YES`, `SKIP_INSTALL=YES`, runpaths; `SystemTranslationEngine`/`Coordinator` excluded from keyboard; Info.plist extension keys and `RequestsOpenAccess`/`IsASCIICapable`; entitlements App Group consistency with `AppStorageLocation`; privacy manifests declarations; shared scheme XML targets/actions; asset catalog JSON and 1024×1024 8-bit RGB PNG header. Plists are parsed with Python `plistlib`; JSON with `json`.
 
 ### Docs / workflow checks (temporary helper)
 

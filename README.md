@@ -14,8 +14,8 @@ The app interface is in Arabic (RTL).
 > | GitHub Actions run [50313500494](https://github.com/jepthoniq/LingoKey/actions/runs/50313500494) (commit `0e6e154`) | **All 3 jobs green**: core tests, iOS Simulator build + hosted tests, unsigned IPA |
 > | Hosted iOS tests (run [50309327166](https://github.com/jepthoniq/LingoKey/actions/runs/50309327166)) | **99 test cases passed** (82 core + 17 iOS), `** TEST SUCCEEDED **` |
 > | Core unit tests (`swift test`, Linux Swift 6.4.2 via WSL) | **82 tests, 0 failures** |
-> | Swift syntax parse of all 54 project Swift files (Linux `swiftc -frontend -parse`) | **52 parsed, 0 failures** |
-> | Xcode project structural validator (`Scripts/validate_project.py`) | **727 checks passed** |
+> | Swift syntax parse of all 55 project Swift files (Linux `swiftc -frontend -parse`) | **52 parsed, 0 failures** |
+> | Xcode project structural validator (`Scripts/validate_project.py`) | **734 checks passed** |
 > | Unsigned IPA (CI artifact `LingoKey-unsigned-ipa`) | **Archive succeeded**; `Payload/LingoKey.app` + embedded `PlugIns/LingoKeyKeyboard.appex`; **must be re-signed before installing** |
 >
 > **Verified in CI:** Xcode builds/archives the app and keyboard extension, the iOS unit tests pass on the Simulator, and the unsigned IPA is produced.
@@ -138,9 +138,9 @@ Local core validation runs from a copy of the repo at an ASCII temp path (`C:\Us
 | --- | --- |
 | `swift test` | Executed **82 tests, 0 failures** |
 | `swift build -c release --product LingoKeyBench` | Build complete |
-| `swiftc -frontend -parse -swift-version 5 <each Swift file>` | 54/54 parsed, 0 failures (syntax only; does not resolve Apple-only imports) |
+| `swiftc -frontend -parse -swift-version 5 <each Swift file>` | 55/55 parsed, 0 failures (syntax only; does not resolve Apple-only imports) |
 | `python Scripts/generate_xcodeproj.py` | Regenerated project + shared scheme (deterministic) |
-| `python Scripts/validate_project.py` | **727 checks passed** (dangling refs, group paths, target membership, embed phase, deps, build settings, plist/entitlement consistency, scheme, privacy manifests, icon) |
+| `python Scripts/validate_project.py` | **734 checks passed** (dangling refs, group paths, target membership, embed phase, deps, build settings, plist/entitlement consistency, scheme, privacy manifests, icon) |
 | GitHub Actions `core` job | `swift test` + release benchmark on the CI runner |
 | GitHub Actions `ios` job | Simulator build + hosted tests (`** TEST SUCCEEDED **`), xcresult artifact |
 | GitHub Actions `unsigned-ipa` job | `** ARCHIVE SUCCEEDED **`, unsigned IPA artifact |
