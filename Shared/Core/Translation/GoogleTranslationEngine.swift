@@ -96,7 +96,9 @@ public final class GoogleTranslationEngine: TranslationEngine, @unchecked Sendab
         let data: Data
         let response: URLResponse
         do {
-            (data, response) = try await transport(urlRequest)
+            (data, response) = try await transportWithRateLimitRetry(urlRequest)
+        } catch is CancellationError {
+            throw TranslationError.cancelled
         } catch {
             throw TranslationError.engineFailed(
                 "تعذّر الاتصال بـ Google. تحقق من الشبكة (وفي لوحة المفاتيح من الوصول الكامل). \(error.localizedDescription)"
@@ -104,6 +106,11 @@ public final class GoogleTranslationEngine: TranslationEngine, @unchecked Sendab
         }
 
         if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode) {
+            if http.statusCode == 429 {
+                throw TranslationError.engineFailed(
+                    "تم تقييد طلبات Google مؤقتًا (HTTP 429). انتظر قليلًا ثم أعد المحاولة، أو اختر محرك ترجمة آخر من الإعدادات."
+                )
+            }
             throw TranslationError.engineFailed("أعادت Google حالة HTTP \(http.statusCode).")
         }
         guard let translated = Self.parseTranslation(data), !translated.isEmpty else {
@@ -115,6 +122,17 @@ public final class GoogleTranslationEngine: TranslationEngine, @unchecked Sendab
     public func cancelAll() async {}
 
     // MARK: Helpers
+
+    /// One retry after a short pause when Google rate-limits (429). The second
+    /// response is returned as-is so the caller can report the failure.
+    private func transportWithRateLimitRetry(_ request: URLRequest) async throws -> (Data, URLResponse) {
+        let first = try await transport(request)
+        if let http = first.1 as? HTTPURLResponse, http.statusCode == 429 {
+            try await Task.sleep(nanoseconds: 500_000_000)
+            return try await transport(request)
+        }
+        return first
+    }
 
     /// Google expects its own language codes for a few catalog entries.
     /// Iraqi Arabic is intentionally excluded: Google does not offer a

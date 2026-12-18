@@ -127,15 +127,23 @@ final class KeyboardToolbarView: UIView {
         let buttons = [sourceButton, swapButton, targetButton, translateButton, dismissButton]
         for button in buttons {
             button.translatesAutoresizingMaskIntoConstraints = false
+        }
+        let spacer = UIView()
+        spacer.translatesAutoresizingMaskIntoConstraints = false
+        spacer.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        spacer.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+
+        for button in [sourceButton, swapButton, targetButton] {
             stack.addArrangedSubview(button)
         }
+        stack.addArrangedSubview(spacer)
+        stack.addArrangedSubview(translateButton)
+        stack.addArrangedSubview(dismissButton)
 
-        for button in [sourceButton, swapButton, targetButton, dismissButton] {
+        for button in buttons {
             button.setContentHuggingPriority(.required, for: .horizontal)
             button.setContentCompressionResistancePriority(.required, for: .horizontal)
         }
-        translateButton.setContentHuggingPriority(.defaultLow, for: .horizontal)
-        translateButton.setContentCompressionResistancePriority(.defaultHigh, for: .horizontal)
 
         swapButton.addTarget(self, action: #selector(swapTapped), for: .touchUpInside)
         translateButton.addTarget(self, action: #selector(translateTapped), for: .touchUpInside)

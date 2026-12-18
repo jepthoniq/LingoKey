@@ -61,8 +61,9 @@ public struct KeyboardRowSpec: Equatable, Sendable {
 public struct KeyboardLayoutSpec: Equatable, Sendable {
     public let language: KeyboardLanguage
     public let page: KeyboardPage
-    /// True for Arabic letter/diacritic rows. The bottom utility row stays in
-    /// the interface's LTR control order so muscle memory is predictable.
+    /// True for layouts authored right-to-left. LingoKey currently keeps the
+    /// standard left-to-right key order for both languages, so this is false;
+    /// the renderer supports it if a future layout needs it.
     public let contentIsRTL: Bool
     public let rows: [KeyboardRowSpec]
 
@@ -107,7 +108,10 @@ public enum KeyboardLayoutProvider {
         shifted: Bool = false
     ) -> KeyboardLayoutSpec {
         let normalizedPage = normalizedPageForLanguage(language, page: page)
-        let contentIsRTL = language == .arabic && normalizedPage != .numbers && normalizedPage != .symbols
+        // The Arabic key rows are shown in the standard left-to-right key
+        // order used by the iOS keyboard (the text itself is still RTL), so
+        // rows are never reversed by the renderer.
+        let contentIsRTL = false
         let rows: [KeyboardRowSpec]
         switch (language, normalizedPage) {
         case (.english, .letters):

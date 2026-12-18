@@ -5,11 +5,11 @@ This file is deliberately blunt. It separates what was tested from what was only
 ## 1. Verification status (2026-12-18)
 
 ### Actually run and passed
-- **GitHub Actions CI** on the public repo (https://github.com/jepthoniq/LingoKey): all three jobs green in run [50281194163](https://github.com/jepthoniq/LingoKey/actions/runs/50281194163) (core tests, iOS Simulator build + hosted tests, unsigned IPA). In run [50279824987](https://github.com/jepthoniq/LingoKey/actions/runs/50279824987), 94 hosted test cases passed (77 core + 17 iOS) with `** TEST SUCCEEDED **`, and the device archive succeeded.
-- **Linux core unit tests**: 77 XCTest methods, 0 failures, Swift 6.4.2 on WSL2 Ubuntu 26.04 x86_64 (including after the Arabic UI localization).
-- **Swift syntax parse**: all 52 project Swift files parsed by Linux `swiftc -frontend -parse -swift-version 5` (syntax only).
+- **GitHub Actions CI** on the public repo (https://github.com/jepthoniq/LingoKey): all three jobs green in run [50309327166](https://github.com/jepthoniq/LingoKey/actions/runs/50309327166) (core tests, iOS Simulator build + hosted tests, unsigned IPA), with 99 hosted test cases passing (82 core + 17 iOS).
+- **Linux core unit tests**: 82 XCTest methods, 0 failures, Swift 6.4.2 on WSL2 Ubuntu 26.04 x86_64 (including after the Arabic UI localization).
+- **Swift syntax parse**: all 54 project Swift files parsed by Linux `swiftc -frontend -parse -swift-version 5` (syntax only).
 - **Release core benchmarks** built and run on Linux (numbers in [PERFORMANCE.md](PERFORMANCE.md)).
-- **Xcode project structural validation**: `Scripts/validate_project.py` (710 checks: parse of pbxproj, IDs unique/reachable, group paths resolve to files on disk, target source/resource membership exactly matches the directory scan, embed phase + dependencies, build settings, plist/entitlements consistency, App Group IDs match `AppStorageLocation`, shared scheme XML, Privacy manifests, asset catalog and 1024×1024 RGB PNG icon header).
+- **Xcode project structural validation**: `Scripts/validate_project.py` (727 checks: parse of pbxproj, IDs unique/reachable, group paths resolve to files on disk, target source/resource membership exactly matches the directory scan, embed phase + dependencies, build settings, plist/entitlements consistency, App Group IDs match `AppStorageLocation`, shared scheme XML, Privacy manifests, asset catalog and 1024×1024 RGB PNG icon header).
 - **Icon generation**: original PNG produced by `Scripts/generate_app_icon.py`.
 
 ### Verified in CI, but not on a physical device
@@ -21,14 +21,14 @@ This file is deliberately blunt. It separates what was tested from what was only
 
 | Area | Limitation |
 | --- | --- |
-| General translation coverage | Only Apple's system Translation in the app (physical iOS 18+ devices, Apple-supported pairs, may need iOS download). No bundled neural MT. Language catalog has 14 IDs; actual per-pair support is dynamic and may be unavailable. |
-| Keyboard translation | Phrasebook only: 84 exact phrases, Natural tone, en/ar/ar-IQ. **No free-form translation, no neural engine, no network, no Apple Translation, no other languages.** |
+| General translation coverage | Google's public keyless endpoint (multilingual, network required) plus Apple's system Translation in the app (physical iOS 18+ devices, Apple-supported pairs, may need iOS download). Google is unofficial and may change or be blocked. No bundled neural MT. Language catalog has 14 IDs; actual per-pair support is dynamic. |
+| Keyboard translation | With Full Access: Google (network) for normal pairs plus the phrasebook for `ar-IQ`/offline matching. Without Full Access: phrasebook only (84 exact phrases, Natural tone, en/ar/ar-IQ). No tone selection, no Apple Translation in the keyboard. |
 | Phrasebook | Exact match only (case/diacritic/punctuation-normalized), never word-by-word or fuzzy. Not comprehensive. Not validated by native speakers; **Iraqi Arabic is experimental** and auto-detection never selects it. Some `ar` and `ar-IQ` strings are identical; an `ar ↔ ar-IQ` request may return identical text when the dataset rows match. |
-| Tones | Only `.natural` is supported by both shipped engines. Casual/formal/slang/literal are rejected with an explicit "style unsupported" error; no engine fakes tone support. |
+| Tones | Only `.natural` is supported by the shipped engines. Casual/formal/slang/literal are rejected with an explicit "style unsupported" error; no engine fakes tone support. |
 | Keyboard languages/layouts | Only English QWERTY and Arabic layouts (letters/numbers/symbols/diacritics). No other language layouts, no emoji key/page, no predictive text, no autocorrect, no swipe typing. |
 | UI localization | The app UI and keyboard chrome are Arabic-only (hardcoded Arabic strings, RTL layout; no localization catalogs, no English UI). Translated content keeps its own direction. Other UI languages are not implemented. |
 | Model packs | `ModelManager` supports install/progress/cancel/retry/remove with an injected downloader, but no downloader or download URL is configured and no downloadable packs exist. The Models screen has no fake progress/download controls. |
-| Networks/accounts/sync | None. No iCloud sync, no backup of history/favorites, no cross-device sync. |
+| Networks/accounts/sync | No accounts or sync. Google translation uses the network (keyboard: Full Access required); there is no LingoKey server. No iCloud sync, no backup of history/favorites, no cross-device sync. |
 | iPad / orientations | `TARGETED_DEVICE_FAMILY = "1,2"` (iPhone + iPad) is declared, but iPad layout and landscape appearance are not specifically tested. Keyboard height/width metrics are computed from bounds; verify on device. |
 
 ## 3. Incomplete / known likely issues to check on device
@@ -39,8 +39,8 @@ This file is deliberately blunt. It separates what was tested from what was only
 2. **Result panel error text**: `KeyboardResultPanelView` uses a fixed 112 pt panel height with error message `numberOfLines = 3` plus badge. Some long error messages (e.g., Full Access explanation, changed-text Replace cancellation) may truncate or wrap awkwardly on smaller widths. Needs visual testing and possible layout adjustment.
 3. **Keyboard height constraint**: adaptive height uses a `view.heightAnchor` constraint updated from `KeyboardMetrics.totalHeight(...)` and `view.safeAreaInsets.bottom`. Verify on devices with home indicator, in landscape, and with the banner/panel visible. `allowsSelfSizing` is not used.
 4. **Backspace repeat timers**: block-based `Timer` added to `RunLoop.main` in `.common` mode with `[weak self]`. Verify repeat cadence, touch cancellation, and no retain cycle on device. Behavior while panel visible: initial backspace press dismisses the panel; subsequent repeats only delete.
-5. **Clipboard on device**: `UIPasteboard.general.string` in a keyboard extension requires Full Access. iOS may display system paste permission prompts; the flow has not been tested. Suggestion dedupe `lastHandledClipboardFingerprint` is in-memory only, so after keyboard process restart the same clipboard may be suggested again at next activation.
-6. **Clipboard suggestion policy vs. actual translation**: suggestions require `ClipboardSuggestionPolicy.evaluate` to return `.suggest` based on detected language and target. For Arabic-script clipboard text, detection maps to `ar`; the suggestion is shown if `ar != target`, even if the phrase is not in the phrasebook; tapping then shows an explicit phrasebook-limited result/error. That is intentional honesty, not a translation failure.
+5. **Clipboard on device**: `UIPasteboard.general.string` in a keyboard extension requires Full Access. iOS may display system paste permission prompts; the flow has not been tested. Dedupe `lastHandledClipboardFingerprint` is in-memory only, so after a keyboard process restart the same clipboard may be processed again at next activation.
+6. **Clipboard translation**: with Full Access, eligible copied text is translated automatically and shown in a display-only bubble. If Google is unreachable, the bubble shows the explicit error. The bubble is not inserted or copied automatically.
 7. **Apple Translation flow**: `.translationTask` runs via coordinator configuration; same-pair repeat calls `invalidate()`. Needs verification on a physical iOS 18+ device including first-time language download prompt, cancellation, navigation away (`reset()` call in HomeView on disappear), and error wording from Apple's framework. `SystemTranslationEngine` is unavailable on Simulator by design.
 8. **App Group fallback**: without the shared container entitlement, app and keyboard each fall back to their own local storage (settings in `.standard`, library in local Application Support). So keyboard and app could diverge if provisioning is wrong. Entitlements declare `group.com.lingokey.app`.
 9. **Project regeneration resets signing**: `Scripts/generate_xcodeproj.py` rewrites `project.pbxproj` with `DEVELOPMENT_TEAM = ""`; do not regenerate after setting your Team unless you re-apply it.
@@ -56,7 +56,7 @@ This file is deliberately blunt. It separates what was tested from what was only
 
 - Neural machine translation of any kind; NLLB or other model weights; download server or model CDN; inference runtime; tokenizer assets; language packs.
 - Real model-pack downloads/progress (manager plumbing + tests exist using an injected fake downloader in core tests, but production has no downloader/URLs).
-- Auto-translate while typing, background clipboard monitoring, clipboard history, keystroke logging, translation logging, analytics, crash reporting, ads, accounts, IAP/paywalls, paid APIs.
-- Free-form translation in the keyboard extension; additional keyboard languages/layouts; emoji keyboard; predictive text/autocorrect/swipe.
+- Auto-translate while typing, background clipboard monitoring, clipboard history, keystroke logging, translation logging, analytics, crash reporting, ads, accounts, IAP/paywalls, paid translation APIs.
+- Additional keyboard languages/layouts; emoji keyboard; predictive text/autocorrect/swipe.
 - Sync/backup, iPad-specific UI, additional UI languages, App Store metadata/screenshots, TestFlight/App Store submission configuration, signed IPA workflow.
 - Native-speaker review/validation of the phrasebook or dialect accuracy.

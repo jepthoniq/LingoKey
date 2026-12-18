@@ -201,9 +201,9 @@ final class TextUtilitiesTests: XCTestCase {
         XCTAssertTrue(KeyAlternates.alternates(for: "و", language: .arabic).contains("ؤ"))
     }
 
-    func testArabicLetterLayoutIsRTLAndContainsExpectedLetters() {
+    func testArabicLetterLayoutContainsExpectedLetters() {
         let layout = KeyboardLayoutProvider.layout(language: .arabic, page: .letters, needsGlobe: true)
-        XCTAssertTrue(layout.contentIsRTL)
+        XCTAssertFalse(layout.contentIsRTL)
         XCTAssertEqual(layout.rows.count, 4)
         XCTAssertEqual(layout.rows[0].keys.count, 12)
         XCTAssertEqual(layout.rows[0].keys.first?.label, "ض")
@@ -266,7 +266,7 @@ final class TextUtilitiesTests: XCTestCase {
 
     func testArabicDiacriticsPageAndGlobeOptional() {
         let diacritics = KeyboardLayoutProvider.layout(language: .arabic, page: .arabicDiacritics, needsGlobe: true)
-        XCTAssertTrue(diacritics.contentIsRTL)
+        XCTAssertFalse(diacritics.contentIsRTL)
         XCTAssertTrue(diacritics.characterKeys.contains("َ"))
         XCTAssertTrue(diacritics.characterKeys.contains("أ"))
         XCTAssertTrue(diacritics.characterKeys.contains("ـ"))

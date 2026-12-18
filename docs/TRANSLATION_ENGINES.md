@@ -4,11 +4,12 @@
 
 | Engine ID | Implementation | Available in | Quality label | Style support | Offline? | Real translation today? |
 | --- | --- | --- | --- | --- | --- | --- |
+| `google.translate` | `GoogleTranslationEngine` | **App and keyboard extension** (keyboard needs Full Access for network) | `general` | `.natural` only | No | Yes, for the catalog languages Google supports, through the public keyless `translate_a/single` endpoint. Text is sent to Google. Not the official paid API; it may change or be blocked. |
 | `apple.translation` | `SystemTranslationEngine` + `SystemTranslationCoordinator` | LingoKey **app only**, physical iOS 18+ device | `general` | `.natural` only | No (system-managed) | Yes, for language pairs Apple supports/installs on that device. Availability is queried live per directed pair. Translation is executed only inside SwiftUI's `.translationTask` session. |
 | `offline.phrasebook` | `OfflinePhrasebookEngine` | **App and keyboard extension** | `phrasebookOnly` (becomes `experimental` in the manager for any request touching `ar-IQ`) | `.natural` only | Yes | Only for the **84 exact phrases** bundled in `Shared/Core/Resources/phrasebook.json`, across `en`, `ar`, and `ar-IQ` columns. Not free-form. |
 | `neuralModel` | — | — | — | — | — | **Not implemented or shipped.** `EngineKind.neuralModel` and `ModelManager` exist only to support adding a future reviewed, licence-cleared pack; no weights, runtime, download URL, or downloader are present. |
 
-The keyboard extension registry contains **only** `OfflinePhrasebookEngine`. The Apple engine and coordinator are not compiled into the extension. Inside the keyboard, free-form or unsupported-language text fails with an explicit offline-phrasebook message; it does not claim general translation.
+The keyboard extension registry contains `GoogleTranslationEngine` and `OfflinePhrasebookEngine`. The Apple engine and coordinator are not compiled into the extension. Without Full Access the keyboard forces the phrasebook; with Full Access the registry can choose Google for normal pairs and the phrasebook for `ar-IQ` or exact offline phrases.
 
 ## 2. Engine contract
 
@@ -44,8 +45,8 @@ Rules encoded in the design and enforced by the UI/tests:
 
 `EngineRegistry` is an immutable list of engines built per process:
 
-- App: `EngineRegistry(engines: [SystemTranslationEngine(), OfflinePhrasebookEngine()])`
-- Keyboard: `EngineRegistry(engines: [OfflinePhrasebookEngine()])`
+- App: `EngineRegistry(engines: [GoogleTranslationEngine(), SystemTranslationEngine(), OfflinePhrasebookEngine()])`
+- Keyboard: `EngineRegistry(engines: [GoogleTranslationEngine(), OfflinePhrasebookEngine()])`
 
 `routes(for:style:preferredEngineID:)` returns one `EngineRoute` per engine (or only the preferred engine when a preferred ID is set) with live `capabilities`, live `availability`, `supportsPair`, `supportsStyle`, and a score. It never triggers downloads.
 
@@ -72,6 +73,17 @@ Scoring (`EngineRegistry.score`):
 - Language detection in the app uses `NaturalLanguageDetector` (`NLLanguageRecognizer`). Arabic script maps to `ar`; `ar-IQ` is never auto-detected; `zh`/`zh-Hans` → `zh-Hans`; `zh-Hant*` is rejected; only catalog languages with Apple identifiers are returned. Low confidence (< 0.65) sets `isApproximate`, which surfaces as a `.detectedApproximately` notice.
 
 **Limitations:** not in Simulator, not in keyboard, no tone options, pair availability/device downloads controlled by Apple, actual supported pair list is whatever Apple ships on the user's iOS version/device. The iOS build and hosted tests pass in CI on the Simulator; the physical-device translation path remains unverified.
+
+## 4b. Google translation engine
+
+**File:** `Shared/Core/Translation/GoogleTranslationEngine.swift`.
+
+- Endpoint: `https://translate.googleapis.com/translate_a/single?client=gtx&sl=…&tl=…&dt=t&q=…` — the keyless public endpoint used by the Google Translate web widget, **not** the official paid Cloud Translation API. It may change, rate-limit, or be blocked; failures are explicit.
+- Language codes: catalog `bcp47` values, with `zh-Hans → zh-CN`, `zh-Hant → zh-TW`, and `ar-IQ` excluded (Google does not offer a distinct Iraqi dialect; the phrasebook handles it).
+- Capabilities: general quality, `.natural` only, no download, keyboard-usable. Availability is reported ready; network failures surface when a request runs.
+- Response parsing: joins the translated segments from Google's nested array reply. Empty or unparseable replies throw `.engineFailed` instead of returning invented text.
+- Transport is injectable, so the Linux tests cover URL construction, parsing, HTTP errors, style rejection, and language claims without network access.
+- Privacy: the text is sent to Google. In the keyboard this requires Full Access; see [PRIVACY.md](PRIVACY.md).
 
 ## 5. Offline phrasebook engine
 

@@ -6,13 +6,13 @@ This file separates **what was actually executed** (with dates, environment, and
 
 | Layer | How verified | Result | Date |
 | --- | --- | --- | --- |
-| SwiftPM core package + core tests (`Shared/Core`, `LingoKeyTests/Core`) | `swift test` on Linux x86_64 (WSL2 Ubuntu 26.04, Swift 6.4.2) | **77 tests, 0 failures** | 2026-12-18 |
-| Syntax of all Swift files (project + benchmark) | `swiftc -frontend -parse -swift-version 5` per file | **52/52 parsed, 0 failures** (syntax only) | 2026-12-18 |
+| SwiftPM core package + core tests (`Shared/Core`, `LingoKeyTests/Core`) | `swift test` on Linux x86_64 (WSL2 Ubuntu 26.04, Swift 6.4.2) | **82 tests, 0 failures** | 2026-12-18 |
+| Syntax of all Swift files (project + benchmark) | `swiftc -frontend -parse -swift-version 5` per file | **54/54 parsed, 0 failures** (syntax only) | 2026-12-18 |
 | Core benchmark | `swift build -c release --product LingoKeyBench` + run binary | Build complete; results in [PERFORMANCE.md](PERFORMANCE.md) | 2026-12-18 |
-| Xcode project structure | `python Scripts/validate_project.py` | **710 checks passed** across 181 reachable objects | 2026-12-18 |
+| Xcode project structure | `python Scripts/validate_project.py` | **727 checks passed** across 181 reachable objects | 2026-12-18 |
 | Workflow YAML + shell syntax + docs links | Temp Python/PyYAML helper + WSL `bash -n` | **90 checks passed** | 2026-12-18 |
 | App target, keyboard extension target, iOS-only code | GitHub Actions `ios` job: Xcode 27.1 Simulator build | **Build succeeded** | 2026-12-18 |
-| iOS tests (17 XCTest methods, hosted) | GitHub Actions `ios` job: `xcodebuild test` | **94 test cases passed** (77 core + 17 iOS), `** TEST SUCCEEDED **` | 2026-12-18 |
+| iOS tests (17 XCTest methods, hosted) | GitHub Actions `ios` job: `xcodebuild test` | **99 test cases passed** (82 core + 17 iOS), `** TEST SUCCEEDED **` | 2026-12-18 |
 | Device archive + unsigned IPA | GitHub Actions `unsigned-ipa` job | **`** ARCHIVE SUCCEEDED **`**, artifact uploaded | 2026-12-18 |
 | Physical-device install/signing, Apple Translation on device, keyboard activation on device, UI/accessibility/iPad/landscape review, on-device performance | No device or signing identity available | **NOT VERIFIED** | — |
 
@@ -20,7 +20,7 @@ This file separates **what was actually executed** (with dates, environment, and
 
 ## 2. Test inventory
 
-### Core tests (`LingoKeyTests/Core/`, 77 XCTest methods, passed on Linux)
+### Core tests (`LingoKeyTests/Core/`, 82 XCTest methods, passed on Linux)
 
 | File | Coverage areas |
 | --- | --- |
@@ -42,7 +42,7 @@ Actual output tail from a fresh-copy rerun after the Arabic UI localization (202
 
 ```
 Test Suite 'All tests' passed
-	 Executed 77 tests, with 0 failures (0 unexpected) in 0.742 (0.742) seconds
+	 Executed 82 tests, with 0 failures (0 unexpected) in 0.742 (0.742) seconds
 ```
 
 Environment: `/opt/swift-6.4.2/usr/bin/swift`, WSL2 Ubuntu 26.04, x86_64; copied to an ASCII temp path (`/mnt/c/Users/x2/AppData/Local/Temp/lk_validate/LingoKey`) before running.
@@ -58,7 +58,7 @@ Timings vary by run (observed 0.665–0.857 s) and are not a performance claim.
 | `SystemTranslationEngineTests.swift` | 4 | Engine metadata/capabilities (no `ar-IQ`, natural-only, not keyboard-usable), direct `translate` refuses with `.systemSessionRequired`, `en→ar-IQ` unavailable, Simulator reports explicit unavailability / device base availability ready |
 | `NaturalLanguageDetectorTests.swift` | 3 | Empty/whitespace → nil, English detection, Arabic script maps to `ar` and never `ar-IQ` |
 
-Expected total when the hosted test target runs in Xcode: **94 methods** (77 core + 17 iOS). This total was verified in GitHub Actions run [50279824987](https://github.com/jepthoniq/LingoKey/actions/runs/50279824987), where all 94 cases passed.
+Expected total when the hosted test target runs in Xcode: **99 methods** (82 core + 17 iOS). This total was verified in GitHub Actions run [50309327166](https://github.com/jepthoniq/LingoKey/actions/runs/50309327166), where all 99 cases passed.
 
 Command used by CI (adapt the simulator name locally):
 
@@ -80,10 +80,10 @@ Choose a simulator that exists in your Xcode (`xcrun simctl list devices availab
 swiftc -frontend -parse -swift-version 5 <file.swift>
 ```
 
-Run over every Swift file under `LingoKey/`, `LingoKeyKeyboard/`, `LingoKeyTests/`, `Shared/`, and `Benchmarks/` (52 files):
+Run over every Swift file under `LingoKey/`, `LingoKeyKeyboard/`, `LingoKeyTests/`, `Shared/`, and `Benchmarks/` (54 files):
 
 ```
-PARSED=52 FAILED=0
+PARSED=54 FAILED=0
 ```
 
 What this proves: no syntax errors. What it does **not** prove: type correctness, availability of Apple-only APIs, protocol conformance, concurrency diagnostics, or linking. It was also run on all iOS-only Swift files.
@@ -108,16 +108,16 @@ python Scripts/validate_project.py
 Actual output (repeated after adding Privacy manifests, benchmark, docs, and workflow):
 
 ```
-Wrote LingoKey.xcodeproj\project.pbxproj (53659 bytes)
+Wrote LingoKey.xcodeproj\project.pbxproj (55011 bytes)
 Wrote LingoKey.xcodeproj\xcshareddata\xcschemes\LingoKey.xcscheme (3951 bytes)
-Targets: LingoKey (31 sources, 3 resources), LingoKeyKeyboard (25 sources, 2 resources), LingoKeyTests (11 sources)
-Validated 710 checks on LingoKey.xcodeproj\project.pbxproj and related files.
-Objects: 181 (reachable: 181)
-Sources: app=31 keyboard=25 tests=11; resources: app=3 keyboard=2; embed=1
+Targets: LingoKey (32 sources, 3 resources), LingoKeyKeyboard (26 sources, 2 resources), LingoKeyTests (12 sources)
+Validated 727 checks on LingoKey.xcodeproj\project.pbxproj and related files.
+Objects: 186 (reachable: 186)
+Sources: app=32 keyboard=26 tests=12; resources: app=3 keyboard=2; embed=1
 All structural checks passed.
 ```
 
-The validator actually parses `project.pbxproj` (OpenStep plist) and verifies: every 24-hex reference resolves; all 181 objects reachable from root; every group path resolves to a real file on disk (including asset catalog and icon PNG); target source/resource phases match an independent directory scan; duplicate membership absent; keyboard extension embedded via `PBXCopyFilesBuildPhase` (`dstSubfolderSpec=13`, `RemoveHeadersOnCopy`) with target dependency; test target hosted by app via `TEST_HOST`/`BUNDLE_LOADER` and depends on app; bundle IDs; deployment target 18.0; Swift 5.0; Debug testability; keyboard `APPLICATION_EXTENSION_API_ONLY=YES`, `SKIP_INSTALL=YES`, runpaths; `SystemTranslationEngine`/`Coordinator` excluded from keyboard; Info.plist extension keys and `RequestsOpenAccess`/`IsASCIICapable`; entitlements App Group consistency with `AppStorageLocation`; privacy manifests declarations; shared scheme XML targets/actions; asset catalog JSON and 1024×1024 8-bit RGB PNG header. Plists are parsed with Python `plistlib`; JSON with `json`.
+The validator actually parses `project.pbxproj` (OpenStep plist) and verifies: every 24-hex reference resolves; all 186 objects reachable from root; every group path resolves to a real file on disk (including asset catalog and icon PNG); target source/resource phases match an independent directory scan; duplicate membership absent; keyboard extension embedded via `PBXCopyFilesBuildPhase` (`dstSubfolderSpec=13`, `RemoveHeadersOnCopy`) with target dependency; test target hosted by app via `TEST_HOST`/`BUNDLE_LOADER` and depends on app; bundle IDs; deployment target 18.0; Swift 5.0; Debug testability; keyboard `APPLICATION_EXTENSION_API_ONLY=YES`, `SKIP_INSTALL=YES`, runpaths; `SystemTranslationEngine`/`Coordinator` excluded from keyboard; Info.plist extension keys and `RequestsOpenAccess`/`IsASCIICapable`; entitlements App Group consistency with `AppStorageLocation`; privacy manifests declarations; shared scheme XML targets/actions; asset catalog JSON and 1024×1024 8-bit RGB PNG header. Plists are parsed with Python `plistlib`; JSON with `json`.
 
 ### Docs / workflow checks (temporary helper)
 

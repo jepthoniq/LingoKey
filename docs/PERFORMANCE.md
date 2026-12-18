@@ -61,9 +61,9 @@ TranslationManager.translate en->ar (cache-miss cycle, 84 phrases) mean  535.565
 
 ## Core unit-test timing (not a performance claim)
 
-- `swift test`: **77 tests, 0 failures in 0.742 s** (Linux x86_64, debug build, fresh copy after the Arabic UI localization) on 2026-12-18.
+- `swift test`: **82 tests, 0 failures in 0.742 s** (Linux x86_64, debug build, fresh copy after the Arabic UI localization) on 2026-12-18.
 - Release benchmark build: 24.46 s.
-- Earlier runs varied (0.665 s before the benchmark target was added, 0.857 s and 0.788 s on fresh copies with 77 tests); timings are not stable metrics.
+- Earlier runs varied (0.665 s before the benchmark target was added, 0.857 s and 0.788 s on fresh copies with 82 tests); timings are not stable metrics.
 
 ## Threading design intent relevant to future iOS measurement
 

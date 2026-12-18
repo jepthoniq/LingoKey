@@ -147,4 +147,4 @@ Device-only items to check:
 - **Regenerated project resets signing**: see the caveat above.
 - **Arabic UI issues**: the interface is RTL by design; report mixed-direction text or truncation with a screenshot. Long Arabic error strings in the keyboard result panel (fixed 112 pt height) may need layout tuning.
 
-If the Xcode build surfaces errors in first-party iOS code, fix them in place; the core logic is covered by the 77 SwiftPM tests that can be re-run with `swift test`.
+If the Xcode build surfaces errors in first-party iOS code, fix them in place; the core logic is covered by the 82 SwiftPM tests that can be re-run with `swift test`.

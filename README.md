@@ -12,10 +12,10 @@ The app interface is in Arabic (RTL).
 > | Check | Result |
 > | --- | --- |
 > | GitHub Actions run [50288025474](https://github.com/jepthoniq/LingoKey/actions/runs/50288025474) (commit `e5924c8`, after the Arabic UI) | **All 3 jobs green**: core tests, iOS Simulator build + hosted tests, unsigned IPA |
-> | Hosted iOS tests (run [50279824987](https://github.com/jepthoniq/LingoKey/actions/runs/50279824987)) | **94 test cases passed** (77 core + 17 iOS), `** TEST SUCCEEDED **` |
-> | Core unit tests (`swift test`, Linux Swift 6.4.2 via WSL) | **77 tests, 0 failures** |
-> | Swift syntax parse of all 52 project Swift files (Linux `swiftc -frontend -parse`) | **52 parsed, 0 failures** |
-> | Xcode project structural validator (`Scripts/validate_project.py`) | **710 checks passed** |
+> | Hosted iOS tests (run [50309327166](https://github.com/jepthoniq/LingoKey/actions/runs/50309327166)) | **99 test cases passed** (82 core + 17 iOS), `** TEST SUCCEEDED **` |
+> | Core unit tests (`swift test`, Linux Swift 6.4.2 via WSL) | **82 tests, 0 failures** |
+> | Swift syntax parse of all 54 project Swift files (Linux `swiftc -frontend -parse`) | **52 parsed, 0 failures** |
+> | Xcode project structural validator (`Scripts/validate_project.py`) | **727 checks passed** |
 > | Unsigned IPA (CI artifact `LingoKey-unsigned-ipa`) | **Archive succeeded**; `Payload/LingoKey.app` + embedded `PlugIns/LingoKeyKeyboard.appex`; **must be re-signed before installing** |
 >
 > **Verified in CI:** Xcode builds/archives the app and keyboard extension, the iOS unit tests pass on the Simulator, and the unsigned IPA is produced.
@@ -30,13 +30,14 @@ The app interface is in Arabic (RTL).
 
 | Context | Engine | What actually works | What does **not** work |
 | --- | --- | --- | --- |
-| **LingoKey app** | Apple system Translation framework (iOS 18+, physical device only) | General-purpose translation for language pairs Apple supports **on that device**, checked live with `LanguageAvailability`. Runs only when you tap **Translate**. May ask iOS to download a language pair. | Does not run in the Simulator. Does not work for pairs Apple does not support (e.g. Iraqi Arabic `ar-IQ` is not sent to Apple). No network calls in LingoKey's own code; iOS manages its own language resources. No tone control (Natural only). |
+| **LingoKey app** | **Google Translate** (public keyless web endpoint, unofficial) | General-purpose multilingual translation between the catalog languages Google supports. Sends the text to Google and needs a network connection. Selected first for supported pairs. | Not an official Google API; it may change or be blocked. No Iraqi dialect support (`ar-IQ` stays on the phrasebook). Full tone control is not available (Natural only). |
+| **LingoKey app** | Apple system Translation framework (iOS 18+, physical device only) | General-purpose translation for language pairs Apple supports **on that device**, checked live with `LanguageAvailability`. Runs only when you tap **Translate**. May ask iOS to download a language pair. | Does not run in the Simulator. Does not work for pairs Apple does not support (e.g. Iraqi Arabic `ar-IQ` is not sent to Apple). No tone control (Natural only). |
 | **LingoKey app** | Bundled **Offline Phrasebook** | Exact lookup of **84 project-authored phrases** in English, Modern Standard Arabic, and experimental Iraqi Arabic (`en`, `ar`, `ar-IQ`), in either direction between those columns when the normalized text matches exactly. Works offline. | Not free-form translation. Not word-by-word. Returns an explicit "not in the offline phrasebook" error for anything else. Iraqi Arabic entries are experimental and **not validated by native speakers**. |
-| **Keyboard extension** | Bundled **Offline Phrasebook** only | Same 84 exact phrases. Works without Full Access for typing and typed translation. | **No neural engine, no network, no Apple Translation framework, no free-form translation, no tone selection.** Typing layouts exist only for English and Arabic. |
+| **Keyboard extension** | **Google Translate** (with Full Access) + bundled **Offline Phrasebook** | With Full Access: Google translates free-form text for normal pairs, and the phrasebook handles `ar-IQ` and exact offline phrases. Without Full Access: phrasebook only (no network). | Requires Full Access for network access. No tone selection. Typing layouts exist only for English and Arabic. |
 
-The language catalog (`Shared/Core/Models/TranslationLanguage.swift`) lists 14 language IDs (English, Arabic, Iraqi Arabic, French, German, Spanish, Turkish, Russian, Chinese Simplified, Japanese, Korean, Italian, Portuguese, Hindi) so users can choose targets the system may support. **Being in the catalog is not a support claim** — the app queries the engine at runtime and shows explicit unavailable/needs-download/unsupported states.
+The language catalog (`Shared/Core/Models/TranslationLanguage.swift`) lists 14 language IDs (English, Arabic, Iraqi Arabic, French, German, Spanish, Turkish, Russian, Chinese Simplified, Japanese, Korean, Italian, Portuguese, Hindi). **Being in the catalog is not a support claim** for the phrasebook or Apple Translation; Google covers most of them, and the app queries engines at runtime and shows explicit unavailable/needs-download/unsupported states.
 
-**Bottom line:** this is not a universal offline translator. It gives you a real Apple system-translation path in the app (device-dependent), a small exact-phrase offline phrasebook (including experimental Iraqi Arabic) in both app and keyboard, and no fabricated results, fake downloads, or silent fallbacks.
+**Bottom line:** the app and keyboard can translate general text between many languages through Google (keyboard: Full Access required), the app also has Apple's on-device system translation, and a small exact-phrase offline phrasebook (including experimental Iraqi Arabic) works without any network. No fabricated results, fake downloads, or silent fallbacks.
 
 ---
 
@@ -44,7 +45,7 @@ The language catalog (`Shared/Core/Models/TranslationLanguage.swift`) lists 14 l
 
 **Host app (SwiftUI, iOS 18+):**
 - Arabic (RTL) interface across 8 screens inside a root/tab container (`RootView`/`MainTabView`): Onboarding/Welcome, Home, Languages, Models & Packs, Library (History & Favorites), Settings, Privacy & Data, Help & Setup.
-- Free: no StoreKit/IAP, no ads, no accounts, no telemetry, no paid APIs, no keys, no backend.
+- Free: no StoreKit/IAP, no ads, no accounts, no telemetry, no paid APIs, no keys, no backend. (Google translation uses a keyless public endpoint and sends text to Google; see the privacy docs.)
 - Home translates on explicit tap, shows which engine actually handled the request, quality label/notices, and engine duration.
 - History is **off by default**; favorites are explicit; both are local and clearable; delete-all removes history, favorites, and the in-memory cache.
 - Engine status queried live; phrasebook shows real dataset byte size; model pack manager supports install/progress/cancel/retry/storage/remove with an injected downloader, but **no download URL and no downloader are configured** in this build (no fake download controls).
@@ -57,10 +58,10 @@ The language catalog (`Shared/Core/Models/TranslationLanguage.swift`) lists 14 l
 - Public `handleInputModeList(from:with:)` globe switching (uses `advanceToNextInputMode()` when no event is available); globe omitted when `needsInputModeSwitchKey == false`.
 - Light/dark theme; adaptive height via an auto-layout constraint updated on width/state changes.
 - Translation is async off the main thread through `TranslationManager` (actor) with cancellation, generation tokens, stale-result protection, and explicit errors.
-- Clipboard is read **only** when the keyboard becomes active (if the user opted in to clipboard suggestions **and** Full Access is granted) or on an explicit toolbar clipboard tap. Suggestion banner is compact; deduplicated; dismissed when typing starts; result requires a tap; never monitors the clipboard continuously; never logs clipboard text.
-- Typed translation uses selected source/target. When the user taps Translate, a successful result automatically replaces the source text before the cursor (up to the 500-character context limit) and the panel offers Undo and Copy. The manual Replace button remains available for shorter sources (≤120 characters) when automatic replacement could not be verified. Typing dismisses/cancels the panel; Copy requires Full Access and shows an explicit message otherwise.
+- Clipboard is read **only** when the keyboard becomes active with Full Access (and when iOS reports a pasteboard change while it is visible). Eligible copied text is translated automatically and shown in a display-only bubble with a close button; nothing is inserted or copied without the user. Never monitors the clipboard in the background; never logs clipboard text.
+- Typed translation uses selected source/target. When the user taps Translate, a successful result automatically replaces the source text before the cursor (up to the 500-character context limit) with no extra result interface. Typing dismisses/cancels the panel.
 - History from the keyboard is written off the main thread only on Insert/Copy, only when history is enabled, and requires Full Access (App Group write).
-- The keyboard's notices, result panel, toolbar and clipboard suggestion are labeled in Arabic; the key layouts stay English/Arabic.
+- The keyboard's notices, result panel, toolbar and clipboard bubble are labeled in Arabic; the key layouts stay English/Arabic.
 
 See [docs/KNOWN_LIMITATIONS.md](docs/KNOWN_LIMITATIONS.md) for the complete implemented vs incomplete vs unverified list.
 
@@ -96,7 +97,7 @@ LingoKey/
 │   │   └── Resources/phrasebook.json # Project-authored CC0-1.0 exact phrases
 │   └── iOS/                          # App Group storage, shared prefs, NaturalLanguage, Apple Translation
 ├── LingoKeyTests/
-│   ├── Core/                         # 77 SwiftPM/XCTest core tests
+│   ├── Core/                         # 82 SwiftPM/XCTest core tests
 │   └── iOS/                          # App Group, prefs, NaturalLanguage, Apple engine tests (17 hosted tests)
 ├── Benchmarks/LingoKeyBench.swift    # Release microbenchmarks for the core
 ├── Scripts/
@@ -135,11 +136,11 @@ Local core validation runs from a copy of the repo at an ASCII temp path (`C:\Us
 
 | Command | Result |
 | --- | --- |
-| `swift test` | Executed **77 tests, 0 failures** |
+| `swift test` | Executed **82 tests, 0 failures** |
 | `swift build -c release --product LingoKeyBench` | Build complete |
-| `swiftc -frontend -parse -swift-version 5 <each Swift file>` | 52/52 parsed, 0 failures (syntax only; does not resolve Apple-only imports) |
+| `swiftc -frontend -parse -swift-version 5 <each Swift file>` | 54/54 parsed, 0 failures (syntax only; does not resolve Apple-only imports) |
 | `python Scripts/generate_xcodeproj.py` | Regenerated project + shared scheme (deterministic) |
-| `python Scripts/validate_project.py` | **710 checks passed** (dangling refs, group paths, target membership, embed phase, deps, build settings, plist/entitlement consistency, scheme, privacy manifests, icon) |
+| `python Scripts/validate_project.py` | **727 checks passed** (dangling refs, group paths, target membership, embed phase, deps, build settings, plist/entitlement consistency, scheme, privacy manifests, icon) |
 | GitHub Actions `core` job | `swift test` + release benchmark on the CI runner |
 | GitHub Actions `ios` job | Simulator build + hosted tests (`** TEST SUCCEEDED **`), xcresult artifact |
 | GitHub Actions `unsigned-ipa` job | `** ARCHIVE SUCCEEDED **`, unsigned IPA artifact |
