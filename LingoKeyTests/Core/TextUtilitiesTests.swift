@@ -53,6 +53,14 @@ final class TextUtilitiesTests: XCTestCase {
     func testReplaceLimitIsEnforced() {
         XCTAssertTrue(KeyboardTextExtractor.canReplaceSource(String(repeating: "a", count: 120)))
         XCTAssertFalse(KeyboardTextExtractor.canReplaceSource(String(repeating: "a", count: 121)))
+
+        XCTAssertEqual(KeyboardTextExtractor.replacementDeleteCount(beforeContext: "Hello", source: "Hello"), 5)
+        XCTAssertEqual(KeyboardTextExtractor.replacementDeleteCount(beforeContext: "Hello  ", source: "Hello"), 7)
+        XCTAssertEqual(KeyboardTextExtractor.replacementDeleteCount(beforeContext: "  Hello", source: "Hello"), 5)
+        XCTAssertEqual(KeyboardTextExtractor.replacementDeleteCount(beforeContext: "مرحبا ", source: "مرحبا"), 6)
+        XCTAssertNil(KeyboardTextExtractor.replacementDeleteCount(beforeContext: "Hello", source: "World"))
+        XCTAssertNil(KeyboardTextExtractor.replacementDeleteCount(beforeContext: nil, source: "Hello"))
+        XCTAssertNil(KeyboardTextExtractor.replacementDeleteCount(beforeContext: "Hello", source: ""))
     }
 
     func testAutoCapitalization() {

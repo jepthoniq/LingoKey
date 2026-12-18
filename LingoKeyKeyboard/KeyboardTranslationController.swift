@@ -44,7 +44,10 @@ final class KeyboardTranslationController {
     /// source and target languages. The request carries the exact source text
     /// so the caller can verify it before offering Replace.
     func translateTyped(text: String, sourceLanguageID: String, targetLanguageID: String) {
-        let replaceableSource = KeyboardTextExtractor.canReplaceSource(text) ? text : nil
+        // The source is passed through even when it is long: the host decides
+        // whether to offer the manual Replace button (120-character limit) or
+        // the automatic replace-with-undo flow.
+        let replaceableSource: String? = text
         startRequest { [weak self] gen in
             guard let self else { return }
             let request = TranslationRequest(

@@ -57,6 +57,11 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
     private var clipboardCheckGeneration = 0
     private var isKeyboardVisible = false
 
+    /// When the user taps Translate, the successful result replaces the source
+    /// text immediately; the panel then offers Undo.
+    private var pendingAutoReplace = false
+    private var lastReplacement: (source: String, translated: String)?
+
     private var backspaceDelayTimer: Timer?
     private var backspaceRepeatTimer: Timer?
     private var backspaceDeletedOnPress = false
@@ -96,6 +101,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         keyboardView.panelView.onReplace = { [weak self] in self?.replaceWithResult() }
         keyboardView.panelView.onDismiss = { [weak self] in self?.cancelTranslation() }
         keyboardView.panelView.onCancel = { [weak self] in self?.cancelTranslation() }
+        keyboardView.panelView.onUndo = { [weak self] in self?.undoReplacement() }
 
         translationController.onStateChange = { [weak self] state in
             self?.translationStateChanged(state)
@@ -254,6 +260,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
             )
             return
         }
+        pendingAutoReplace = true
         translationController.translateTyped(
             text: source,
             sourceLanguageID: sourceLanguageID,
@@ -262,6 +269,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
     }
 
     func toolbarDidTapClipboard() {
+        pendingAutoReplace = false
         cancelClipboardCheck()
         hideBanner()
         playActionHaptic()
@@ -294,6 +302,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
     }
 
     private func languagePairDidChange() {
+        pendingAutoReplace = false
         refreshToolbar()
         cancelClipboardCheck()
         hideBanner()
@@ -451,24 +460,43 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         let newPanelState: KeyboardPanelState
         switch state {
         case .idle:
+            pendingAutoReplace = false
+            lastReplacement = nil
             newPanelState = .hidden
         case .loading:
             newPanelState = .loading
         case .result(let result, let replaceableSource):
-            newPanelState = .result(
-                result,
-                replaceableSource: verifiedReplaceableSource(replaceableSource, for: result)
-            )
+            let autoReplaceSource = pendingAutoReplace
+                ? verifiedReplaceableSource(
+                    replaceableSource,
+                    for: result,
+                    maxCharacters: TranslationLimits.maxKeyboardContextCharacters
+                )
+                : nil
+            pendingAutoReplace = false
+            if let source = autoReplaceSource, autoReplace(result: result, source: source) {
+                newPanelState = .replaced(result)
+            } else {
+                newPanelState = .result(
+                    result,
+                    replaceableSource: verifiedReplaceableSource(replaceableSource, for: result)
+                )
+            }
         case .error(let message, let badge):
+            pendingAutoReplace = false
             newPanelState = .error(message: message, badge: badge)
         }
         panelState = newPanelState
         keyboardView.setPanelState(newPanelState)
     }
 
-    private func verifiedReplaceableSource(_ candidate: String?, for result: TranslationResult) -> String? {
+    private func verifiedReplaceableSource(
+        _ candidate: String?,
+        for result: TranslationResult,
+        maxCharacters: Int = TranslationLimits.maxReplaceCharacters
+    ) -> String? {
         guard let candidate,
-              KeyboardTextExtractor.canReplaceSource(candidate),
+              candidate.count <= maxCharacters,
               candidate == result.sourceText,
               let current = KeyboardTextExtractor.extractSource(
                 beforeContext: textDocumentProxy.documentContextBeforeInput
@@ -479,17 +507,67 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         return candidate
     }
 
+    /// Deletes the verified source before the cursor and inserts the
+    /// translation. Returns false without changing anything when the text no
+    /// longer matches.
+    @discardableResult
+    private func autoReplace(result: TranslationResult, source: String) -> Bool {
+        guard let context = textDocumentProxy.documentContextBeforeInput,
+              let deleteCount = KeyboardTextExtractor.replacementDeleteCount(
+                beforeContext: context,
+                source: source
+              ) else {
+            return false
+        }
+        for _ in 0..<deleteCount {
+            textDocumentProxy.deleteBackward()
+        }
+        textDocumentProxy.insertText(result.translatedText)
+        saveHistoryIfAllowed(result)
+        lastReplacement = (source: source, translated: result.translatedText)
+        playActionHaptic()
+        return true
+    }
+
+    private func undoReplacement() {
+        guard let last = lastReplacement,
+              let context = textDocumentProxy.documentContextBeforeInput,
+              let deleteCount = KeyboardTextExtractor.replacementDeleteCount(
+                beforeContext: context,
+                source: last.translated
+              ) else {
+            lastReplacement = nil
+            translationController.cancel()
+            return
+        }
+        for _ in 0..<deleteCount {
+            textDocumentProxy.deleteBackward()
+        }
+        textDocumentProxy.insertText(last.source)
+        lastReplacement = nil
+        playSelectionHaptic()
+        translationController.cancel()
+    }
+
     private var currentResult: (result: TranslationResult, replaceableSource: String?)? {
-        guard case .result(let result, let replaceableSource) = panelState else { return nil }
-        return (result, replaceableSource)
+        switch panelState {
+        case .result(let result, let replaceableSource):
+            return (result, replaceableSource)
+        case .replaced(let result):
+            return (result, nil)
+        default:
+            return nil
+        }
     }
 
     private func dismissPanelForTextChange() {
+        pendingAutoReplace = false
         guard panelState != .hidden else { return }
         translationController.cancel()
     }
 
     private func cancelTranslation() {
+        pendingAutoReplace = false
         translationController.cancel()
         playSelectionHaptic()
     }
@@ -512,19 +590,26 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
             return
         }
         UIPasteboard.general.string = current.result.translatedText
-        saveHistoryIfAllowed(current.result)
+        if !isShowingReplacedResult {
+            saveHistoryIfAllowed(current.result)
+        }
         keyboardView.panelView.showCopiedConfirmation()
         playActionHaptic()
     }
 
+    private var isShowingReplacedResult: Bool {
+        if case .replaced = panelState { return true }
+        return false
+    }
+
     private func replaceWithResult() {
         guard let current = currentResult, let source = current.replaceableSource else { return }
-        guard KeyboardTextExtractor.canReplaceSource(source),
-              source == current.result.sourceText,
-              let context = KeyboardTextExtractor.extractSource(
-                beforeContext: textDocumentProxy.documentContextBeforeInput
-              ),
-              context == source else {
+        guard source == current.result.sourceText,
+              let context = textDocumentProxy.documentContextBeforeInput,
+              let deleteCount = KeyboardTextExtractor.replacementDeleteCount(
+                beforeContext: context,
+                source: source
+              ) else {
             translationController.showError(
                 message: "تغيّر النص قبل المؤشر، لذا أُلغي الاستبدال. لم يتغير شيء. اضغط «ترجمة» مرة أخرى للمحاولة.",
                 badge: "غير متاح"
@@ -532,7 +617,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
             return
         }
 
-        for _ in source {
+        for _ in 0..<deleteCount {
             textDocumentProxy.deleteBackward()
         }
         textDocumentProxy.insertText(current.result.translatedText)
@@ -647,6 +732,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
     }
 
     private func acceptClipboardSuggestion() {
+        pendingAutoReplace = false
         guard let text = pendingSuggestionText, hasFullAccess else {
             dismissClipboardSuggestion()
             return

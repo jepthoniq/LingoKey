@@ -108,6 +108,21 @@ public enum KeyboardTextExtractor {
         source.count <= TranslationLimits.maxReplaceCharacters
     }
 
+    /// Number of characters `deleteBackward()` must remove so that `source`
+    /// (and any whitespace after it) disappears from the text before the
+    /// cursor. Returns `nil` unless the cursor is really right after `source`.
+    /// Counting the trailing whitespace explicitly avoids deleting part of the
+    /// source when the user has just typed a space.
+    public static func replacementDeleteCount(beforeContext context: String?, source: String) -> Int? {
+        guard let context, !source.isEmpty else { return nil }
+        let contentEnd = context.lastIndex { !$0.isWhitespace }.map { context.index(after: $0) }
+            ?? context.startIndex
+        let trailingWhitespace = context.distance(from: contentEnd, to: context.endIndex)
+        let content = String(context[..<contentEnd])
+        guard content.hasSuffix(source) else { return nil }
+        return source.count + trailingWhitespace
+    }
+
     /// Decides whether English auto-capitalization should turn shift on.
     public static func shouldAutoCapitalize(context: String?) -> Bool {
         guard let context else { return true }

@@ -117,7 +117,7 @@ final class KeyboardView: UIView {
             if lhsWeight != rhsWeight { return lhsWeight < rhsWeight }
             return lhs.keys.count < rhs.keys.count
         }
-        let referenceTotal = reference.map(totalWeight(of:)) ?? 1
+        let referenceTotal = reference.map { totalWeight(of: $0) } ?? 1
         let referenceCount = reference?.keys.count ?? 1
 
         let contentRowCount = max(layout.rows.count - 1, 0)

@@ -6,6 +6,9 @@ enum KeyboardPanelState: Equatable {
     case hidden
     case loading
     case result(TranslationResult, replaceableSource: String?)
+    /// The source text was already replaced by the translation; the panel
+    /// offers Undo, Copy, and Dismiss instead of Insert/Replace.
+    case replaced(TranslationResult)
     case error(message: String, badge: String)
 }
 
@@ -21,6 +24,7 @@ final class KeyboardResultPanelView: UIView {
     var onInsert: (() -> Void)?
     var onCopy: (() -> Void)?
     var onReplace: (() -> Void)?
+    var onUndo: (() -> Void)?
     var onDismiss: (() -> Void)?
     var onCancel: (() -> Void)?
 
@@ -41,6 +45,7 @@ final class KeyboardResultPanelView: UIView {
     private let dismissIconButton = UIButton(type: .system)
     private let messageLabel = UILabel()
     private let actionsContainer = UIStackView()
+    private let undoButton = UIButton(type: .system)
     private let insertButton = UIButton(type: .system)
     private let copyButton = UIButton(type: .system)
     private let replaceButton = UIButton(type: .system)
@@ -175,6 +180,15 @@ final class KeyboardResultPanelView: UIView {
         messageLabel.textColor = KeyboardTheme.keyText
         messageLabel.translatesAutoresizingMaskIntoConstraints = false
 
+        undoButton.translatesAutoresizingMaskIntoConstraints = false
+        undoButton.configuration = makeActionConfiguration(
+            title: "تراجع",
+            systemImage: "arrow.uturn.backward",
+            style: .secondary
+        )
+        undoButton.accessibilityLabel = "تراجع عن الاستبدال"
+        undoButton.addTarget(self, action: #selector(undoTapped), for: .touchUpInside)
+
         insertButton.translatesAutoresizingMaskIntoConstraints = false
         insertButton.configuration = makeActionConfiguration(title: "إدراج", systemImage: "arrow.down.to.line", style: .primary)
         insertButton.accessibilityLabel = "إدراج الترجمة"
@@ -200,7 +214,7 @@ final class KeyboardResultPanelView: UIView {
         dismissActionButton.accessibilityLabel = "تجاهل"
         dismissActionButton.addTarget(self, action: #selector(dismissTapped), for: .touchUpInside)
 
-        for button in [insertButton, copyButton, replaceButton, dismissActionButton] {
+        for button in [undoButton, insertButton, copyButton, replaceButton, dismissActionButton] {
             button.heightAnchor.constraint(equalToConstant: 27).isActive = true
             button.setContentHuggingPriority(.required, for: .horizontal)
             button.setContentCompressionResistancePriority(.required, for: .horizontal)
@@ -213,7 +227,7 @@ final class KeyboardResultPanelView: UIView {
         actionsContainer.alignment = .center
         actionsContainer.spacing = 6
         actionsContainer.translatesAutoresizingMaskIntoConstraints = false
-        [insertButton, copyButton, replaceButton, actionSpacer, dismissActionButton].forEach {
+        [undoButton, insertButton, copyButton, replaceButton, actionSpacer, dismissActionButton].forEach {
             actionsContainer.addArrangedSubview($0)
         }
         actionsContainer.heightAnchor.constraint(equalToConstant: 27).isActive = true
@@ -260,6 +274,12 @@ final class KeyboardResultPanelView: UIView {
             contentContainer.isHidden = false
             accessibilityElementsHidden = false
             configureResult(result, replaceableSource: replaceableSource)
+        case .replaced(let result):
+            activityIndicator.stopAnimating()
+            loadingContainer.isHidden = true
+            contentContainer.isHidden = false
+            accessibilityElementsHidden = false
+            configureReplaced(result)
         case .error(let message, let badge):
             activityIndicator.stopAnimating()
             loadingContainer.isHidden = true
@@ -270,6 +290,26 @@ final class KeyboardResultPanelView: UIView {
     }
 
     private func configureResult(_ result: TranslationResult, replaceableSource: String?) {
+        configureResultContent(result)
+
+        insertButton.isHidden = false
+        copyButton.isHidden = false
+        undoButton.isHidden = true
+        replaceButton.isHidden = replaceableSource == nil
+        dismissActionButton.isHidden = true
+    }
+
+    private func configureReplaced(_ result: TranslationResult) {
+        configureResultContent(result)
+
+        insertButton.isHidden = true
+        copyButton.isHidden = false
+        undoButton.isHidden = false
+        replaceButton.isHidden = true
+        dismissActionButton.isHidden = true
+    }
+
+    private func configureResultContent(_ result: TranslationResult) {
         headerLabel.text = "\(shortName(for: result.sourceLanguageID)) ← \(shortName(for: result.targetLanguageID))"
 
         let badgeText: String
@@ -298,11 +338,6 @@ final class KeyboardResultPanelView: UIView {
         messageLabel.accessibilityHint = result.quality == .experimental
             ? "عربية عراقية تجريبية، لم يتحقق منها متحدثون أصليون. من كتاب العبارات دون اتصال."
             : "محدودة بالعبارات المحددة من كتاب العبارات دون اتصال."
-
-        insertButton.isHidden = false
-        copyButton.isHidden = false
-        replaceButton.isHidden = replaceableSource == nil
-        dismissActionButton.isHidden = true
     }
 
     private func configureError(message: String, badge: String) {
@@ -323,6 +358,7 @@ final class KeyboardResultPanelView: UIView {
 
         insertButton.isHidden = true
         copyButton.isHidden = true
+        undoButton.isHidden = true
         replaceButton.isHidden = true
         dismissActionButton.isHidden = false
     }
@@ -334,18 +370,27 @@ final class KeyboardResultPanelView: UIView {
     }
 
     func showCopiedConfirmation() {
-        guard case .result = currentState else { return }
+        guard hasResultActions else { return }
         copyButton.configuration = makeActionConfiguration(title: "تم النسخ", systemImage: "checkmark", style: .secondary)
         copyButton.accessibilityLabel = "نُسخت الترجمة"
         copyResetWorkItem?.cancel()
         let work = DispatchWorkItem { [weak self] in
             guard let self else { return }
             self.copyResetWorkItem = nil
-            guard case .result = self.currentState else { return }
+            guard self.hasResultActions else { return }
             self.resetCopyButton()
         }
         copyResetWorkItem = work
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.3, execute: work)
+    }
+
+    private var hasResultActions: Bool {
+        switch currentState {
+        case .result, .replaced:
+            return true
+        default:
+            return false
+        }
     }
 
     private func resetCopyButton() {
@@ -412,6 +457,10 @@ final class KeyboardResultPanelView: UIView {
 
     @objc private func replaceTapped() {
         onReplace?()
+    }
+
+    @objc private func undoTapped() {
+        onUndo?()
     }
 
     @objc private func dismissTapped() {

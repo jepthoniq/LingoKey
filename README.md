@@ -56,7 +56,7 @@ The language catalog (`Shared/Core/Models/TranslationLanguage.swift`) lists 14 l
 - Light/dark theme; adaptive height via an auto-layout constraint updated on width/state changes.
 - Translation is async off the main thread through `TranslationManager` (actor) with cancellation, generation tokens, stale-result protection, and explicit errors.
 - Clipboard is read **only** when the keyboard becomes active (if the user opted in to clipboard suggestions **and** Full Access is granted) or on an explicit toolbar clipboard tap. Suggestion banner is compact; deduplicated; dismissed when typing starts; result requires a tap; never monitors the clipboard continuously; never logs clipboard text.
-- Typed translation uses selected source/target; Replace only when the source before the cursor is ≤120 characters and still matches at tap time; Replace does not save history; typing dismisses/cancels the panel; Copy requires Full Access and shows an explicit message otherwise.
+- Typed translation uses selected source/target. When the user taps Translate, a successful result automatically replaces the source text before the cursor (up to the 500-character context limit) and the panel offers Undo and Copy. The manual Replace button remains available for shorter sources (≤120 characters) when automatic replacement could not be verified. Typing dismisses/cancels the panel; Copy requires Full Access and shows an explicit message otherwise.
 - History from the keyboard is written off the main thread only on Insert/Copy, only when history is enabled, and requires Full Access (App Group write).
 - The keyboard's notices, result panel, toolbar and clipboard suggestion are labeled in Arabic; the key layouts stay English/Arabic.
 
