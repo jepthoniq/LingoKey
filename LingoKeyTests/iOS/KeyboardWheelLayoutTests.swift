@@ -85,6 +85,9 @@ final class KeyboardWheelLayoutTests: XCTestCase {
             XCTAssertEqual(rows.count, items.count)
             guard rows.indices.contains(selected) else { continue }
             let frame = rows[selected].convert(rows[selected].bounds, to: column)
+            if abs(frame.midY - column.bounds.midY) > 1.0 {
+                print("WHEEL DEBUG selected=\(selected)\n\(dump(column))")
+            }
             XCTAssertEqual(frame.midY, column.bounds.midY, accuracy: 1.0, "row \(selected) is not centered on the pill")
         }
     }
@@ -101,6 +104,14 @@ final class KeyboardWheelLayoutTests: XCTestCase {
 
     private func iconContainer(in row: UIView) -> UIView? {
         row.allSubviews.compactMap { $0 as? UIImageView }.first?.superview
+    }
+
+    private func dump(_ view: UIView, indent: String = "") -> String {
+        var text = "\(indent)\(type(of: view)) frame=\(view.frame) bounds=\(view.bounds)\n"
+        for subview in view.subviews {
+            text += dump(subview, indent: indent + "  ")
+        }
+        return text
     }
 }
 

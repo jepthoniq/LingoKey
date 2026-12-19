@@ -391,13 +391,14 @@ final class KeyboardView: UIView {
         translationBubbleKey?.setTranslationLoading(loading)
     }
 
-    func showTranslationBubble(text: String, footer: String, isError: Bool = false) {
+    func showTranslationBubble(text: String, isError: Bool = false) {
         guard !isLanguagePickerVisible else { return }
-        translationBubbleView.configure(text: text, footer: footer, isError: isError)
+        translationBubbleView.configure(text: text, isError: isError)
         guard let key = translationBubbleKey else { return }
 
         let keyFrame = key.convert(key.bounds, to: self)
-        let width = min(320, max(bounds.width - 16, 120))
+        let maxWidth = min(320, max(bounds.width - 16, 120))
+        let width = translationBubbleView.preferredWidth(maxWidth: maxWidth)
         let desiredHeight = translationBubbleView.preferredHeight(forWidth: width)
         let topMargin: CGFloat = 4
         let gap: CGFloat = 6

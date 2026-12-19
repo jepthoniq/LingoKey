@@ -577,17 +577,14 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
                 clipboardResultInBubble = false
                 keyboardView.setTranslationBubbleLoading(false)
                 keyboardView.toolbarView.setTranslating(false)
-                showClipboardBubble(
-                    text: result.translatedText,
-                    footer: "\(languageName(result.sourceLanguageID)) ← \(languageName(result.targetLanguageID)) · \(result.engineName)"
-                )
+                showClipboardBubble(text: result.translatedText)
                 translationController.cancel()
                 return
             case .error(let message, _):
                 clipboardResultInBubble = false
                 keyboardView.setTranslationBubbleLoading(false)
                 keyboardView.toolbarView.setTranslating(false)
-                showClipboardBubble(text: message, footer: "تعذّرت الترجمة", isError: true)
+                showClipboardBubble(text: message, isError: true)
                 translationController.cancel()
                 return
             case .idle:
@@ -630,12 +627,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         keyboardView.setPanelState(newPanelState)
     }
 
-    private func languageName(_ languageID: String) -> String {
-        TranslationLanguage.language(for: languageID)?.arabicName ?? languageID
-    }
-
-    private func showClipboardBubble(text: String, footer: String, isError: Bool = false) {
-        keyboardView.showTranslationBubble(text: text, footer: footer, isError: isError)
+    private func showClipboardBubble(text: String, isError: Bool = false) {
+        keyboardView.showTranslationBubble(text: text, isError: isError)
     }
 
     private func verifiedReplaceableSource(

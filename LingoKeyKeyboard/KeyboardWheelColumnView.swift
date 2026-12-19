@@ -269,6 +269,7 @@ final class KeyboardWheelColumnView: UIView, UIScrollViewDelegate {
         }
         rowViews = items.enumerated().map { index, item in
             let row = KeyboardWheelRowView(index: index, item: item, iconPlacement: iconPlacement)
+            row.translatesAutoresizingMaskIntoConstraints = false
             row.addTarget(self, action: #selector(rowTapped(_:)), for: .touchUpInside)
             stackView.addArrangedSubview(row)
             row.heightAnchor.constraint(equalToConstant: rowHeight).isActive = true
@@ -343,6 +344,15 @@ final class KeyboardWheelColumnView: UIView, UIScrollViewDelegate {
             // The stack's content size is only known after its own layout pass;
             // force it so the offset below is not clamped to the old size.
             scrollView.layoutIfNeeded()
+            let expectedContentHeight = CGFloat(items.count) * rowHeight
+            if scrollView.contentSize.height < expectedContentHeight {
+                // Safety net for passes where UIKit has not propagated the
+                // stack's height into the scroll view yet.
+                scrollView.contentSize = CGSize(
+                    width: max(scrollView.bounds.width, scrollView.contentSize.width),
+                    height: expectedContentHeight
+                )
+            }
             let target = targetOffset(for: selectedIndex)
             applyOffset(for: selectedIndex, animated: false)
             if abs(scrollView.contentOffset.y - target) <= 0.5 {
