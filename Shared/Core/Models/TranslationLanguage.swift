@@ -1,13 +1,13 @@
 import Foundation
 
-/// Text direction used by rendering code in the app and keyboard.
+
 public enum TextDirection: String, Codable, Sendable {
     case ltr
     case rtl
 }
 
-/// A language the app knows how to label. Actual translation support is always
-/// decided by an engine at runtime; being in this catalog is not a support claim.
+
+
 public struct TranslationLanguage: Codable, Hashable, Identifiable, Sendable {
     public enum Script: String, Codable, Sendable {
         case latin, arabic, cyrillic, han, japanese, korean, devanagari
@@ -19,12 +19,12 @@ public struct TranslationLanguage: Codable, Hashable, Identifiable, Sendable {
     public let nativeName: String
     public let direction: TextDirection
     public let script: Script
-    /// Experimental entries are never marketed as fully supported.
+    
     public let isExperimental: Bool
-    /// Identifier passed to Apple's Translation framework. `nil` means we do not
-    /// claim the framework supports this language.
+    
+    
     public let appleLanguageIdentifier: String?
-    /// Identifier used by the bundled offline phrasebook, when present.
+    
     public let phrasebookIdentifier: String?
 
     public init(
@@ -49,13 +49,13 @@ public struct TranslationLanguage: Codable, Hashable, Identifiable, Sendable {
         self.phrasebookIdentifier = phrasebookIdentifier
     }
 
-    /// Display name that works reasonably inside both English and Arabic UI.
+    
     public var displayName: String {
         nativeName == englishName ? englishName : "\(englishName) (\(nativeName))"
     }
 
-    /// Arabic label used by the Arabic-first app interface. Kept separate from
-    /// `englishName` so search and technical identifiers stay stable.
+    
+    
     public var arabicName: String {
         switch id {
         case "en": return "الإنجليزية"
@@ -75,8 +75,8 @@ public struct TranslationLanguage: Codable, Hashable, Identifiable, Sendable {
         }
     }
 
-    /// Country whose flag is shown next to the language name. Flags are only a
-    /// visual label for a language, not a claim about where it is spoken.
+    
+    
     public var flagCountryCode: String? {
         switch id {
         case "en": return "GB"
@@ -96,14 +96,14 @@ public struct TranslationLanguage: Codable, Hashable, Identifiable, Sendable {
         }
     }
 
-    /// Asset-catalog name of the flag image (FlagKit-derived, MIT).
+    
     public var flagAssetName: String? {
         flagCountryCode.map { "flag_\($0)" }
     }
 
-    /// English and Modern Standard Arabic. Other languages are listed so users
-    /// can search and understand what the system/Google engines may offer, but
-    /// only engines decide availability.
+    
+    
+    
     public static let catalog: [TranslationLanguage] = [
         TranslationLanguage(id: "en", bcp47: "en", englishName: "English", nativeName: "English",
                             direction: .ltr, script: .latin,
@@ -135,11 +135,11 @@ public struct TranslationLanguage: Codable, Hashable, Identifiable, Sendable {
                             direction: .ltr, script: .devanagari, appleLanguageIdentifier: "hi")
     ]
 
-    /// Languages that have a real, bundled keyboard layout.
+    
     public static let keyboardLayoutIDs: [String] = ["en", "ar"]
 
-    /// Languages the bundled phrasebook can actually route. Used to keep
-    /// keyboard menus honest even before an engine is queried.
+    
+    
     public static let phrasebookLanguageIDs: [String] = ["en", "ar"]
 
     public static func language(for id: String) -> TranslationLanguage? {
@@ -154,7 +154,7 @@ public struct TranslationLanguage: Codable, Hashable, Identifiable, Sendable {
     public static var arabic: TranslationLanguage { language(for: "ar")! }
 }
 
-/// Identifies a directed language pair.
+
 public struct LanguagePair: Hashable, Codable, Sendable {
     public let sourceID: String
     public let targetID: String

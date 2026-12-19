@@ -1,25 +1,25 @@
 import UIKit
 
-/// What the translation panel currently shows. Kept small and explicit so the
-/// keyboard can size itself and never leaves a stale panel on screen.
+
+
 enum KeyboardPanelState: Equatable {
     case hidden
     case loading
     case result(TranslationResult, replaceableSource: String?)
-    /// The source text was already replaced by the translation; the panel
-    /// offers Undo, Copy, and Dismiss instead of Insert/Replace.
+    
+    
     case replaced(TranslationResult)
     case error(message: String, badge: String)
 }
 
-/// Adaptive-height panel between the toolbar and the keys. It shows only:
-/// - a loading state with Cancel,
-/// - a phrasebook result (badge, two lines of translated text, Insert / Copy /
-///   optional Replace / Dismiss), or
-/// - an explicit, labelled error.
-///
-/// No result is ever inserted or copied without a user tap. Raw text is not
-/// logged by this view.
+
+
+
+
+
+
+
+
 final class KeyboardResultPanelView: UIView {
     var onInsert: (() -> Void)?
     var onCopy: (() -> Void)?
@@ -71,7 +71,7 @@ final class KeyboardResultPanelView: UIView {
         fatalError("KeyboardResultPanelView is created in code")
     }
 
-    // MARK: Setup
+    
 
     private func setup() {
         backgroundColor = KeyboardTheme.panelBackground
@@ -249,7 +249,7 @@ final class KeyboardResultPanelView: UIView {
         contentContainer.isHidden = true
     }
 
-    // MARK: State
+    
 
     func configure(state: KeyboardPanelState) {
         currentState = state
@@ -399,7 +399,7 @@ final class KeyboardResultPanelView: UIView {
         copyButton.accessibilityHint = "ينسخ النص المترجم إلى الحافظة"
     }
 
-    // MARK: Configuration helpers
+    
 
     private func makeActionConfiguration(
         title: String,
@@ -444,7 +444,7 @@ final class KeyboardResultPanelView: UIView {
         }
     }
 
-    // MARK: Actions
+    
 
     @objc private func insertTapped() {
         onInsert?()
@@ -471,7 +471,7 @@ final class KeyboardResultPanelView: UIView {
     }
 }
 
-/// Small capsule-style badge with horizontal/vertical padding.
+
 private final class PaddedBadgeLabel: UILabel {
     private let textInsets = UIEdgeInsets(top: 2, left: 5, bottom: 2, right: 5)
 

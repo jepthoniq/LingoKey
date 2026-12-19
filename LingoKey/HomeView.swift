@@ -62,7 +62,7 @@ struct HomeView: View {
         }
     }
 
-    // MARK: Engine summary
+    
 
     @ViewBuilder
     private var engineSummary: some View {
@@ -134,7 +134,7 @@ struct HomeView: View {
         }
     }
 
-    // MARK: Language bar
+    
 
     private var languageBar: some View {
         HStack(spacing: 8) {
@@ -211,7 +211,7 @@ struct HomeView: View {
         }
     }
 
-    // MARK: Input
+    
 
     private var inputCard: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -313,7 +313,7 @@ struct HomeView: View {
         }
     }
 
-    // MARK: Actions and errors
+    
 
     @ViewBuilder
     private var actionArea: some View {
@@ -363,7 +363,7 @@ struct HomeView: View {
         .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Color.orange.opacity(0.28), lineWidth: 1))
     }
 
-    // MARK: Result
+    
 
     private func resultCard(_ result: TranslationResult) -> some View {
         VStack(alignment: .leading, spacing: 12) {

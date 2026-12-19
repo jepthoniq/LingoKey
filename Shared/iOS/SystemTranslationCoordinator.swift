@@ -2,16 +2,16 @@ import Foundation
 import SwiftUI
 import Translation
 
-/// Bridges async app code to SwiftUI's `.translationTask(_:action:)` modifier.
-///
-/// SwiftUI owns the `TranslationSession` and supplies it inside the action
-/// closure. The coordinator never stores a session and never calls it after the
-/// action returns, avoiding the documented fatal error for using a session
-/// after the view disappears or the configuration changes.
-///
-/// Usage in a SwiftUI view:
-/// `.translationTask(coordinator.configuration) { session in await coordinator.handle(session: session) }`
-/// On disappear, call `coordinator.reset()`.
+
+
+
+
+
+
+
+
+
+
 @MainActor
 public final class SystemTranslationCoordinator: ObservableObject {
     public struct PendingRequest {
@@ -33,8 +33,8 @@ public final class SystemTranslationCoordinator: ObservableObject {
 
     public init() {}
 
-    /// Requests a system translation. Cancels any earlier pending request.
-    /// `sourceLanguageID` must be a concrete, Apple-supported language ID.
+    
+    
     public func translate(
         request: TranslationRequest,
         sourceLanguageID: String,
@@ -91,8 +91,8 @@ public final class SystemTranslationCoordinator: ObservableObject {
         }
     }
 
-    /// Called by the SwiftUI `.translationTask` action closure. The session is
-    /// used only within this call.
+    
+    
     public func handle(session: TranslationSession) async {
         guard let current = pending else { return }
         guard current.generation != handledGeneration else { return }
@@ -133,15 +133,15 @@ public final class SystemTranslationCoordinator: ObservableObject {
         }
     }
 
-    /// Cancels a pending request without tearing down the SwiftUI modifier.
+    
     public func cancelPending() {
         guard let pending else { return }
         self.pending = nil
         pending.continuation.resume(throwing: TranslationError.cancelled)
     }
 
-    /// Call when the host view disappears: cancels pending work and clears the
-    /// configuration so no session action is requested until the next translate.
+    
+    
     public func reset() {
         generation += 1
         cancelPending()
@@ -151,7 +151,7 @@ public final class SystemTranslationCoordinator: ObservableObject {
         handledGeneration = -1
     }
 
-    // MARK: Private
+    
 
     private func cancelIfPending(generation target: Int) {
         guard let pending, pending.generation == target else { return }
@@ -166,8 +166,8 @@ public final class SystemTranslationCoordinator: ObservableObject {
         if var existing = configuration,
            configuredSource == sourceIdentifier,
            configuredTarget == targetIdentifier {
-            // Same languages: invalidate so SwiftUI re-runs the action closure
-            // with a fresh session for new content.
+            
+            
             existing.invalidate()
             configuration = existing
         } else {

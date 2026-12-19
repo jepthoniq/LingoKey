@@ -1,9 +1,9 @@
 import UIKit
 
-// MARK: - Items
 
-/// A language row shown in the keyboard's wheel picker. `symbolName` is used
-/// for "auto-detect", which has no country flag.
+
+
+
 struct KeyboardLanguagePickerItem: Equatable {
     static let autoID = "auto"
 
@@ -13,12 +13,12 @@ struct KeyboardLanguagePickerItem: Equatable {
     let symbolName: String?
 }
 
-// MARK: - Row
 
-/// One row inside a wheel column: a round flag badge and the language name.
-/// The badge sits on the side facing the middle gap (leading for the source
-/// wheel on the right, trailing for the target wheel on the left) and the
-/// badge + name group is centered inside the row.
+
+
+
+
+
 final class KeyboardWheelRowView: UIControl {
     let index: Int
 
@@ -40,8 +40,8 @@ final class KeyboardWheelRowView: UIControl {
     }
 
     private func configure(item: KeyboardLanguagePickerItem, iconPlacement: KeyboardWheelColumnView.IconPlacement) {
-        // The picker is authored left-to-right on purpose: the two wheels keep
-        // their physical sides whatever the system language is.
+        
+        
         semanticContentAttribute = .forceLeftToRight
         backgroundColor = .clear
         isAccessibilityElement = true
@@ -137,11 +137,11 @@ final class KeyboardWheelRowView: UIControl {
     }
 }
 
-// MARK: - Wheel column
 
-/// One vertical wheel: a fixed center highlight pill with a snapping scroll
-/// view of flag + language rows on top. The rows live in a plain stack view so
-/// their content is laid out by Auto Layout instead of manual frame math.
+
+
+
+
 final class KeyboardWheelColumnView: UIView, UIScrollViewDelegate {
     enum IconPlacement {
         case leading
@@ -189,8 +189,8 @@ final class KeyboardWheelColumnView: UIView, UIScrollViewDelegate {
         highlightPill.layer.cornerCurve = .continuous
         addSubview(highlightPill)
 
-        // The scroll view sits inside a non-scrolling container so the edge
-        // fade mask stays pinned while the rows move underneath it.
+        
+        
         scrollContainer.translatesAutoresizingMaskIntoConstraints = false
         scrollContainer.backgroundColor = .clear
         scrollContainer.clipsToBounds = true
@@ -251,7 +251,7 @@ final class KeyboardWheelColumnView: UIView, UIScrollViewDelegate {
         scrollContainer.layer.mask = gradientMask
     }
 
-    // MARK: Configuration
+    
 
     func setItems(_ items: [KeyboardLanguagePickerItem], selectedIndex: Int) {
         self.items = items
@@ -276,8 +276,8 @@ final class KeyboardWheelColumnView: UIView, UIScrollViewDelegate {
         setNeedsLayout()
     }
 
-    /// Programmatic selection (swap or collision adjustment). It deliberately
-    /// does not fire `onSelect`, so the owner's pending state stays in charge.
+    
+    
     func selectRow(_ index: Int, animated: Bool) {
         guard !items.isEmpty else { return }
         let clamped = min(max(index, 0), items.count - 1)
@@ -286,7 +286,7 @@ final class KeyboardWheelColumnView: UIView, UIScrollViewDelegate {
         applyOffset(for: clamped, animated: animated)
     }
 
-    // MARK: Layout
+    
 
     private var centeringInset: CGFloat {
         max((bounds.height - rowHeight) / 2, 0)
@@ -339,22 +339,22 @@ final class KeyboardWheelColumnView: UIView, UIScrollViewDelegate {
             selectedIndex = pending
         }
 
-        // The stack's content size is only known after its own layout pass;
-        // force it so the offset below is not clamped to the old size.
+        
+        
         scrollView.layoutIfNeeded()
         let expectedContentHeight = CGFloat(items.count) * rowHeight
         if scrollView.contentSize.height < expectedContentHeight {
-            // Safety net for passes where UIKit has not propagated the
-            // stack's height into the scroll view yet.
+            
+            
             scrollView.contentSize = CGSize(
                 width: max(scrollView.bounds.width, scrollView.contentSize.width),
                 height: expectedContentHeight
             )
         }
 
-        // UIScrollView can clamp a programmatic offset back while its content
-        // size is still settling, so keep re-applying the selected row until it
-        // sticks (bounded, and never while the user is dragging).
+        
+        
+        
         if !isUserInteracting {
             let target = targetOffset(for: selectedIndex)
             if abs(scrollView.contentOffset.y - target) > 0.5 {
@@ -373,8 +373,8 @@ final class KeyboardWheelColumnView: UIView, UIScrollViewDelegate {
     private func updateRowStyles() {
         guard !rowViews.isEmpty else { return }
         let nearest = nearestIndex(forContentOffsetY: scrollView.contentOffset.y)
-        // While the user scrolls the visible row wins; otherwise the
-        // programmatic selection stays authoritative until its offset sticks.
+        
+        
         if isUserInteracting {
             selectedIndex = nearest
         }
@@ -385,7 +385,7 @@ final class KeyboardWheelColumnView: UIView, UIScrollViewDelegate {
         }
     }
 
-    // MARK: Scrolling
+    
 
     func scrollViewDidScroll(_ scrollView: UIScrollView) {
         updateRowStyles()
@@ -393,8 +393,8 @@ final class KeyboardWheelColumnView: UIView, UIScrollViewDelegate {
 
     @objc private func rowTapped(_ sender: KeyboardWheelRowView) {
         guard sender.index != selectedIndex else { return }
-        // The selection is reported by `settleSelection` when the scroll
-        // animation finishes, exactly like a manual swipe.
+        
+        
         applyOffset(for: sender.index, animated: true)
     }
 

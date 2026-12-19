@@ -39,7 +39,7 @@ def make_background() -> Image.Image:
     end = (14, 122, 112)
     for y in range(SIZE):
         t = y / (SIZE - 1)
-        # Slight diagonal shift keeps the gradient from looking flat.
+        
         for x in range(SIZE):
             u = min(1.0, max(0.0, (x / (SIZE - 1)) * 0.35 + t * 0.65))
             pixels[x, y] = (
@@ -60,13 +60,13 @@ def rounded_key(size: tuple[int, int], radius: int, fill: tuple[int, int, int, i
 def draw_swap_arrows(draw: ImageDraw.ImageDraw, cx: int, cy: int, color: tuple[int, int, int, int]) -> None:
     """Two small opposing arrows between the letters, drawn as geometry."""
     width = 9
-    # Top arrow points right.
+    
     draw.line((cx - 34, cy - 16, cx + 26, cy - 16), fill=color, width=width)
     draw.polygon(
         [(cx + 26, cy - 30), (cx + 46, cy - 16), (cx + 26, cy - 2)],
         fill=color,
     )
-    # Bottom arrow points left.
+    
     draw.line((cx - 26, cy + 16, cx + 34, cy + 16), fill=color, width=width)
     draw.polygon(
         [(cx - 26, cy + 2), (cx - 46, cy + 16), (cx - 26, cy + 30)],
@@ -100,12 +100,12 @@ def main() -> None:
         "/System/Library/Fonts/Supplemental/Arial Bold.ttf",
         "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
     )
-    # Letters are rendered only into the raster icon; no font file is shipped.
+    
     if bold_font:
         font_a = ImageFont.truetype(bold_font, 300)
         draw.text((330, 510), "A", font=font_a, fill=teal, anchor="mm")
     else:
-        # Geometric fallback: draw an A without a font.
+        
         draw.line((300, 640, 380, 400), fill=teal, width=34)
         draw.line((380, 400, 460, 640), fill=teal, width=34)
         draw.line((330, 560, 430, 560), fill=teal, width=30)
@@ -122,7 +122,7 @@ def main() -> None:
 
     draw_swap_arrows(draw, 512, 520, teal)
 
-    # Small keyboard-row motif under the key.
+    
     for index, offset in enumerate((-56, 0, 56)):
         alpha = 150 if index != 1 else 210
         draw.rounded_rectangle(

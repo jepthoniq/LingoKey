@@ -1,8 +1,8 @@
 import Foundation
 
-/// Local, user-clearable history and favorites. Writes happen on a private
-/// utility queue so neither the keyboard main thread nor SwiftUI rendering
-/// waits on disk I/O.
+
+
+
 public final class TranslationLibrary: @unchecked Sendable {
     private let fileURL: URL
     private let historyLimit: Int
@@ -34,7 +34,7 @@ public final class TranslationLibrary: @unchecked Sendable {
         }
     }
 
-    // MARK: Reads
+    
 
     public func history() -> [SavedTranslation] {
         stateLock.lock()
@@ -48,10 +48,10 @@ public final class TranslationLibrary: @unchecked Sendable {
         return snapshot.favorites
     }
 
-    // MARK: History (opt-in)
+    
 
-    /// Records a translation only when the user has enabled history. Returns
-    /// the stored entry, or `nil` when history is disabled.
+    
+    
     @discardableResult
     public func recordHistory(from result: TranslationResult, historyEnabled: Bool, now: Date = Date()) -> SavedTranslation? {
         guard historyEnabled else { return nil }
@@ -77,7 +77,7 @@ public final class TranslationLibrary: @unchecked Sendable {
         }
     }
 
-    // MARK: Favorites (explicit user action)
+    
 
     @discardableResult
     public func addFavorite(from result: TranslationResult, now: Date = Date()) -> SavedTranslation {
@@ -136,7 +136,7 @@ public final class TranslationLibrary: @unchecked Sendable {
         }
     }
 
-    /// Clears both history and favorites and writes the empty state to disk.
+    
     public func deleteAllData() {
         mutate { snapshot in
             snapshot.history.removeAll()
@@ -144,10 +144,10 @@ public final class TranslationLibrary: @unchecked Sendable {
         }
     }
 
-    // MARK: Persistence
+    
 
-    /// Waits for queued writes to finish. Intended for tests and controlled
-    /// shutdown paths; never call from the I/O queue.
+    
+    
     public func flush() {
         ioQueue.sync {}
     }
@@ -176,8 +176,8 @@ public final class TranslationLibrary: @unchecked Sendable {
             try data.write(to: url, options: [.atomic])
             #endif
         } catch {
-            // Deliberately silent: never log translation content or file paths
-            // that could reveal user data. The in-memory state stays usable.
+            
+            
         }
     }
 }

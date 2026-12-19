@@ -1,10 +1,10 @@
 import UIKit
 
-/// Root view of the keyboard extension: compact toolbar, optional clipboard
-/// suggestion banner, optional translation panel, and four key rows rendered
-/// from pure layout data. Ordinary key insertion never touches this view's
-/// hierarchy; rows are only rebuilt when the layout, page, or shift state
-/// actually changes.
+
+
+
+
+
 final class KeyboardView: UIView {
     let toolbarView = KeyboardToolbarView()
     let bannerView = ClipboardSuggestionBannerView()
@@ -98,7 +98,7 @@ final class KeyboardView: UIView {
         ])
     }
 
-    // MARK: Language picker
+    
 
     var isLanguagePickerVisible: Bool {
         !languagePickerView.isHidden
@@ -129,7 +129,7 @@ final class KeyboardView: UIView {
         languagePickerView.isHidden = true
     }
 
-    // MARK: Optional regions
+    
 
     func setBannerVisible(_ visible: Bool) {
         guard visible != showsBanner else { return }
@@ -149,7 +149,7 @@ final class KeyboardView: UIView {
         contentHeightDidChange?()
     }
 
-    // MARK: Keys
+    
 
     func render(layout: KeyboardLayoutSpec, shiftState: ShiftState) {
         currentLanguage = layout.language
@@ -160,9 +160,9 @@ final class KeyboardView: UIView {
             view.removeFromSuperview()
         }
 
-        // The widest content row defines the shared key unit so every row on a
-        // page uses the same key width. Without this, a 9-key row stretched to
-        // the full width and looked misaligned next to a 10-key row.
+        
+        
+        
         let contentRows = Array(layout.rows.dropLast())
         let reference = contentRows.max { lhs, rhs in
             let lhsWeight = totalWeight(of: lhs)
@@ -206,9 +206,9 @@ final class KeyboardView: UIView {
         let row = UIView()
         row.translatesAutoresizingMaskIntoConstraints = false
         row.backgroundColor = .clear
-        // Key order is authored left-to-right. Arabic content rows are reversed
-        // explicitly below, so the row must never be mirrored by a RTL system
-        // locale (that would reverse QWERTY and double-reverse Arabic).
+        
+        
+        
         row.semanticContentAttribute = .forceLeftToRight
 
         let stack = UIStackView()
@@ -225,9 +225,9 @@ final class KeyboardView: UIView {
             stack.centerXAnchor.constraint(equalTo: row.centerXAnchor)
         ])
 
-        // Arabic content letters read right-to-left, but edge keys such as
-        // Backspace keep their physical iOS position (right). Reverse only the
-        // runs of character keys instead of the whole row.
+        
+        
+        
         let orderedSpecs: [KeySpec]
         if isRTLContent {
             var reordered: [KeySpec] = []
@@ -317,7 +317,7 @@ final class KeyboardView: UIView {
         return row
     }
 
-    // MARK: Long-press alternates
+    
 
     @objc private func characterLongPressed(_ recognizer: UILongPressGestureRecognizer) {
         guard let button = recognizer.view as? KeyboardKeyButton else { return }
@@ -377,7 +377,7 @@ final class KeyboardView: UIView {
         alternatesPopup.isHidden = true
     }
 
-    // MARK: Translation bubble
+    
 
     var isTranslationBubbleVisible: Bool {
         !translationBubbleView.isHidden
@@ -438,7 +438,7 @@ final class KeyboardView: UIView {
         setTranslationBubbleLoading(false)
     }
 
-    // MARK: Events
+    
 
     @objc private func keyTapped(_ sender: KeyboardKeyButton) {
         onKeyTap?(sender.spec, sender)

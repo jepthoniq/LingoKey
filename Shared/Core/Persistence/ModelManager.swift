@@ -73,17 +73,17 @@ public struct ModelPack: Codable, Identifiable, Equatable, Sendable {
     }
 }
 
-/// Injected transport for model packs. No production implementation downloads
-/// anything today: LingoKey ships one bundled phrasebook and relies on iOS for
-/// system translation resources. The protocol exists so a reviewed, licensed
-/// pack can be added later without rewriting the manager.
+
+
+
+
 public protocol ModelDownloading: Sendable {
     func download(pack: ModelPack, destination: URL, progress: @escaping @Sendable (Double) -> Void) async throws
 }
 
-/// Manages pack installation state, persistence, storage usage, cancellation,
-/// retry, and removal. All state changes are actor-isolated; downloads happen
-/// outside the keyboard process and never block typing.
+
+
+
 public actor ModelManager {
     private let packsByID: [String: ModelPack]
     private let packOrder: [String]
@@ -127,7 +127,7 @@ public actor ModelManager {
         }
     }
 
-    // MARK: Queries
+    
 
     public func allPacks() -> [ModelPack] {
         packOrder.compactMap { packsByID[$0] }
@@ -145,8 +145,8 @@ public actor ModelManager {
         installedDirectory.appendingPathComponent("\(packID).pack")
     }
 
-    /// Real on-disk storage for installed packs. Bundled packs use their
-    /// measured resource size; downloaded packs use their file size.
+    
+    
     public func storageUsageBytes() -> Int64 {
         var total: Int64 = 0
         for (packID, state) in states {
@@ -166,11 +166,11 @@ public actor ModelManager {
         return total
     }
 
-    // MARK: Download lifecycle
+    
 
-    /// Starts a download and awaits its completion. Progress is reported via
-    /// the closure and via `state(for:)`. Call `cancelDownload(packID:)` from
-    /// another task to stop it.
+    
+    
+    
     public func download(packID: String, progress: (@Sendable (Double) -> Void)? = nil) async throws {
         guard let pack = packsByID[packID] else { throw ModelManagerError.unknownPack(packID) }
         if pack.isBundled { throw ModelManagerError.alreadyInstalled }
@@ -227,7 +227,7 @@ public actor ModelManager {
         states[packID] = .notInstalled
     }
 
-    // MARK: Internals
+    
 
     private func performDownload(
         pack: ModelPack,
@@ -278,7 +278,7 @@ public actor ModelManager {
             let data = try JSONEncoder().encode(installedManifest.sorted())
             try data.write(to: stateFileURL, options: [.atomic])
         } catch {
-            // State remains correct in memory; the manifest retries on next change.
+            
         }
     }
 }

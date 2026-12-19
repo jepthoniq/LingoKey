@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Two-column language chooser used from the Home screen. It mirrors the
-/// keyboard-app picker: one column per side, a swap control in the middle, and
-/// a checkmark that applies the choice.
+
+
+
 struct LanguagePickerView: View {
     @EnvironmentObject private var model: AppModel
     @Environment(\.dismiss) private var dismiss

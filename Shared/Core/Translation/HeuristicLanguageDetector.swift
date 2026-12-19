@@ -1,9 +1,9 @@
 import Foundation
 
-/// Pure Swift fallback detector. It only distinguishes Arabic script from
-/// Latin script and always marks results as approximate, so the UI can prompt
-/// for manual source selection when it matters. On iOS, `NaturalLanguageDetector`
-/// replaces this as the primary detector.
+
+
+
+
 public struct HeuristicLanguageDetector: LanguageDetector {
     public init() {}
 

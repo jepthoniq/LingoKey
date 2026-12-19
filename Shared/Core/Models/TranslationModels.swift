@@ -1,9 +1,9 @@
 import Foundation
 
-// MARK: - Style
 
-/// User-selectable tone. Engines declare which styles they can genuinely apply.
-/// The UI must show an explicit "not available" state instead of pretending.
+
+
+
 public enum TranslationStyle: String, Codable, CaseIterable, Identifiable, Sendable {
     case natural
     case casual
@@ -14,7 +14,7 @@ public enum TranslationStyle: String, Codable, CaseIterable, Identifiable, Senda
     public var id: String { rawValue }
 }
 
-// MARK: - Engine description types
+
 
 public enum EngineKind: String, Codable, Sendable {
     case system
@@ -24,11 +24,11 @@ public enum EngineKind: String, Codable, Sendable {
 }
 
 public enum TranslationQuality: String, Codable, Sendable, Comparable {
-    /// General-purpose translation (for example Apple's system translation).
+    
     case general
-    /// Exact curated phrases only. Never presented as general translation.
+    
     case phrasebookOnly
-    /// Experimental dialect coverage that has not been native-speaker validated.
+    
     case experimental
 
     private var rank: Int {
@@ -61,8 +61,8 @@ public struct EngineCapabilities: Equatable, Sendable {
     public let supportedStyles: Set<TranslationStyle>
     public let quality: TranslationQuality
     public let requiresDownload: Bool
-    /// Host-app-only engines (Apple Translation on iOS 18-25) are never
-    /// registered in the keyboard extension.
+    
+    
     public let isKeyboardUsable: Bool
     public let notes: String
 
@@ -102,10 +102,10 @@ public struct EngineRoute: Equatable, Sendable {
     public let score: Int
 }
 
-// MARK: - Request / result
 
-/// Structured, localizable notices attached to a result. The UI turns these
-/// into localized text; engines never inject unsourced marketing claims.
+
+
+
 public enum TranslationNotice: String, Codable, Equatable, Sendable {
     case phrasebookLimited
     case iraqiExperimental
@@ -118,12 +118,12 @@ public enum TranslationNotice: String, Codable, Equatable, Sendable {
 public struct TranslationRequest: Identifiable, Equatable, Sendable {
     public let id: UUID
     public let text: String
-    /// `nil` asks the manager to detect the source language. Callers should
-    /// only leave this `nil` when auto-detection is enabled for the workflow.
+    
+    
     public let sourceLanguageID: String?
     public let targetLanguageID: String
     public let style: TranslationStyle
-    /// Optional explicit engine choice. `nil` lets the registry route.
+    
     public let preferredEngineID: String?
 
     public init(
@@ -208,18 +208,18 @@ public struct TranslationResult: Equatable, Sendable {
         self.durationMilliseconds = durationMilliseconds
     }
 
-    /// A limited result is never shown as if it were general translation.
+    
     public var isLimited: Bool {
         quality != .general
     }
 }
 
-// MARK: - Detection
+
 
 public struct LanguageDetectionResult: Equatable, Sendable {
     public let languageID: String
     public let confidence: Double
-    /// True when the detected language is only a best-effort script guess.
+    
     public let isApproximate: Bool
 
     public init(languageID: String, confidence: Double, isApproximate: Bool = false) {
@@ -233,7 +233,7 @@ public protocol LanguageDetector: Sendable {
     func detect(_ text: String) async -> LanguageDetectionResult?
 }
 
-// MARK: - Errors
+
 
 public enum TranslationError: Error, Equatable, LocalizedError, Sendable {
     case emptyText
@@ -248,7 +248,7 @@ public enum TranslationError: Error, Equatable, LocalizedError, Sendable {
     case phraseNotFound
     case engineFailed(String)
     case cancelled
-    /// A newer request replaced this one; the result must not be displayed.
+    
     case stale
     case timedOut
     case systemSessionRequired
@@ -302,7 +302,7 @@ public enum TranslationError: Error, Equatable, LocalizedError, Sendable {
     }
 }
 
-// MARK: - Display helpers shared by app and keyboard
+
 
 public extension TranslationStyle {
     var displayName: String {

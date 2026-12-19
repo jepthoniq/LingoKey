@@ -3,9 +3,9 @@ import SwiftUI
 import UIKit
 import Translation
 
-/// Host-app state. Owns the app's engine registry, translation manager, local
-/// library, model-pack manager, and shared settings. Nothing here uploads data
-/// or logs user text.
+
+
+
 @MainActor
 final class AppModel: ObservableObject {
     let preferences: SharedPreferences
@@ -40,8 +40,8 @@ final class AppModel: ObservableObject {
         self.googleEngine = googleEngine
         self.lingvaEngine = lingvaEngine
         self.phrasebookEngine = phrasebookEngine
-        // Google is listed first so it wins ties; Lingva is the free web
-        // fallback, then Apple Translation and the offline phrasebook.
+        
+        
         let registry = EngineRegistry(engines: [googleEngine, lingvaEngine, systemEngine, phrasebookEngine])
         self.registry = registry
         let detector = NaturalLanguageDetector()
@@ -61,10 +61,10 @@ final class AppModel: ObservableObject {
         )
     }
 
-    // MARK: Pack catalog
-    //
-    // Only the bundled, project-authored phrasebook is offered in this build.
-    // No unvetted or restrictively licensed weights are shipped or fetched.
+    
+    
+    
+    
 
     private static func makePacks() -> [ModelPack] {
         let phrasebookSize = PhrasebookDataset.bundledByteSize()
@@ -83,7 +83,7 @@ final class AppModel: ObservableObject {
         ]
     }
 
-    // MARK: Lifecycle
+    
 
     func bootstrap() async {
         refreshLibrary()
@@ -109,7 +109,7 @@ final class AppModel: ObservableObject {
         await translationManager.clearCache()
     }
 
-    // MARK: Settings
+    
 
     func updateSettings(_ change: (inout SharedSettings) -> Void) {
         let updated = preferences.update(change)
@@ -125,7 +125,7 @@ final class AppModel: ObservableObject {
         updateSettings { $0.hasCompletedOnboarding = false }
     }
 
-    // MARK: Library
+    
 
     func refreshLibrary() {
         history = library.history()
@@ -214,7 +214,7 @@ final class AppModel: ObservableObject {
         await translationManager.clearCache()
     }
 
-    // MARK: Display helpers
+    
 
     func displayName(for languageID: String) -> String {
         TranslationLanguage.language(for: languageID)?.arabicName ?? languageID

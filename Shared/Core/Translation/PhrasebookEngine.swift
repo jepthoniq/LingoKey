@@ -1,11 +1,11 @@
 import Foundation
 
-// MARK: - Dataset
+
 
 public struct PhrasebookEntry: Codable, Equatable, Sendable {
     public let id: String
-    /// Language identifier -> phrase text. Only languages present here exist in
-    /// the entry; the engine never invents a missing translation.
+    
+    
     public let texts: [String: String]
     public let note: String?
 
@@ -60,8 +60,8 @@ public struct PhrasebookDataset: Codable, Equatable, Sendable {
         }
     }
 
-    /// Loads the bundled JSON. Uses `Bundle.module` under SwiftPM (Linux core
-    /// validation) and the enclosing app/extension bundle inside Xcode.
+    
+    
     public static func bundled() throws -> PhrasebookDataset {
         #if SWIFT_PACKAGE
         let bundle = Bundle.module
@@ -75,8 +75,8 @@ public struct PhrasebookDataset: Codable, Equatable, Sendable {
         return try decode(data)
     }
 
-    /// Real byte size of the bundled JSON, or nil when unavailable. Used by the
-    /// Models screen to show actual storage instead of a made-up size.
+    
+    
     public static func bundledByteSize() -> Int64? {
         #if SWIFT_PACKAGE
         let bundle = Bundle.module
@@ -94,15 +94,15 @@ public struct PhrasebookDataset: Codable, Equatable, Sendable {
 
 final class PhrasebookBundleToken {}
 
-// MARK: - Engine
 
-/// A deterministic, offline, exact-phrase translation engine.
-///
-/// It is deliberately narrow: it only translates phrases that are present in
-/// its curated dataset. It never translates word-by-word, never guesses, and
-/// every result carries a "limited" notice that the UI must display. It exists
-/// so the keyboard has a real, testable, license-clean on-device path while
-/// general-purpose neural engines are evaluated separately.
+
+
+
+
+
+
+
+
 public final class OfflinePhrasebookEngine: TranslationEngine, @unchecked Sendable {
     public static let engineID = "offline.phrasebook"
 
@@ -134,10 +134,10 @@ public final class OfflinePhrasebookEngine: TranslationEngine, @unchecked Sendab
         self.init(loader: { dataset })
     }
 
-    // MARK: Lazy loading
+    
 
-    // `NSLock` protects cached state. Dataset loading happens once, on the first
-    // background call that needs it, never during keyboard key handling.
+    
+    
     private func loadIndex() throws -> (dataset: PhrasebookDataset, index: [String: [String: PhrasebookEntry]]) {
         lock.lock()
         if let dataset = datasetCache, let index = indexCache {
@@ -180,7 +180,7 @@ public final class OfflinePhrasebookEngine: TranslationEngine, @unchecked Sendab
         return (loaded.dataset.version, loaded.dataset.license, loaded.dataset.entries.count, loaded.dataset.languageIDs.sorted())
     }
 
-    // MARK: TranslationEngine
+    
 
     public func availability() async -> EngineAvailability {
         do {
@@ -237,6 +237,6 @@ public final class OfflinePhrasebookEngine: TranslationEngine, @unchecked Sendab
     }
 
     public func cancelAll() async {
-        // Exact-phrase lookup is short and non-blocking; there is nothing to cancel.
+        
     }
 }

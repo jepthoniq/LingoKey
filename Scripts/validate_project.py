@@ -50,9 +50,9 @@ def expect_equal(actual: object, expected: object, message: str) -> None:
     check(actual == expected, f"{message}: expected {expected!r}, got {actual!r}")
 
 
-# ---------------------------------------------------------------------------
-# OpenStep plist parser
-# ---------------------------------------------------------------------------
+
+
+
 
 class ParseError(Exception):
     pass
@@ -194,9 +194,9 @@ class Parser:
             raise ParseError(f"Expected ',' or ')' in array, got {token!r}")
 
 
-# ---------------------------------------------------------------------------
-# Load and parse
-# ---------------------------------------------------------------------------
+
+
+
 
 def resolve_inside_root(base: Path, relative: str) -> Path | None:
     try:
@@ -229,7 +229,7 @@ def main() -> int:
     check(isinstance(objects, dict) and len(objects) > 0, "objects dictionary missing")
     assert isinstance(objects, dict)
 
-    # Every 24-hex token used as a value must exist as an object.
+    
     dangling: list[str] = []
     for identifier, obj in objects.items():
         check(isinstance(identifier, str) and len(identifier) == 24, f"Bad object id {identifier!r}")
@@ -249,7 +249,7 @@ def main() -> int:
     check(main_group_id in objects, "mainGroup missing")
     check(product_group_id in objects, "productRefGroup missing")
 
-    # Reachability: every object must be reachable from the rootObject.
+    
     reachable: set[str] = set()
     stack = [root_object_id]
     while stack:
@@ -263,9 +263,9 @@ def main() -> int:
     unreachable = sorted(set(objects) - reachable)
     check(not unreachable, f"Unreachable objects: {unreachable[:5]}")
 
-    # ------------------------------------------------------------------
-    # Group tree -> disk resolution for file references
-    # ------------------------------------------------------------------
+    
+    
+    
     resolved_paths: dict[str, Path] = {}
     parent_group: dict[str, str] = {}
     visited_groups: set[str] = set()
@@ -316,9 +316,9 @@ def main() -> int:
             return f"<unresolved:{file_id}>"
         return path.relative_to(ROOT.resolve()).as_posix()
 
-    # ------------------------------------------------------------------
-    # Targets
-    # ------------------------------------------------------------------
+    
+    
+    
     targets_by_name: dict[str, dict] = {}
     for identifier, obj in objects.items():
         if obj.get("isa") == "PBXNativeTarget":
@@ -382,7 +382,7 @@ def main() -> int:
     keyboard_resources = build_phase_files(keyboard, "PBXResourcesBuildPhase")
     test_resources = build_phase_files(tests, "PBXResourcesBuildPhase")
 
-    # Expected membership computed independently from disk.
+    
     all_swift = sorted(p.relative_to(ROOT).as_posix() for p in ROOT.rglob("*.swift"))
     shared_core = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "Shared" / "Core").rglob("*.swift"))
     shared_ios = sorted(p.relative_to(ROOT).as_posix() for p in (ROOT / "Shared" / "iOS").glob("*.swift"))
@@ -397,8 +397,8 @@ def main() -> int:
 
     expect_equal(sorted(app_sources), sorted(top_app + shared_core + shared_ios), "app target sources")
     expect_equal(sorted(keyboard_sources), sorted(keyboard_only + shared_core + keyboard_ios), "keyboard target sources")
-    # The test bundle also compiles two keyboard-only UIKit files so the wheel
-    # picker layout can be asserted on the Simulator.
+    
+    
     test_support_sources = [
         "LingoKeyKeyboard/KeyboardTheme.swift",
         "LingoKeyKeyboard/KeyboardWheelColumnView.swift",
@@ -420,7 +420,7 @@ def main() -> int:
     )
     expect_equal(sorted(test_resources), [], "test resources")
 
-    # Files that must exist on disk and be accounted for by at least one target.
+    
     covered = set(app_sources) | set(keyboard_sources) | set(test_sources)
     for rel_path in all_swift:
         if rel_path.startswith(("LingoKey/", "LingoKeyKeyboard/", "LingoKeyTests/", "Shared/")):
@@ -437,7 +437,7 @@ def main() -> int:
                 f"{plist_name} must not be in a build phase",
             )
 
-    # No duplicate build-file memberships inside one target/phase.
+    
     for label, files in (
         ("app sources", app_sources),
         ("keyboard sources", keyboard_sources),
@@ -447,7 +447,7 @@ def main() -> int:
     ):
         expect_equal(len(files), len(set(files)), f"{label} contain duplicates")
 
-    # Embed phase.
+    
     embed_phases = [objects[p] for p in app.get("buildPhases", []) if objects[p].get("isa") == "PBXCopyFilesBuildPhase"]
     expect_equal(len(embed_phases), 1, "app embed copy phase count")
     if embed_phases:
@@ -460,7 +460,7 @@ def main() -> int:
             expect_equal(embed_file.get("fileRef"), keyboard.get("productReference"), "embedded product reference")
             check("RemoveHeadersOnCopy" in embed_file.get("settings", {}).get("ATTRIBUTES", []), "embed attributes")
 
-    # Dependencies.
+    
     def dependency_targets(target: dict) -> list[str]:
         names = []
         for dep_id in target.get("dependencies", []):
@@ -480,7 +480,7 @@ def main() -> int:
     expect_equal(dependency_targets(keyboard), [], "keyboard dependencies")
     expect_equal(dependency_targets(tests), ["LingoKey"], "test dependencies")
 
-    # Build settings.
+    
     for name in ("Debug", "Release"):
         app_settings = config_settings(app, name)
         keyboard_settings = config_settings(keyboard, name)
@@ -512,12 +512,12 @@ def main() -> int:
         check((ROOT / keyboard_settings.get("INFOPLIST_FILE", "")).is_file(), f"keyboard {name} Info.plist exists")
         check((ROOT / keyboard_settings.get("CODE_SIGN_ENTITLEMENTS", "")).is_file(), f"keyboard {name} entitlements exist")
 
-    # Shell scripts must not be needed: no PBXShellScriptBuildPhase is generated.
+    
     check(not any(obj.get("isa") == "PBXShellScriptBuildPhase" for obj in objects.values()), "no shell script phases expected")
 
-    # ------------------------------------------------------------------
-    # Info.plist / entitlements consistency
-    # ------------------------------------------------------------------
+    
+    
+    
     def load_plist(rel_path: str) -> dict:
         path = ROOT / rel_path
         try:
@@ -525,7 +525,7 @@ def main() -> int:
                 data = plistlib.load(handle)
             check(isinstance(data, dict), f"{rel_path} root must be a dict")
             return data if isinstance(data, dict) else {}
-        except Exception as error:  # noqa: BLE001 - report any parse failure
+        except Exception as error:  
             failures.append(f"Could not parse {rel_path}: {error}")
             return {}
 
@@ -564,8 +564,8 @@ def main() -> int:
             f"{label} App Group entitlement",
         )
 
-    # Privacy manifests must be present in both bundles and keep the same
-    # honest "no tracking / no collected data" declarations.
+    
+    
     for rel_path in ("LingoKey/PrivacyInfo.xcprivacy", "LingoKeyKeyboard/PrivacyInfo.xcprivacy"):
         manifest = load_plist(rel_path)
         check(manifest.get("NSPrivacyTracking") is False, f"{rel_path}: NSPrivacyTracking must be false")
@@ -594,9 +594,9 @@ def main() -> int:
     preferences_source = (ROOT / "Shared" / "iOS" / "SharedPreferences.swift").read_text(encoding="utf-8")
     check("AppStorageLocation.appGroupIdentifier" in preferences_source, "SharedPreferences must use AppStorageLocation")
 
-    # ------------------------------------------------------------------
-    # Scheme
-    # ------------------------------------------------------------------
+    
+    
+    
     try:
         scheme_tree = ET.parse(SCHEME)
         scheme_root = scheme_tree.getroot()
@@ -628,13 +628,13 @@ def main() -> int:
     except ET.ParseError as error:
         failures.append(f"Scheme XML is not well-formed: {error}")
 
-    # ------------------------------------------------------------------
-    # Assets
-    # ------------------------------------------------------------------
+    
+    
+    
     def load_json(rel_path: str) -> dict:
         try:
             return json.loads((ROOT / rel_path).read_text(encoding="utf-8"))
-        except Exception as error:  # noqa: BLE001
+        except Exception as error:  
             failures.append(f"Could not parse {rel_path}: {error}")
             return {}
 
@@ -659,9 +659,9 @@ def main() -> int:
                 expect_equal(bit_depth, 8, "App icon bit depth")
                 expect_equal(color_type, 2, "App icon color type (RGB, no alpha)")
 
-    # ------------------------------------------------------------------
-    # Report
-    # ------------------------------------------------------------------
+    
+    
+    
     print(f"Validated {checks} checks on {PBXPROJ.relative_to(ROOT)} and related files.")
     print(f"Objects: {len(objects)} (reachable: {len(reachable)})")
     print(

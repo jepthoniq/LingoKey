@@ -1,9 +1,9 @@
 import Foundation
 import Dispatch
 
-/// Coordinates detection, routing, cancellation, stale-result prevention,
-/// timeouts, and a small in-memory cache. It is an actor so callers can use it
-/// from the app, the keyboard, or tests without blocking the main thread.
+
+
+
 public actor TranslationManager {
     private let registry: EngineRegistry
     private let detector: any LanguageDetector
@@ -29,7 +29,7 @@ public actor TranslationManager {
         self.timeoutNanoseconds = timeoutNanoseconds
     }
 
-    // MARK: Public API
+    
 
     public func detectLanguage(for text: String) async -> LanguageDetectionResult? {
         let trimmed = TextUtilities.trimmed(text)
@@ -41,36 +41,36 @@ public actor TranslationManager {
         await registry.routes(for: pair, style: style, preferredEngineID: preferredEngineID)
     }
 
-    /// Cancels any earlier request and returns only this request's result.
-    /// If a later request supersedes this one, this call throws `.stale`.
+    
+    
     public func translate(_ request: TranslationRequest) async throws -> TranslationResult {
         try await performRequest(request, debounceNanoseconds: 0)
     }
 
-    /// Deliberate debounce for workflows that opt into waiting before sending.
-    /// Plain typing never calls this automatically.
+    
+    
     public func translateDebounced(_ request: TranslationRequest, debounceNanoseconds: UInt64) async throws -> TranslationResult {
         try await performRequest(request, debounceNanoseconds: debounceNanoseconds)
     }
 
-    /// Cancels the in-flight request. Any awaiting caller receives `.stale`.
+    
     public func cancelCurrent() {
         generation += 1
         currentTask?.cancel()
         currentTask = nil
     }
 
-    /// Clears the in-memory result cache. Call on memory warnings.
+    
     public func clearCache() {
         cache.removeAll(keepingCapacity: false)
         cacheKeyOrder.removeAll(keepingCapacity: false)
     }
 
-    /// Internal hook used by tests to wait until an earlier request has been
-    /// registered without exposing request contents.
+    
+    
     func testing_generation() -> Int { generation }
 
-    // MARK: Implementation
+    
 
     private func performRequest(_ request: TranslationRequest, debounceNanoseconds: UInt64) async throws -> TranslationResult {
         if Task.isCancelled { throw TranslationError.cancelled }
@@ -172,7 +172,7 @@ public actor TranslationManager {
         }
     }
 
-    /// Runs independently of actor state so cancelling a task never blocks.
+    
     private static func execute(
         request: TranslationRequest,
         trimmedText: String,
@@ -249,11 +249,11 @@ public actor TranslationManager {
             style: request.style
         )
 
-        // Try the best route, then the next ones only when no engine was
-        // forced. The result names the engine that actually answered and adds
-        // an explicit fallback notice, so this is never a silent switch. If
-        // every route fails, report the top-ranked engine's error instead of a
-        // secondary phrasebook miss.
+        
+        
+        
+        
+        
         var firstError: TranslationError?
         for (index, route) in rankedRoutes.enumerated() {
             guard let engine = registry.engine(withID: route.engineID) else { continue }

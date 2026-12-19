@@ -1,8 +1,8 @@
 import UIKit
 
-/// Speech bubble with a tail that points at the translation key in the bottom
-/// row. It shows the translated text and a small close button. Display-only:
-/// it never inserts or copies text.
+
+
+
 final class TranslationBubbleView: UIView {
     var onClose: (() -> Void)?
     var tailX: CGFloat = 0 {
@@ -122,15 +122,15 @@ final class TranslationBubbleView: UIView {
         isHidden = true
     }
 
-    /// Width that hugs short translations and grows up to `maxWidth`.
+    
     func preferredWidth(maxWidth: CGFloat) -> CGFloat {
         let textWidth = ceil(textLabel.intrinsicContentSize.width) + 18
         return min(maxWidth, max(textWidth, 120))
     }
 
-    /// Full height needed to show the complete translation without truncating
-    /// any line, plus the close row. The keyboard clamps the bubble to the
-    /// available space and the scroll view inside keeps longer text readable.
+    
+    
+    
     func preferredHeight(forWidth width: CGFloat) -> CGFloat {
         let contentWidth = max(width - 18, 40)
         textLabel.preferredMaxLayoutWidth = contentWidth

@@ -23,8 +23,8 @@ final class EngineRegistryTests: XCTestCase {
     }
 
     func testDownloadableGeneralEngineOutranksReadyPhrasebook() async {
-        // In the host app, a general engine that needs the system download
-        // prompt is still preferable to a limited phrasebook for free text.
+        
+        
         let general = MockEngine(id: "general", displayName: "General", kind: .system,
                                  capabilities: generalCaps(), availability: .needsDownload("Language pack"))
         let phrasebook = MockEngine(id: "phrasebook", displayName: "Phrasebook", kind: .phrasebook)

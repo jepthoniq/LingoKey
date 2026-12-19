@@ -3,13 +3,13 @@ import Foundation
 import FoundationNetworking
 #endif
 
-/// General-purpose translation through Google's public web endpoint.
-///
-/// This uses the keyless `translate_a/single` endpoint (the one the Google
-/// Translate web widget uses), not the paid Cloud Translation API. It is
-/// therefore labeled as unofficial: Google can change or block it at any time,
-/// and text leaves the device. The engine never fabricates a result: network
-/// and parsing failures become explicit errors.
+
+
+
+
+
+
+
 public final class GoogleTranslationEngine: TranslationEngine, @unchecked Sendable {
     public static let engineID = "google.translate"
 
@@ -38,11 +38,11 @@ public final class GoogleTranslationEngine: TranslationEngine, @unchecked Sendab
         self.transport = transport
     }
 
-    // MARK: TranslationEngine
+    
 
     public func availability() async -> EngineAvailability {
-        // Reachability is only knowable when a request runs; a network error
-        // is surfaced explicitly by `translate`.
+        
+        
         .ready
     }
 
@@ -121,10 +121,10 @@ public final class GoogleTranslationEngine: TranslationEngine, @unchecked Sendab
 
     public func cancelAll() async {}
 
-    // MARK: Helpers
+    
 
-    /// One retry after a short pause when Google rate-limits (429). The second
-    /// response is returned as-is so the caller can report the failure.
+    
+    
     private func transportWithRateLimitRetry(_ request: URLRequest) async throws -> (Data, URLResponse) {
         let first = try await transport(request)
         if let http = first.1 as? HTTPURLResponse, http.statusCode == 429 {
@@ -134,7 +134,7 @@ public final class GoogleTranslationEngine: TranslationEngine, @unchecked Sendab
         return first
     }
 
-    /// Google expects its own language codes for a few catalog entries.
+    
     static func googleCode(for languageID: String) -> String? {
         switch languageID {
         case "zh-Hans": return "zh-CN"
@@ -143,8 +143,8 @@ public final class GoogleTranslationEngine: TranslationEngine, @unchecked Sendab
         }
     }
 
-    /// Extracts and joins the translated segments from Google's array reply:
-    /// `[[["translated", "source", ...], ...], null, "en", ...]`.
+    
+    
     static func parseTranslation(_ data: Data) -> String? {
         guard let json = try? JSONSerialization.jsonObject(with: data) as? [Any],
               let segments = json.first as? [Any] else {

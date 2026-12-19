@@ -1,9 +1,9 @@
 import XCTest
 import UIKit
 
-/// Verifies the wheel rows used by the keyboard language picker actually lay
-/// out the flag badge and the language name inside the row, and that the
-/// selected row lines up with the fixed highlight pill.
+
+
+
 final class KeyboardWheelLayoutTests: XCTestCase {
     private let items = [
         KeyboardLanguagePickerItem(id: "en", title: "الإنجليزية", flagAssetName: nil, symbolName: "globe"),
@@ -11,7 +11,7 @@ final class KeyboardWheelLayoutTests: XCTestCase {
         KeyboardLanguagePickerItem(id: "fr", title: "الفرنسية", flagAssetName: nil, symbolName: "globe")
     ]
 
-    // MARK: Row layout
+    
 
     func testLeadingRowShowsFlagBeforeVisibleName() {
         let row = KeyboardWheelRowView(index: 0, item: items[0], iconPlacement: .leading)
@@ -69,11 +69,11 @@ final class KeyboardWheelLayoutTests: XCTestCase {
         XCTAssertTrue(row.bounds.contains(labelFrame), "Long language name falls outside the row")
     }
 
-    // MARK: Wheel alignment
+    
 
     func testSelectedWheelRowAlignsWithHighlightPill() {
-        // A window matches the real keyboard and lets UIKit settle the scroll
-        // view's content size before the offset is asserted.
+        
+        
         let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 300))
         window.isHidden = false
         defer { window.isHidden = true }
@@ -99,7 +99,7 @@ final class KeyboardWheelLayoutTests: XCTestCase {
         }
     }
 
-    // MARK: Helpers
+    
 
     private func rows(in view: UIView) -> [KeyboardWheelRowView] {
         view.allSubviews.compactMap { $0 as? KeyboardWheelRowView }

@@ -54,7 +54,7 @@ struct LanguagesView: View {
         .searchable(text: $searchText, prompt: "ابحث في اللغات")
     }
 
-    // MARK: Controls
+    
 
     private var sourcePicker: some View {
         Picker("المصدر", selection: sourceBinding) {
@@ -137,7 +137,7 @@ struct LanguagesView: View {
         }
     }
 
-    // MARK: Rows
+    
 
     private func languageRow(_ language: TranslationLanguage) -> some View {
         HStack(alignment: .top, spacing: 12) {

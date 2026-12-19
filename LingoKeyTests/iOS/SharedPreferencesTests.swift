@@ -1,9 +1,9 @@
 import XCTest
 @testable import LingoKey
 
-/// Verifies the App Group preferences wrapper shared by the app and keyboard.
-/// Each test uses its own throwaway suite so the real `group.com.lingokey.app`
-/// domain is never touched.
+
+
+
 final class SharedPreferencesTests: XCTestCase {
     private let keyPrefix = "lingokey.settings."
     private var suiteName: String!
@@ -114,8 +114,8 @@ final class SharedPreferencesTests: XCTestCase {
                 "Unexpected preferences key written: \(key)"
             )
             if let value = defaults.object(forKey: key) as? String {
-                // Only short identifiers/style names are ever stored here, never
-                // clipboard contents, keystrokes, or translated text.
+                
+                
                 XCTAssertLessThanOrEqual(value.count, 40, "Unexpectedly long value for \(key)")
             }
         }

@@ -6,7 +6,7 @@ import XCTest
 @testable import LingoKeyCore
 #endif
 
-// MARK: - Detector mock
+
 
 final class MockDetector: LanguageDetector, @unchecked Sendable {
     private let lock = NSLock()
@@ -42,7 +42,7 @@ final class MockDetector: LanguageDetector, @unchecked Sendable {
     }
 }
 
-// MARK: - Engine mock
+
 
 final class MockEngine: TranslationEngine, @unchecked Sendable {
     let id: String
@@ -152,8 +152,8 @@ final class MockEngine: TranslationEngine, @unchecked Sendable {
 
         if delay > 0 {
             if ignores {
-                // Simulates a stubborn engine that does not cooperate with
-                // cancellation so the manager's stale-result guard is exercised.
+                
+                
                 try? await Task.sleep(nanoseconds: delay)
             } else {
                 var remaining = delay
@@ -177,7 +177,7 @@ final class MockEngine: TranslationEngine, @unchecked Sendable {
     }
 }
 
-// MARK: - Helpers
+
 
 enum TestSupport {
     static func makeCapabilities(

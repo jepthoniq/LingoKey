@@ -8,8 +8,8 @@ protocol KeyboardToolbarViewDelegate: AnyObject {
     func toolbarDidTapAppearance()
 }
 
-/// Compact toolbar shown above the keyboard: source/target language pills
-/// (each opening the wheel picker), swap, appearance (day/night) and Translate.
+
+
 final class KeyboardToolbarView: UIView {
     weak var delegate: KeyboardToolbarViewDelegate?
 
@@ -71,12 +71,12 @@ final class KeyboardToolbarView: UIView {
         targetButton.accessibilityHint = "يفتح قائمة اختيار لغة الهدف"
     }
 
-    /// Replaces the Translate icon with a spinner while a request runs.
+    
     func setTranslating(_ translating: Bool) {
         translateButton.configuration?.showsActivityIndicator = translating
     }
 
-    /// Updates the day/night button icon and accessibility value.
+    
     func updateAppearance(_ mode: KeyboardAppearanceMode) {
         let symbol: String
         let title: String
@@ -103,7 +103,7 @@ final class KeyboardToolbarView: UIView {
         appearanceButton.accessibilityHint = "يبدّل بين الوضع التلقائي والنهاري والليلي"
     }
 
-    // MARK: Setup
+    
 
     private func setup() {
         backgroundColor = KeyboardTheme.toolbarBackground
@@ -224,9 +224,9 @@ final class KeyboardToolbarView: UIView {
         return TranslationLanguage.language(for: languageID)?.arabicName ?? languageID
     }
 
-    /// Round flag image used by the language pills. FlagKit
-    /// assets are rectangular, so the center square is cropped and clipped to
-    /// a circle here.
+    
+    
+    
     private func circularFlagImage(for languageID: String, size: CGFloat = 16) -> UIImage? {
         guard let assetName = TranslationLanguage.language(for: languageID)?.flagAssetName,
               let flag = UIImage(named: assetName) else {
@@ -249,7 +249,7 @@ final class KeyboardToolbarView: UIView {
         return image.withRenderingMode(.alwaysOriginal)
     }
 
-    // MARK: Actions
+    
 
     @objc private func sourceTapped() {
         delegate?.toolbarDidTapSource()

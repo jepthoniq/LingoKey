@@ -43,7 +43,7 @@ struct LibraryView: View {
     }
 }
 
-// MARK: - History screen
+
 
 struct HistoryView: View {
     @EnvironmentObject private var model: AppModel
@@ -119,7 +119,7 @@ struct HistoryView: View {
     }
 }
 
-// MARK: - Favorites screen
+
 
 struct FavoritesView: View {
     @EnvironmentObject private var model: AppModel
@@ -178,7 +178,7 @@ struct FavoritesView: View {
     }
 }
 
-// MARK: - Shared saved translation card
+
 
 struct SavedTranslationCard: View {
     let saved: SavedTranslation

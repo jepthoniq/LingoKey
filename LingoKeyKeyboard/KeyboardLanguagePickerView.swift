@@ -1,6 +1,6 @@
 import UIKit
 
-// MARK: - Items and order
+
 
 extension KeyboardLanguagePickerItem {
     static func items(for languageIDs: [String], includeAuto: Bool) -> [KeyboardLanguagePickerItem] {
@@ -29,8 +29,8 @@ extension KeyboardLanguagePickerItem {
         return result
     }
 
-    /// Short Arabic labels matching the compact picker design (the full
-    /// accessibility names still say "Modern Standard Arabic").
+    
+    
     private static func pickerTitle(for language: TranslationLanguage) -> String {
         switch language.id {
         case "ar": return "العربية"
@@ -40,9 +40,9 @@ extension KeyboardLanguagePickerItem {
     }
 }
 
-/// Display order for the picker wheels. It mirrors the reference design:
-/// English and Arabic sit near the middle with their neighbouring languages
-/// visible above and below them instead of starting at the top edge.
+
+
+
 enum KeyboardLanguagePickerOrder {
     static let preferred: [String] = [
         "de", "es", "en", "it", "pt", "tr", "ru", "zh-Hans", "ar", "fr", "ja", "ko", "hi"
@@ -63,11 +63,11 @@ enum KeyboardLanguagePickerOrder {
     }
 }
 
-// MARK: - Picker overlay
 
-/// Full-keyboard language picker styled after the reference design: a centered
-/// title with a circular checkmark on the top-left, a target wheel on the left,
-/// a source wheel on the right, and a circular swap button between them.
+
+
+
+
 final class KeyboardLanguagePickerView: UIView {
     var onConfirm: ((String, String) -> Void)?
     var onInteraction: (() -> Void)?
@@ -94,7 +94,7 @@ final class KeyboardLanguagePickerView: UIView {
         fatalError("KeyboardLanguagePickerView is created in code")
     }
 
-    // MARK: Setup
+    
 
     private func setup() {
         backgroundColor = KeyboardTheme.pickerBackground
@@ -171,9 +171,9 @@ final class KeyboardLanguagePickerView: UIView {
             swapButton.widthAnchor.constraint(equalToConstant: 34),
             swapButton.heightAnchor.constraint(equalToConstant: 34),
 
-            // The target wheel is on the physical left and the source wheel on
-            // the physical right, matching the reference layout and the toolbar
-            // pills (source on the right, target on the left).
+            
+            
+            
             targetColumn.leftAnchor.constraint(equalTo: leftAnchor, constant: 4),
             targetColumn.rightAnchor.constraint(equalTo: swapButton.leftAnchor, constant: -6),
             targetColumn.topAnchor.constraint(equalTo: wheelAreaGuide.topAnchor),
@@ -186,7 +186,7 @@ final class KeyboardLanguagePickerView: UIView {
         ])
     }
 
-    // MARK: Configuration
+    
 
     func configure(sourceID: String, targetID: String, availableLanguageIDs: [String]) {
         let validIDs = availableLanguageIDs.filter { TranslationLanguage.language(for: $0) != nil }
@@ -221,7 +221,7 @@ final class KeyboardLanguagePickerView: UIView {
         swapButton.accessibilityHint = enabled ? nil : "غير متاح مع الكشف التلقائي"
     }
 
-    // MARK: Selection
+    
 
     private func sourceOrTargetSelected(_ index: Int, isSource: Bool) {
         if isSource {
@@ -281,7 +281,7 @@ final class KeyboardLanguagePickerView: UIView {
         return targetItems.first(where: { $0.id != excludedID })?.id ?? excludedID
     }
 
-    // MARK: Actions
+    
 
     @objc private func swapTapped() {
         guard pendingSourceID != KeyboardLanguagePickerItem.autoID else { return }

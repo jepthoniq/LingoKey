@@ -1,10 +1,10 @@
 import Foundation
 
-// MARK: - Direction
+
 
 public enum TextUtilities {
-    /// Returns the dominant strong direction of a string using Unicode ranges.
-    /// Digits and punctuation are direction-neutral. Ties default to left-to-right.
+    
+    
     public static func dominantDirection(of text: String) -> TextDirection {
         var rtl = 0
         var ltr = 0
@@ -30,8 +30,8 @@ public enum TextUtilities {
 
     public static func isStrongRTL(_ scalar: Unicode.Scalar) -> Bool {
         let v = scalar.value
-        return (0x0590...0x05FF).contains(v)       // Hebrew
-            || (0x0600...0x06FF).contains(v)       // Arabic
+        return (0x0590...0x05FF).contains(v)       
+            || (0x0600...0x06FF).contains(v)       
             || (0x0750...0x077F).contains(v)
             || (0x08A0...0x08FF).contains(v)
             || (0xFB1D...0xFDFF).contains(v)
@@ -43,40 +43,40 @@ public enum TextUtilities {
         if (0x0041...0x005A).contains(v) || (0x0061...0x007A).contains(v) { return true }
         if (0x00C0...0x02AF).contains(v) { return true }
         if (0x0370...0x052F).contains(v) { return true }
-        if (0x0900...0x097F).contains(v) { return true } // Devanagari
-        if (0x3040...0x30FF).contains(v) { return true } // Hiragana / Katakana
-        if (0x4E00...0x9FFF).contains(v) { return true } // CJK
-        if (0xAC00...0xD7AF).contains(v) { return true } // Hangul
+        if (0x0900...0x097F).contains(v) { return true } 
+        if (0x3040...0x30FF).contains(v) { return true } 
+        if (0x4E00...0x9FFF).contains(v) { return true } 
+        if (0xAC00...0xD7AF).contains(v) { return true } 
         return false
     }
 
-    // MARK: - Normalization for exact phrase lookup
+    
 
-    /// Normalizes text for exact-match phrasebook lookup only.
-    /// This is not used for display and does not translate word-by-word.
+    
+    
     public static func normalizedForLookup(_ text: String) -> String {
         let compatibility = text.precomposedStringWithCompatibilityMapping
         var scalars = String.UnicodeScalarView()
         for scalar in compatibility.unicodeScalars {
-            // Strip Arabic harakat and tatweel so "مَرْحَبًا" matches "مرحبا".
+            
             if (0x064B...0x065F).contains(scalar.value) { continue }
             if scalar.value == 0x0670 || scalar.value == 0x0640 { continue }
             scalars.append(scalar)
         }
         var result = String(scalars).lowercased()
-        // Drop leading/trailing punctuation and whitespace.
+        
         result = result.trimmingCharacters(in: CharacterSet.punctuationCharacters.union(.whitespacesAndNewlines).union(.symbols))
-        // Collapse internal whitespace to single spaces.
+        
         result = result.split(whereSeparator: { $0.isWhitespace }).joined(separator: " ")
         return result
     }
 
-    /// Removes leading/trailing whitespace and newlines.
+    
     public static func trimmed(_ text: String) -> String {
         text.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
-    /// Returns at most `maxLength` Characters from the end of the string.
+    
     public static func suffix(_ text: String, maxLength: Int) -> String {
         guard maxLength > 0 else { return "" }
         guard text.count > maxLength else { return text }
@@ -84,12 +84,12 @@ public enum TextUtilities {
     }
 }
 
-// MARK: - Keyboard source extraction
+
 
 public enum KeyboardTextExtractor {
-    /// Extracts the text immediately before the cursor that the keyboard offers
-    /// to translate. The caller must only invoke this in response to an explicit
-    /// user action (Translate or accepting a clipboard suggestion).
+    
+    
+    
     public static func extractSource(beforeContext context: String?, maxLength: Int = TranslationLimits.maxKeyboardContextCharacters) -> String? {
         guard let context else { return nil }
         let trimmed = context.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -102,17 +102,17 @@ public enum KeyboardTextExtractor {
         text.unicodeScalars.contains { CharacterSet.letters.contains($0) }
     }
 
-    /// True when a replacement is small enough to perform synchronously on the
-    /// main thread with repeated `deleteBackward()` calls.
+    
+    
     public static func canReplaceSource(_ source: String) -> Bool {
         source.count <= TranslationLimits.maxReplaceCharacters
     }
 
-    /// Number of characters `deleteBackward()` must remove so that `source`
-    /// (and any whitespace after it) disappears from the text before the
-    /// cursor. Returns `nil` unless the cursor is really right after `source`.
-    /// Counting the trailing whitespace explicitly avoids deleting part of the
-    /// source when the user has just typed a space.
+    
+    
+    
+    
+    
     public static func replacementDeleteCount(beforeContext context: String?, source: String) -> Int? {
         guard let context, !source.isEmpty else { return nil }
         let contentEnd = context.lastIndex { !$0.isWhitespace }.map { context.index(after: $0) }
@@ -123,7 +123,7 @@ public enum KeyboardTextExtractor {
         return source.count + trailingWhitespace
     }
 
-    /// Decides whether English auto-capitalization should turn shift on.
+    
     public static func shouldAutoCapitalize(context: String?) -> Bool {
         guard let context else { return true }
         if context.hasSuffix("\n") { return true }
@@ -133,7 +133,7 @@ public enum KeyboardTextExtractor {
     }
 }
 
-// MARK: - Clipboard plausibility and suggestion policy
+
 
 public enum ClipboardSuggestionDecision: Equatable, Sendable {
     case suggest(detectedLanguageID: String)
@@ -161,9 +161,9 @@ public struct ClipboardSuggestionPolicy: Sendable {
         self.minimumCharacters = minimumCharacters
     }
 
-    /// Pure decision function. The caller supplies a non-reversible fingerprint
-    /// of the clipboard text and the fingerprint of the last suggestion the user
-    /// already saw; raw clipboard text is never stored by this policy.
+    
+    
+    
     public func evaluate(
         text: String,
         targetLanguageID: String,
@@ -194,17 +194,17 @@ public struct ClipboardSuggestionPolicy: Sendable {
         let lower = text.lowercased()
         if lower.hasPrefix("http://") || lower.hasPrefix("https://") || lower.hasPrefix("www.") { return true }
         if lower.contains("://"), !lower.contains(" ") { return true }
-        // An email address with no spaces is not useful to translate either.
+        
         if !lower.contains(" "), lower.contains("@"), lower.contains(".") { return true }
         return false
     }
 }
 
-// MARK: - Fingerprinting
 
-/// Deterministic non-reversible-enough local fingerprint for clipboard dedupe.
-/// On iOS the keyboard uses this salted FNV-1a 64-bit value rather than keeping
-/// clipboard contents. It is only ever compared for equality and never logged.
+
+
+
+
 public enum LocalFingerprint {
     public static func fingerprint(_ text: String, salt: String = "lingokey.clipboard.v1") -> String {
         var hash: UInt64 = 0xcbf29ce484222325
@@ -216,7 +216,7 @@ public enum LocalFingerprint {
     }
 }
 
-// MARK: - Shift state machine
+
 
 public enum ShiftState: Equatable, Sendable {
     case off
@@ -224,7 +224,7 @@ public enum ShiftState: Equatable, Sendable {
     case locked
 }
 
-/// Pure, UIKit-free shift/caps logic so it can be unit tested.
+
 public struct ShiftStateMachine: Equatable, Sendable {
     public private(set) var state: ShiftState = .off
     private var lastTapTime: TimeInterval?
@@ -256,7 +256,7 @@ public struct ShiftStateMachine: Equatable, Sendable {
         return state
     }
 
-    /// Called after a letter is inserted. One-shot shift clears; caps lock stays.
+    
     public mutating func consumeLetter() {
         if state == .oneShot {
             state = .off

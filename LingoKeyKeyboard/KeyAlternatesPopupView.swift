@@ -1,8 +1,8 @@
 import UIKit
 
-/// Small popup shown above a key while it is long-pressed. It is display-only:
-/// the long-press gesture on the key keeps tracking the finger, and the
-/// keyboard inserts whichever alternate is highlighted on release.
+
+
+
 final class KeyAlternatesPopupView: UIView {
     private let stack = UIStackView()
     private var buttons: [UIButton] = []
@@ -82,8 +82,8 @@ final class KeyAlternatesPopupView: UIView {
         updateHighlight()
     }
 
-    /// Nearest alternate to a point in this view's coordinate space. Used
-    /// while the finger slides so selection never jumps to nil.
+    
+    
     func index(at point: CGPoint) -> Int? {
         guard !buttons.isEmpty else { return nil }
         layoutIfNeeded()

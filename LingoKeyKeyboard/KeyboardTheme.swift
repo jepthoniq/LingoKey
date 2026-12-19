@@ -1,8 +1,8 @@
 import UIKit
 
-/// Adaptive light/dark colors for the keyboard. Dynamic UIColor providers mean
-/// the keyboard follows the system appearance without re-rendering on every
-/// trait change.
+
+
+
 enum KeyboardTheme {
     static let background = UIColor { traits in
         traits.userInterfaceStyle == .dark
@@ -58,8 +58,8 @@ enum KeyboardTheme {
             : UIColor(red: 0.04, green: 0.44, blue: 0.39, alpha: 1)
     }
 
-    /// Bright green used by the primary Translate action, close to the iOS
-    /// keyboard apps the visual design follows.
+    
+    
     static let translateGreen = UIColor { traits in
         traits.userInterfaceStyle == .dark
             ? UIColor(red: 0.32, green: 0.80, blue: 0.44, alpha: 1)
@@ -122,21 +122,21 @@ enum KeyboardTheme {
             : UIColor(white: 0.0, alpha: 0.10)
     }
 
-    /// Dark keyboard-height surface for the language picker overlay.
+    
     static let pickerBackground = UIColor { traits in
         traits.userInterfaceStyle == .dark
             ? UIColor(red: 0.17, green: 0.17, blue: 0.18, alpha: 1)
             : UIColor(red: 0.93, green: 0.94, blue: 0.96, alpha: 1)
     }
 
-    /// Center-row highlight behind the selected language in the wheel picker.
+    
     static let pickerRowHighlight = UIColor { traits in
         traits.userInterfaceStyle == .dark
             ? UIColor(white: 1.0, alpha: 0.06)
             : UIColor(white: 0.0, alpha: 0.07)
     }
 
-    /// Circular checkmark, swap button, and the globe badge behind "auto".
+    
     static let pickerControlBackground = UIColor { traits in
         traits.userInterfaceStyle == .dark
             ? UIColor(white: 1.0, alpha: 0.25)
@@ -144,9 +144,9 @@ enum KeyboardTheme {
     }
 }
 
-/// Layout constants shared by the view hierarchy and the view controller's
-/// adaptive height constraint. The keyboard grows only when the clipboard
-/// suggestion banner or the translation panel is visible.
+
+
+
 enum KeyboardMetrics {
     static let toolbarHeight: CGFloat = 40
     static let bannerHeight: CGFloat = 52
@@ -162,9 +162,9 @@ enum KeyboardMetrics {
         return 244
     }
 
-    /// Total height of the extension's root view, including the bottom safe
-    /// area inset. Clamped so the keyboard never takes an unreasonable share of
-    /// the screen on small or landscape devices.
+    
+    
+    
     static func totalHeight(width: CGFloat, bottomInset: CGFloat, showsBanner: Bool, showsPanel: Bool) -> CGFloat {
         let extras = (showsBanner ? bannerHeight : 0) + (showsPanel ? panelHeight : 0)
         let inset = max(bottomInset, 0)

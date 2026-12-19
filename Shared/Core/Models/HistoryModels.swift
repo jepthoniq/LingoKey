@@ -1,7 +1,7 @@
 import Foundation
 
-/// One saved translation. Used for optional local history and for favorites.
-/// Nothing here is ever uploaded or written to logs.
+
+
 public struct SavedTranslation: Codable, Identifiable, Equatable, Sendable {
     public let id: UUID
     public let sourceText: String
@@ -12,7 +12,7 @@ public struct SavedTranslation: Codable, Identifiable, Equatable, Sendable {
     public let engineName: String
     public let quality: TranslationQuality
     public let createdAt: Date
-    /// Set only for history rows. Favorites store the timestamp in `createdAt`.
+    
     public let fromHistory: Bool
 
     public init(

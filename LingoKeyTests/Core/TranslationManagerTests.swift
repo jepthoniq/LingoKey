@@ -29,7 +29,7 @@ final class TranslationManagerTests: XCTestCase {
         TranslationRequest(text: text, sourceLanguageID: source, targetLanguageID: target, style: style, preferredEngineID: engine)
     }
 
-    // MARK: Routing and results
+    
 
     func testExplicitSourceUsesEngineAndDoesNotCallDetector() async throws {
         let engine = MockEngine(id: "offline.phrasebook", displayName: "Offline Phrasebook")
@@ -94,7 +94,7 @@ final class TranslationManagerTests: XCTestCase {
         XCTAssertTrue(result.notices.contains(.phrasebookLimited))
     }
 
-    // MARK: Validation and error states
+    
 
     func testEmptyAndOversizedTextRejected() async {
         let engine = MockEngine()
@@ -179,7 +179,7 @@ final class TranslationManagerTests: XCTestCase {
         }
     }
 
-    // MARK: Multi-engine fallback
+    
 
     func testFailingPrimaryFallsBackToNextEngineWithNotice() async throws {
         let primary = MockEngine(id: "first.engine", displayName: "First", kind: .webService, isOffline: false)
@@ -257,7 +257,7 @@ final class TranslationManagerTests: XCTestCase {
         XCTAssertEqual(fallback.callCount, 1)
     }
 
-    // MARK: Cancellation, stale results, timeout, debounce
+    
 
     func testNewerRequestSupersedesOlderEvenWhenEngineIgnoresCancellation() async throws {
         let engine = MockEngine()
@@ -362,7 +362,7 @@ final class TranslationManagerTests: XCTestCase {
         XCTAssertEqual(engine.calls.map(\.text), ["second"])
     }
 
-    // MARK: In-memory cache
+    
 
     func testCacheReturnsFreshRequestIDAndClearCacheForcesNewCall() async throws {
         let engine = MockEngine()
@@ -399,7 +399,7 @@ final class TranslationManagerTests: XCTestCase {
         XCTAssertEqual(engine.callCount, 3)
     }
 
-    // MARK: Helpers
+    
 
     private func assertThrows(
         _ request: TranslationRequest,

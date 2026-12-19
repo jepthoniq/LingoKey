@@ -1,9 +1,9 @@
 import UIKit
 
-/// Display-only bubble shown when copied text has been translated
-/// automatically. It shows the translated text and a small footer with the
-/// source/target languages, the engine, and a close button. It never inserts or
-/// copies anything by itself.
+
+
+
+
 final class ClipboardSuggestionBannerView: UIView {
     var onDismiss: (() -> Void)?
 

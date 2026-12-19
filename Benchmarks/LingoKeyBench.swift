@@ -1,13 +1,13 @@
 import Foundation
 import LingoKeyCore
 
-/// Reproducible microbenchmarks for the platform-independent core.
-///
-/// Run from the package root (Linux/macOS):
-///     swift run -c release LingoKeyBench
-///
-/// These numbers describe pure algorithm/engine cost on the machine that runs
-/// them. They are NOT iOS device or keyboard UI latency measurements.
+
+
+
+
+
+
+
 @main
 struct LingoKeyBench {
     static func main() async throws {
@@ -101,7 +101,7 @@ struct LingoKeyBench {
             do {
                 _ = try await engine.translate(missRequest)
             } catch {
-                // Expected phraseNotFound; counted as the miss path.
+                
             }
         }
 
@@ -110,9 +110,9 @@ struct LingoKeyBench {
             _ = await detector.detect("Where is the airport?")
         }
 
-        // End-to-end TranslationManager path (actor routing + scoring + engine
-        // lookup) cycling through more entries than the 16-item cache holds so
-        // each call exercises the cache-miss path.
+        
+        
+        
         var seenKeys = Set<String>()
         var cycleRequests: [TranslationRequest] = []
         for entry in dataset.entries {

@@ -1,10 +1,10 @@
 import Foundation
 
-/// Keyboard-side translation state machine. All engine work happens inside
-/// `TranslationManager` (an actor), never on the caller's main thread.
-/// Requests supersede one another by generation and tasks are cancelled when
-/// the user dismisses, cancels, or types again. Raw text is never logged or
-/// stored by this type.
+
+
+
+
+
 @MainActor
 final class KeyboardTranslationController {
     enum State: Equatable {
@@ -32,26 +32,26 @@ final class KeyboardTranslationController {
         self.manager = manager
     }
 
-    // MARK: Language detection (off the main thread through the actor)
+    
 
     func detectLanguage(for text: String) async -> LanguageDetectionResult? {
         await manager.detectLanguage(for: text)
     }
 
-    // MARK: Typed text
+    
 
-    /// Translates text before the cursor with the user-selected phrasebook
-    /// source and target languages. The request carries the exact source text
-    /// so the caller can verify it before offering Replace.
+    
+    
+    
     func translateTyped(
         text: String,
         sourceLanguageID: String?,
         targetLanguageID: String,
         preferredEngineID: String?
     ) {
-        // The source is passed through even when it is long: the host decides
-        // whether to offer the manual Replace button (120-character limit) or
-        // the automatic replace-with-undo flow.
+        
+        
+        
         let replaceableSource: String? = text
         startRequest { [weak self] gen in
             guard let self else { return }
@@ -72,13 +72,13 @@ final class KeyboardTranslationController {
         }
     }
 
-    // MARK: Clipboard text
+    
 
-    /// Translates clipboard text after detecting its language. Arabic-script
-    /// text is treated as Modern Standard Arabic. With Full Access
-    /// (`preferredEngineID == nil`) any catalog language can be detected;
-    /// without network access the phrasebook path stays limited to English and
-    /// Modern Standard Arabic. Nothing is inserted.
+    
+    
+    
+    
+    
     func translateClipboard(text: String, targetLanguageID: String, preferredEngineID: String?) {
         let trimmed = TextUtilities.trimmed(text)
         guard !trimmed.isEmpty else {
@@ -160,16 +160,16 @@ final class KeyboardTranslationController {
         }
     }
 
-    // MARK: Explicit error state
+    
 
-    /// Shows a local validation/error message (for example, Full Access is off
-    /// for a clipboard action) and supersedes any in-flight request.
+    
+    
     func showError(message: String, badge: String) {
         cancelActiveWork()
         state = .error(message: message, badge: badge)
     }
 
-    // MARK: Cancellation
+    
 
     func cancel() {
         cancelActiveWork()
@@ -186,7 +186,7 @@ final class KeyboardTranslationController {
         Task { await manager.cancelCurrent() }
     }
 
-    // MARK: Request plumbing
+    
 
     private func startRequest(_ operation: @escaping @MainActor (Int) async -> Void) {
         generation += 1

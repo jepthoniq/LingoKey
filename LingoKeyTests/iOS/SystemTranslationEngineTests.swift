@@ -17,8 +17,8 @@ final class SystemTranslationEngineTests: XCTestCase {
         XCTAssertEqual(capabilities.supportedStyles, [.natural])
         XCTAssertTrue(capabilities.sourceLanguageIDs.contains("en"))
         XCTAssertTrue(capabilities.sourceLanguageIDs.contains("ar"))
-        // Experimental Iraqi Arabic has no Apple language identifier and must
-        // never be advertised as system-translation capable.
+        
+        
         XCTAssertFalse(capabilities.sourceLanguageIDs.contains("ar-IQ"))
         XCTAssertFalse(capabilities.targetLanguageIDs.contains("ar-IQ"))
     }
@@ -64,8 +64,8 @@ final class SystemTranslationEngineTests: XCTestCase {
         }
         XCTAssertTrue(reason.contains("محاكي"))
         #else
-        // On a physical device the non-pair availability check reports ready
-        // (pair-specific readiness comes from LanguageAvailability).
+        
+        
         let engine = SystemTranslationEngine()
         let availability = await engine.availability()
         XCTAssertEqual(availability, .ready)

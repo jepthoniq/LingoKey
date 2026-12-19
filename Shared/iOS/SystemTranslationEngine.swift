@@ -1,13 +1,13 @@
 import Foundation
 import Translation
 
-/// Host-app adapter for Apple's system Translation framework (iOS 18+).
-///
-/// Capability/availability checks are real calls into `LanguageAvailability`.
-/// Actual translation is performed by `SystemTranslationCoordinator` through
-/// SwiftUI's `.translationTask` modifier, because that is the only documented
-/// session entry point on iOS 18. This adapter is never registered in the
-/// keyboard extension and never claims to work in the Simulator.
+
+
+
+
+
+
+
 public final class SystemTranslationEngine: TranslationEngine, @unchecked Sendable {
     public static let engineID = "apple.translation"
 
@@ -66,9 +66,9 @@ public final class SystemTranslationEngine: TranslationEngine, @unchecked Sendab
         )
     }
 
-    /// Translation is driven by `SystemTranslationCoordinator`, not this
-    /// method. Calling it directly produces an explicit error instead of a
-    /// fabricated result.
+    
+    
+    
     public func translate(_ request: EngineTranslationRequest) async throws -> EngineTranslationOutput {
         throw TranslationError.systemSessionRequired
     }

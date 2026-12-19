@@ -71,7 +71,7 @@ final class HomeViewModel: ObservableObject {
         task = Task { [weak self] in
             guard let self else { return }
             do {
-                // 1. Resolve the source language (explicit, or detected off the main thread by the manager's detector).
+                
                 let sourceID: String
                 var detectedApproximate = false
                 if autoDetect {
@@ -103,9 +103,9 @@ final class HomeViewModel: ObservableObject {
 
                 let translated: TranslationResult
                 if let selectedRoute, selectedRoute.kind == .system {
-                    // Apple's Translation framework is driven by SwiftUI's
-                    // `.translationTask` via the coordinator. It is never used
-                    // in the keyboard extension.
+                    
+                    
+                    
                     var notices: [TranslationNotice] = []
                     if case .needsDownload = selectedRoute.availability {
                         notices.append(.systemNeedsDownload)
@@ -128,11 +128,11 @@ final class HomeViewModel: ObservableObject {
                         notices: notices
                     )
                 } else {
-                    // Phrasebook (or an error surfaced by TranslationManager:
-                    // unavailable engine, unsupported pair, unsupported style,
-                    // or unknown preferred engine). Passing the resolved source
-                    // avoids running detection twice; we re-attach the
-                    // approximate notice manually when needed.
+                    
+                    
+                    
+                    
+                    
                     let request = TranslationRequest(
                         id: requestID,
                         text: trimmed,

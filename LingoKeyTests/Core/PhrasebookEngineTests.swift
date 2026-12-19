@@ -164,7 +164,7 @@ final class PhrasebookEngineTests: XCTestCase {
 
     func testLookupStaysFast() async throws {
         let engine = makeEngine()
-        // Warm the lazy index once, then measure repeated lookups synchronously.
+        
         _ = try await engine.translate(request("Hello", "en", "ar"))
         let start = DispatchTime.now().uptimeNanoseconds
         let iterations = 200
@@ -172,8 +172,8 @@ final class PhrasebookEngineTests: XCTestCase {
             _ = try await engine.translate(request("Where is the airport?", "en", "ar"))
         }
         let elapsedMs = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000.0
-        // Extremely generous bound for CI debugging; real performance targets
-        // are measured on device with Instruments (see docs/PERFORMANCE.md).
+        
+        
         XCTAssertLessThan(elapsedMs / Double(iterations), 5.0)
     }
 }

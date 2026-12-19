@@ -29,6 +29,7 @@ Notes:
 
 | Run | Commit | Result |
 | --- | --- | --- |
+| [50521611313](https://github.com/jepthoniq/LingoKey/actions/runs/50521611313) | `f4c55f0` | 3/3 jobs green; wheel picker rows with visible names and the selected row centered on the pill (4 layout tests), day/night appearance toggle, ة beside ك in the Arabic middle row, translation bubble without the language/engine footer and auto-sized to the text; 108 hosted test cases passed (87 core + 21 iOS) in 13 suites, `** TEST SUCCEEDED **`; `LingoKey-unsigned-ipa` artifact uploaded |
 | [50502813061](https://github.com/jepthoniq/LingoKey/actions/runs/50502813061) | `5224b76` | 3/3 jobs green; full-text clipboard bubble (scrollable, no ellipsis) + automatic clipboard translation once per pasteboard change with persisted handled `changeCount` and on-demand translation key; 104 hosted test cases passed (87 core + 17 iOS); `LingoKey-unsigned-ipa` artifact uploaded (`LingoKey-unsigned.ipa` with embedded `LingoKeyKeyboard.appex`) |
 | [50500662863](https://github.com/jepthoniq/LingoKey/actions/runs/50500662863) | `f25df82` | 3/3 jobs green; Lingva fallback, auto-detect source, keyboard-height wheel language picker; 104 hosted test cases passed (87 core + 17 iOS, confirmed in xcresult); artifact uploaded |
 | [50363539682](https://github.com/jepthoniq/LingoKey/actions/runs/50363539682) | `63766d2` | 3/3 jobs green; Arabic last-row order + long-press alternates + two-column language picker base; 99 hosted test cases passed (82 core + 17 iOS); artifact uploaded |
@@ -43,7 +44,10 @@ Earlier runs: `50363159069` and `50361583328` (cancelled while queued/superseded
 `50358660014` (completed with failure before the green run `50363539682`), `50278020543` (cancelled while queued on
 `macos-15`), `50279560526` (first real Xcode compile error in `KeyboardViewController.swift`, fixed in
 `5318071`), and `50285822329` (one iOS test asserted the old English Simulator message after the UI was
-localized; fixed in `e5924c8`). They are kept in the Actions history.
+localized; fixed in `e5924c8`). Runs `50513920279`, `50516374407`, and `50518651074` failed only on
+`KeyboardWheelLayoutTests.testSelectedWheelRowAlignsWithHighlightPill` while the wheel's scroll offset timing
+was being fixed (UIScrollView clamped the programmatic offset before the stack's content size settled); fixed in
+`f4c55f0`, whose run `50521611313` is fully green. They are kept in the Actions history.
 
 ## Downloading the unsigned IPA
 

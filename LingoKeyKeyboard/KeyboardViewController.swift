@@ -2,13 +2,13 @@ import UIKit
 
 private enum KeyboardLocalKey {
     static let layoutLanguage = "lingokey.keyboard.layoutLanguage"
-    /// Pasteboard change counter that was already handled automatically, so
-    /// reopening the keyboard does not translate the same clipboard again.
+    
+    
     static let autoHandledClipboardChangeCount = "lingokey.keyboard.autoHandledClipboardChangeCount"
 }
 
 private extension KeyboardAppearanceMode {
-    /// UIKit style applied to the whole keyboard extension.
+    
     var userInterfaceStyle: UIUserInterfaceStyle {
         switch self {
         case .system: return .unspecified
@@ -18,15 +18,15 @@ private extension KeyboardAppearanceMode {
     }
 }
 
-/// Custom keyboard extension controller.
-///
-/// Main-thread typing path: key taps only call `UITextDocumentProxy`, toggle
-/// cheap state, and (when a layout actually changes) rebuild the key rows.
-/// Translation, language detection, and phrasebook/Google loading happen inside
-/// `TranslationManager` and its engines off the main thread. With Full Access,
-/// each clipboard change is translated automatically at most once (tracked by
-/// a persisted handled `changeCount`); tapping the translation key shows the
-/// cached bubble or translates the current clipboard on demand.
+
+
+
+
+
+
+
+
+
 final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDelegate {
     private let keyboardView = KeyboardView()
     private let preferences = SharedPreferences.shared
@@ -64,12 +64,12 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
     private var cachedPasteboardChangeCount = -1
     private var cachedPasteboardText: String?
     private var isKeyboardVisible = false
-    /// True while a clipboard translation should be displayed in the banner
-    /// bubble instead of the result panel.
+    
+    
     private var clipboardResultInBubble = false
 
-    /// When the user taps Translate, the successful result replaces the source
-    /// text immediately and no extra result interface is shown.
+    
+    
     private var pendingAutoReplace = false
 
     private var backspaceDelayTimer: Timer?
@@ -83,13 +83,13 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
     }
 
     private var preferredTranslationEngineID: String? {
-        // With Full Access the registry can pick Google for normal pairs and
-        // fall back to the phrasebook when it covers the pair. Without it there
-        // is no network, so the phrasebook is forced.
+        
+        
+        
         hasFullAccess ? nil : OfflinePhrasebookEngine.engineID
     }
 
-    // MARK: Lifecycle
+    
 
     override func loadView() {
         view = keyboardView
@@ -188,7 +188,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         NotificationCenter.default.removeObserver(self)
     }
 
-    // MARK: Settings and initial state
+    
 
     private func reloadSettings() {
         settings = preferences.settings
@@ -206,7 +206,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         var source: String
 
         if settings.autoDetectSource {
-            // The compact keyboard supports auto-detection as a source mode.
+            
             source = "auto"
         } else {
             source = allowed.contains(settings.sourceLanguageID) ? settings.sourceLanguageID : "en"
@@ -248,7 +248,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         }
     }
 
-    // MARK: KeyboardToolbarViewDelegate
+    
 
     func toolbarDidTapSource() {
         presentLanguagePicker()
@@ -370,9 +370,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         playSelectionHaptic()
     }
 
-    /// The keyboard owns the pair it shows, so persist it. With an App Group
-    /// this writes the shared settings (the app sees it too); without one it
-    /// falls back to the extension's own defaults and survives a restart.
+    
+    
+    
     private func persistLanguagePair() {
         preferences.update {
             if self.sourceLanguageID == "auto" {
@@ -386,7 +386,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         settings = preferences.settings
     }
 
-    // MARK: Typing path
+    
 
     private func handleKeyTap(_ spec: KeySpec, button: KeyboardKeyButton) {
         switch spec.kind {
@@ -401,7 +401,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
             textDocumentProxy.insertText("\n")
             playKeyHaptic()
         case .backspace:
-            break // Driven by touch-down/touch-up for repeat behavior.
+            break 
         case .shift:
             handleShift()
         case .modeSwitch:
@@ -502,7 +502,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         keyboardView.render(layout: layout, shiftState: shiftState.state)
     }
 
-    // MARK: Backspace repeat
+    
 
     private func setBackspacePressed(_ pressed: Bool) {
         if pressed {
@@ -517,8 +517,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
             backspaceDeletedOnPress = false
             stopBackspaceRepeat()
             if shouldDeleteOnce {
-                // Accessibility activation can trigger touch-up without a
-                // touch-down; still honor the press exactly once.
+                
+                
                 dismissPanelForTextChange()
                 textDocumentProxy.deleteBackward()
             }
@@ -527,9 +527,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
 
     private func scheduleBackspaceDelay() {
         stopBackspaceRepeat()
-        // Block-based timers with weak captures: the run loop must not retain
-        // the controller, otherwise the extension could never be deallocated
-        // while a repeat timer is armed.
+        
+        
+        
         let timer = Timer(timeInterval: 0.45, repeats: false) { [weak self] _ in
             self?.backspaceDelayFired()
         }
@@ -562,7 +562,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         backspaceRepeatTimer = nil
     }
 
-    // MARK: Translation panel
+    
 
     private func translationStateChanged(_ state: KeyboardTranslationController.State) {
         if clipboardResultInBubble {
@@ -616,7 +616,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
             if let source = autoReplaceSource {
                 autoReplace(result: result, source: source)
             }
-            // No extra result interface: the text itself was replaced.
+            
             newPanelState = .hidden
         case .error(let message, let badge):
             pendingAutoReplace = false
@@ -648,9 +648,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         return candidate
     }
 
-    /// Deletes the verified source before the cursor and inserts the
-    /// translation. Returns false without changing anything when the text no
-    /// longer matches.
+    
+    
+    
     @discardableResult
     private func autoReplace(result: TranslationResult, source: String) -> Bool {
         guard let context = textDocumentProxy.documentContextBeforeInput,
@@ -739,19 +739,19 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         historyWriter.record(result: result)
     }
 
-    // MARK: Clipboard translation
+    
 
-    /// Automatic path: runs when the keyboard becomes visible or when iOS
-    /// reports a pasteboard change while it is visible. Each pasteboard change
-    /// is translated automatically at most once, even after closing/reopening
-    /// the keyboard or relaunching the extension. Later requests are explicit:
-    /// the translation key shows the cached bubble or translates on demand.
+    
+    
+    
+    
+    
     private func checkClipboardOnActivation() {
         checkClipboard(userInitiated: false)
     }
 
-    /// User tapped the translation key. Translates the current clipboard on
-    /// demand even when its change was already handled automatically earlier.
+    
+    
     private func checkClipboardForUserRequest() {
         checkClipboard(userInitiated: true)
     }
@@ -800,8 +800,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
             let detectedID = TextUtilities.containsArabicScript(trimmed)
                 ? "ar"
                 : detection?.languageID
-            // Bidirectional: copied text in the current target language is
-            // translated back into the current source language.
+            
+            
             let effectiveTarget: String = {
                 guard let detectedID,
                       let primarySource,
@@ -857,8 +857,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         keyboardView.clearTranslationBubbleContent()
     }
 
-    /// Reads the pasteboard at most once per change. Reusing the cached text
-    /// avoids repeated iOS "Allow Paste" prompts for the same copied content.
+    
+    
     private func readClipboardIfChanged() -> String? {
         let count = UIPasteboard.general.changeCount
         if count == cachedPasteboardChangeCount {
@@ -881,9 +881,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         clipboardCheckTask = nil
     }
 
-    /// Registers for pasteboard changes while the keyboard is visible. iOS does
-    /// not guarantee cross-process pasteboard notifications, so activation
-    /// still performs a fresh check.
+    
+    
+    
     private func updateClipboardObservation() {
         NotificationCenter.default.removeObserver(self, name: UIPasteboard.changedNotification, object: nil)
         guard hasFullAccess else { return }
@@ -900,9 +900,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         checkClipboardOnActivation()
     }
 
-    /// Watches only the pasteboard change counter while the keyboard is visible
-    /// with Full Access. Content is read by `checkClipboardOnActivation` only
-    /// after the counter changes.
+    
+    
+    
     private func startClipboardPollingIfAllowed() {
         stopClipboardPolling()
         guard hasFullAccess else { return }
@@ -932,7 +932,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         keyboardView.hideTranslationBubble()
     }
 
-    // MARK: Haptics
+    
 
     private func prepareHapticsIfEnabled() {
         guard settings.hapticsEnabled else { return }
@@ -957,10 +957,10 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
     }
 }
 
-// MARK: - History writer
-/// Lazily opens the shared library on a utility queue so neither the keyboard
-/// main thread nor translation results wait on disk I/O. Only Insert and Copy
-/// call this, and only when history is enabled and Full Access is allowed.
+
+
+
+
 private final class KeyboardHistoryWriter: @unchecked Sendable {
     private let queue = DispatchQueue(label: "com.lingokey.keyboard.history", qos: .utility)
     private var library: TranslationLibrary?

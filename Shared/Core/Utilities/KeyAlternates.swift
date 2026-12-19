@@ -1,12 +1,12 @@
 import Foundation
 
-/// Long-press alternates for character keys, mirroring the useful subset of
-/// the stock iOS keyboard: accented Latin letters and Arabic hamza/letter
-/// variants. Pure data so it stays testable on Linux.
+
+
+
 public enum KeyAlternates {
-    /// Full group for the character, including the character itself. The
-    /// caller shows the group in a popup and inserts whichever item the user
-    /// selects. Returns an empty array when the key has no alternates.
+    
+    
+    
     public static func alternates(for character: String, language: KeyboardLanguage) -> [String] {
         switch language {
         case .english:

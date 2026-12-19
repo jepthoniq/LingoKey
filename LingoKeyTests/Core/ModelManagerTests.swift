@@ -151,7 +151,7 @@ final class ModelManagerTests: XCTestCase {
         let usage = await manager.storageUsageBytes()
         XCTAssertEqual(usage, 500 + Int64(Data("pack-bytes".utf8).count))
 
-        // A fresh manager with no downloader must still see the installed pack.
+        
         let reloaded = makeManager(downloader: nil, root: root)
         let reloadedState = await reloaded.state(for: "test.neural.en-ar")
         XCTAssertEqual(reloadedState, .installed)
@@ -174,7 +174,7 @@ final class ModelManagerTests: XCTestCase {
             try await manager.download(packID: "test.neural.en-ar")
             XCTFail("Expected failure")
         } catch {
-            // expected
+            
         }
         let failedState = await manager.state(for: "test.neural.en-ar")
         XCTAssertEqual(failedState, .failed("Simulated network failure"))
@@ -206,7 +206,7 @@ final class ModelManagerTests: XCTestCase {
             try await task.value
             XCTFail("Expected cancellation")
         } catch is CancellationError {
-            // expected
+            
         } catch {
             XCTFail("Unexpected error: \(error)")
         }
@@ -225,7 +225,7 @@ final class ModelManagerTests: XCTestCase {
             try await manager.download(packID: "test.neural.en-ar")
             XCTFail("Expected invalidDownload")
         } catch {
-            // expected
+            
         }
         let state = await manager.state(for: "test.neural.en-ar")
         XCTAssertEqual(state, .failed("تعذّر تثبيت التنزيل: الملف المنزَّل فارغ."))

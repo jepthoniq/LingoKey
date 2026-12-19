@@ -1,7 +1,7 @@
 import UIKit
 
-/// A single keyboard key. Styling and iconography live here; behavior is wired
-/// by `KeyboardView` through standard UIControl events.
+
+
 final class KeyboardKeyButton: UIButton {
     let spec: KeySpec
     private let normalBackground: UIColor
@@ -9,8 +9,8 @@ final class KeyboardKeyButton: UIButton {
     private let spinner = UIActivityIndicatorView(style: .medium)
     private(set) var lastTouchEvent: UIEvent?
 
-    /// `symbolOverride` lets the keyboard show shift vs caps lock without
-    /// changing the pure layout data.
+    
+    
     init(spec: KeySpec, symbolOverride: String? = nil, isActive: Bool = false) {
         self.spec = spec
 
@@ -110,8 +110,8 @@ final class KeyboardKeyButton: UIButton {
         isHighlighted = false
     }
 
-    /// Shows a spinner on the translation-bubble key while a clipboard
-    /// translation is running.
+    
+    
     func setTranslationLoading(_ loading: Bool) {
         guard case .translationBubble = spec.kind else { return }
         if loading {
@@ -123,7 +123,7 @@ final class KeyboardKeyButton: UIButton {
         }
     }
 
-    // MARK: Content
+    
 
     private func configureContent(symbolOverride: String?, isActive: Bool) {
         let foreground = isActive ? KeyboardTheme.accentText : KeyboardTheme.keyText

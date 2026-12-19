@@ -51,7 +51,7 @@ struct PrivacyView: View {
         }
     }
 
-    // MARK: Cards
+    
 
     private var summaryCard: some View {
         VStack(alignment: .leading, spacing: 10) {

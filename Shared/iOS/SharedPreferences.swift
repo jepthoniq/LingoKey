@@ -1,18 +1,18 @@
 import Foundation
 
-/// Appearance chosen for the app interface and the keyboard. `system` follows
-/// the device setting; `light` and `dark` force day or night mode.
+
+
 public enum KeyboardAppearanceMode: String, Codable, CaseIterable, Sendable {
     case system
     case light
     case dark
 }
 
-/// Preferences shared by the host app and keyboard extension through the App
-/// Group's UserDefaults suite. The keyboard only reads settings. When the
-/// shared suite is unavailable (or settings were never written), safe defaults
-/// apply: English -> Modern Standard Arabic, history OFF, clipboard
-/// suggestions OFF, haptics ON, appearance follows the system.
+
+
+
+
+
 public struct SharedSettings: Codable, Equatable, Sendable {
     public var sourceLanguageID: String
     public var targetLanguageID: String
@@ -64,10 +64,10 @@ public struct SharedSettings: Codable, Equatable, Sendable {
     }
 }
 
-/// Thread-safe wrapper over the App Group defaults. Keys are stored
-/// individually so one process writing a key does not overwrite unrelated keys
-/// written by the other process. No text, clipboard content, or translation is
-/// ever stored here.
+
+
+
+
 public final class SharedPreferences: @unchecked Sendable {
     public static let shared = SharedPreferences()
 
@@ -105,7 +105,7 @@ public final class SharedPreferences: @unchecked Sendable {
         SharedSettings()
     }
 
-    // MARK: Private (lock held by caller)
+    
 
     private func loadLocked() -> SharedSettings {
         var settings = SharedSettings()

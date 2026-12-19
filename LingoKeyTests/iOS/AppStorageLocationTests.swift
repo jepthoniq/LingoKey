@@ -3,7 +3,7 @@ import XCTest
 
 final class AppStorageLocationTests: XCTestCase {
     func testAppGroupIdentifierMatchesEntitlements() {
-        // Must stay in sync with both entitlements files and SharedPreferences.
+        
         XCTAssertEqual(AppStorageLocation.appGroupIdentifier, "group.com.lingokey.app")
     }
 
@@ -32,8 +32,8 @@ final class AppStorageLocationTests: XCTestCase {
     }
 
     func testLibraryRoundTripsInHostAppStorage() throws {
-        // The host app owns the shared container, so this exercises the real
-        // persistence path without depending on a fixed file location.
+        
+        
         let directory = AppStorageLocation.dataDirectory()
             .appendingPathComponent("Tests", isDirectory: true)
             .appendingPathComponent(UUID().uuidString, isDirectory: true)

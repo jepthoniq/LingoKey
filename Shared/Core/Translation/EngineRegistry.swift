@@ -1,8 +1,8 @@
 import Foundation
 
-/// Immutable registry of engines available in the current process. The app and
-/// the keyboard extension build different registries: the keyboard only gets
-/// engines that are explicitly safe to use inside an extension.
+
+
+
 public final class EngineRegistry: @unchecked Sendable {
     public let engines: [any TranslationEngine]
 
@@ -14,8 +14,8 @@ public final class EngineRegistry: @unchecked Sendable {
         engines.first { $0.id == id }
     }
 
-    /// Returns one route per engine (or only the preferred engine) with honest
-    /// capability and availability information. Never triggers a download.
+    
+    
     public func routes(for pair: LanguagePair, style: TranslationStyle = .natural, preferredEngineID: String? = nil) async -> [EngineRoute] {
         let candidates: [any TranslationEngine]
         if let preferredEngineID {
@@ -50,24 +50,24 @@ public final class EngineRegistry: @unchecked Sendable {
         return result
     }
 
-    /// Selects the best usable engine that supports both the pair and style.
-    /// Returns `nil` when none qualifies.
+    
+    
     public func selectRoute(for pair: LanguagePair, style: TranslationStyle = .natural, preferredEngineID: String? = nil) async -> EngineRoute? {
         let all = await routes(for: pair, style: style, preferredEngineID: preferredEngineID)
         return all
             .filter { $0.supportsPair && $0.supportsStyle && $0.availability.isUsable }
             .max(by: { lhs, rhs in
                 if lhs.score != rhs.score { return lhs.score < rhs.score }
-                // Preserve registry order on ties by preferring the earlier route.
+                
                 let li = all.firstIndex(of: lhs) ?? 0
                 let ri = all.firstIndex(of: rhs) ?? 0
                 return li > ri
             })
     }
 
-    /// Scoring favors general-quality engines, installed engines, and then
-    /// offline/stylistically capable ones. Download-needing engines stay
-    /// selectable so the host app can show the system download prompt.
+    
+    
+    
     public static func score(
         availability: EngineAvailability,
         capabilities: EngineCapabilities,
@@ -98,7 +98,7 @@ public final class EngineRegistry: @unchecked Sendable {
 }
 
 public extension EngineAvailability {
-    /// True when the engine can be asked to translate (possibly after a prompt).
+    
     var isUsable: Bool {
         if case .unavailable = self { return false }
         return true

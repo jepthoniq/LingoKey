@@ -1,9 +1,9 @@
 import Foundation
 
-/// Locations for on-device data. When the App Group container is available
-/// (always for the host app, and for the keyboard when Full Access / shared
-/// container access is available) both processes use the same library file.
-/// Otherwise each process falls back to its own sandbox.
+
+
+
+
 public enum AppStorageLocation {
     public static let appGroupIdentifier = "group.com.lingokey.app"
 

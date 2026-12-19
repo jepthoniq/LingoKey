@@ -1,8 +1,8 @@
 import Foundation
 
-/// Pure keyboard layout data. UIKit views render this; unit tests verify the
-/// rows without needing a UIKit host. All layouts are original, built from
-/// standard Arabic and Latin keyboard conventions.
+
+
+
 
 public enum KeyboardLanguage: String, CaseIterable, Sendable {
     case english = "en"
@@ -17,7 +17,7 @@ public enum KeyboardPage: String, Equatable, Sendable {
     case letters
     case numbers
     case symbols
-    /// Secondary Arabic page with harakat and hamza forms.
+    
     case arabicDiacritics
 }
 
@@ -62,9 +62,9 @@ public struct KeyboardRowSpec: Equatable, Sendable {
 public struct KeyboardLayoutSpec: Equatable, Sendable {
     public let language: KeyboardLanguage
     public let page: KeyboardPage
-    /// True for layouts authored right-to-left. LingoKey currently keeps the
-    /// standard left-to-right key order for both languages, so this is false;
-    /// the renderer supports it if a future layout needs it.
+    
+    
+    
     public let contentIsRTL: Bool
     public let rows: [KeyboardRowSpec]
 
@@ -89,7 +89,7 @@ public enum KeyboardLayoutProvider {
 
     public static let arabicDiacriticRow1 = ["َ", "ُ", "ِ", "ً", "ٌ", "ٍ", "ْ", "ّ", "ٰ", "ـ", "أ", "إ"]
     public static let arabicDiacriticRow2 = ["آ", "ٱ", "چ", "گ", "پ", "ژ", "ڤ", "ة", "ى", "ؤ", "ئ"]
-    /// Extra Arabic-script letters useful for Arabic-script spelling and loanwords.
+    
     public static let arabicDiacriticRow3 = ["ذ", "ر", "ز", "و", "ء", "لا", "ظ", "ط", "ض", "ص", "ث"]
 
     public static let englishNumberRow1 = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"]
@@ -109,9 +109,9 @@ public enum KeyboardLayoutProvider {
         shifted: Bool = false
     ) -> KeyboardLayoutSpec {
         let normalizedPage = normalizedPageForLanguage(language, page: page)
-        // The Arabic key rows are shown in the standard left-to-right key
-        // order used by the iOS keyboard (the text itself is still RTL), so
-        // rows are never reversed by the renderer.
+        
+        
+        
         let contentIsRTL = false
         let rows: [KeyboardRowSpec]
         switch (language, normalizedPage) {
@@ -141,7 +141,7 @@ public enum KeyboardLayoutProvider {
         return page
     }
 
-    /// The mode key cycles letters -> numbers -> symbols -> letters.
+    
     public static func nextPage(after page: KeyboardPage, language: KeyboardLanguage) -> KeyboardPage {
         switch page {
         case .letters, .arabicDiacritics: return .numbers
@@ -155,15 +155,15 @@ public enum KeyboardLayoutProvider {
         case .letters, .arabicDiacritics:
             return language == .arabic ? "١٢٣" : "123"
         case .numbers:
-            // From numbers, the next page is symbols.
+            
             return "#+="
         case .symbols:
-            // From symbols, the next page is letters again.
+            
             return "ABC"
         }
     }
 
-    // MARK: - Rows
+    
 
     private static func characterKeys(_ values: [String], weight: Double = 1.0) -> [KeySpec] {
         values.map { KeySpec(kind: .character($0), label: $0, widthWeight: weight) }
@@ -211,16 +211,16 @@ public enum KeyboardLayoutProvider {
     private static func arabicLetterRows() -> [KeyboardRowSpec] {
         let row1 = characterKeys(arabicLetterRow1)
         let row2 = characterKeys(arabicLetterRow2)
-        // Backspace is wider so the shortest row fills the same total width as
-        // the 11-key rows above it (no side gaps).
+        
+        
         let row3: [KeySpec] = characterKeys(arabicLetterRow3)
             + [KeySpec(kind: .backspace, label: "delete", widthWeight: 2.0)]
         return [KeyboardRowSpec(row1), KeyboardRowSpec(row2), KeyboardRowSpec(row3)]
     }
 
     private static func arabicDiacriticRows() -> [KeyboardRowSpec] {
-        // Secondary page: harakat, hamza forms, and Arabic-script letters that
-        // are common in spelling and loanwords.
+        
+        
         let row1 = characterKeys(arabicDiacriticRow1)
         let row2 = characterKeys(arabicDiacriticRow2)
         let row3: [KeySpec] = characterKeys(arabicDiacriticRow3)

@@ -1,12 +1,12 @@
 import Foundation
 import NaturalLanguage
 
-/// On-device language detection using Apple's NaturalLanguage framework.
-/// Runs only when the caller awaits it from a background/actor context; never
-/// on the keyboard's key-handling main thread.
-///
-/// Arabic script is mapped to Modern Standard Arabic with an "approximate"
-/// flag when confidence is modest.
+
+
+
+
+
+
 public struct NaturalLanguageDetector: LanguageDetector {
     public init() {}
 
@@ -24,8 +24,8 @@ public struct NaturalLanguageDetector: LanguageDetector {
             return nil
         }
         guard let mapped = Self.supportedLanguageID(for: language) else {
-            // Do not guess another language when the dominant language is not
-            // one this app labels or translates. The UI asks for manual choice.
+            
+            
             return nil
         }
         let confidence = min(max(Double(hypotheses[language] ?? 0.5), 0), 1)
@@ -44,8 +44,8 @@ public struct NaturalLanguageDetector: LanguageDetector {
         if raw.hasPrefix("zh-Hant") {
             return nil
         }
-        // Only auto-detect languages in our catalog with an explicit Apple
-        // identifier.
+        
+        
         return TranslationLanguage.catalog.first { $0.appleLanguageIdentifier == raw }?.id
     }
 }

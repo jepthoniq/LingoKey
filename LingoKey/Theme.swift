@@ -110,7 +110,7 @@ struct ScreenBackground: View {
 }
 
 extension KeyboardAppearanceMode {
-    /// SwiftUI color scheme for the app interface, or nil to follow the device.
+    
     var colorScheme: ColorScheme? {
         switch self {
         case .system: return nil
@@ -156,8 +156,8 @@ struct NoticeListView: View {
     }
 }
 
-/// Renders text with the correct base writing direction and alignment for the
-/// language rather than forcing the interface direction onto the content.
+
+
 struct DirectedText: View {
     let text: String
     let languageID: String
@@ -191,7 +191,7 @@ struct LabeledIconButton: View {
     }
 }
 
-/// Circular flag badge shown next to a language name. Decorative only.
+
 struct LanguageFlag: View {
     let languageID: String
     var size: CGFloat = 22

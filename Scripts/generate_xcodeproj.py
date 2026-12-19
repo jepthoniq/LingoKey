@@ -48,9 +48,9 @@ def uid(key: str) -> str:
     return hashlib.sha1(key.encode("utf-8")).hexdigest()[:24].upper()
 
 
-# ---------------------------------------------------------------------------
-# Source discovery
-# ---------------------------------------------------------------------------
+
+
+
 
 def swift_files(relative_dir: str) -> list[str]:
     directory = ROOT / relative_dir
@@ -90,8 +90,8 @@ KEYBOARD_SOURCES = (
 TEST_SOURCES = (
     swift_files("LingoKeyTests/Core")
     + swift_files("LingoKeyTests/iOS")
-    # Keyboard-only views compiled into the test bundle so their UIKit layout
-    # can be asserted on the Simulator without depending on the extension.
+    
+    
     + [
         "LingoKeyKeyboard/KeyboardTheme.swift",
         "LingoKeyKeyboard/KeyboardWheelColumnView.swift",
@@ -110,7 +110,7 @@ KEYBOARD_RESOURCES = [
 ]
 TEST_RESOURCES: list[str] = []
 
-# Files shown in the navigator but not compiled into any phase.
+
 NAVIGATOR_ONLY = [
     "LingoKey/Info.plist",
     "LingoKey/LingoKey.entitlements",
@@ -144,7 +144,7 @@ for required in (
     if not (ROOT / required).exists():
         raise SystemExit(f"Required project input is missing: {required}")
 
-# Guard against accidentally compiling the same Swift file twice in a target.
+
 for name, sources in (
     ("LingoKey", APP_SOURCES),
     ("LingoKeyKeyboard", KEYBOARD_SOURCES),
@@ -154,9 +154,9 @@ for name, sources in (
     if duplicates:
         raise SystemExit(f"Duplicate sources in {name}: {duplicates}")
 
-# ---------------------------------------------------------------------------
-# PBX object ids
-# ---------------------------------------------------------------------------
+
+
+
 
 PROJECT_ID = uid("project")
 MAIN_GROUP_ID = uid("group:main")
@@ -209,9 +209,9 @@ def config_list_id(owner: str) -> str:
     return uid(f"configlist:{owner}")
 
 
-# ---------------------------------------------------------------------------
-# OpenStep plist serialisation (the format used by .pbxproj)
-# ---------------------------------------------------------------------------
+
+
+
 
 _SAFE_ATOM = re.compile(r"^[A-Za-z0-9_./$]+$")
 
@@ -234,9 +234,9 @@ def ref(identifier: str, comment: str) -> dict:
     return {"__ref__": identifier, "__comment__": comment}
 
 
-# ---------------------------------------------------------------------------
-# Build settings
-# ---------------------------------------------------------------------------
+
+
+
 
 def project_settings(debug: bool) -> dict:
     settings = {
@@ -379,9 +379,9 @@ def tests_settings(debug: bool) -> dict:
     }
 
 
-# ---------------------------------------------------------------------------
-# Serializer with comment support for object references
-# ---------------------------------------------------------------------------
+
+
+
 
 def serialize_pbx(value: object, level: int = 0) -> str:
     if isinstance(value, dict) and "__ref__" in value:
@@ -407,9 +407,9 @@ def serialize_pbx(value: object, level: int = 0) -> str:
     return atom(value)
 
 
-# ---------------------------------------------------------------------------
-# Construction
-# ---------------------------------------------------------------------------
+
+
+
 
 objects: dict[str, dict] = {}
 comments: dict[str, str] = {}
@@ -498,9 +498,9 @@ def add_groups() -> None:
         node[f"__file__{parts[-1]}"] = relpath
 
     def emit_group(relpath: str, group_path: str, node: dict) -> str:
-        # `relpath` is the full project-relative directory used for the stable
-        # object id; `group_path` is only this group's path segment relative to
-        # its parent group, so nested groups never repeat parent path segments.
+        
+        
+        
         identifier = group_id(relpath)
         child_refs: list[dict] = []
         dirs = sorted(k for k in node if not k.startswith("__file__"))
@@ -523,7 +523,7 @@ def add_groups() -> None:
         )
         return identifier
 
-    # Main group is virtual (no path); its children carry their own paths.
+    
     main_children: list[dict] = []
     for top in sorted(k for k in tree if not k.startswith("__file__")):
         main_children.append(ref(emit_group(top, top, tree[top]), top))

@@ -3,13 +3,13 @@ import Foundation
 import FoundationNetworking
 #endif
 
-/// General-purpose translation through a Lingva Translate instance.
-///
-/// Lingva is an open-source alternative front-end for Google Translate
-/// (AGPL-3.0). Public instances expose a keyless REST API, so this is a free
-/// fallback when Google's own public endpoint rate-limits. It is still a
-/// network service: text leaves the device, instances may be rate-limited or
-/// disappear, and the engine never fabricates a result.
+
+
+
+
+
+
+
 public final class LingvaTranslationEngine: TranslationEngine, @unchecked Sendable {
     public static let engineID = "lingva.translate"
 
@@ -40,7 +40,7 @@ public final class LingvaTranslationEngine: TranslationEngine, @unchecked Sendab
         self.transport = transport
     }
 
-    // MARK: TranslationEngine
+    
 
     public func availability() async -> EngineAvailability {
         .ready

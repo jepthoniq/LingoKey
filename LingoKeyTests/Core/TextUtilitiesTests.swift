@@ -7,7 +7,7 @@ import XCTest
 #endif
 
 final class TextUtilitiesTests: XCTestCase {
-    // MARK: Direction
+    
 
     func testDominantDirectionForArabicEnglishAndMixed() {
         XCTAssertEqual(TextUtilities.dominantDirection(of: "Hello, how are you?"), .ltr)
@@ -19,7 +19,7 @@ final class TextUtilitiesTests: XCTestCase {
         XCTAssertFalse(TextUtilities.containsArabicScript("Hello world"))
     }
 
-    // MARK: Normalization
+    
 
     func testNormalizedLookupStripsCaseWhitespacePunctuationAndArabicDiacritics() {
         XCTAssertEqual(TextUtilities.normalizedForLookup("  Hello,   WORLD!  "), "hello, world")
@@ -35,7 +35,7 @@ final class TextUtilitiesTests: XCTestCase {
         XCTAssertEqual(TextUtilities.suffix("مرحبا بالعالم", maxLength: 5), "لعالم")
     }
 
-    // MARK: Keyboard extraction
+    
 
     func testKeyboardContextExtraction() {
         XCTAssertNil(KeyboardTextExtractor.extractSource(beforeContext: nil))
@@ -74,7 +74,7 @@ final class TextUtilitiesTests: XCTestCase {
         XCTAssertFalse(KeyboardTextExtractor.shouldAutoCapitalize(context: "Hello, "))
     }
 
-    // MARK: Clipboard policy
+    
 
     private let policy = ClipboardSuggestionPolicy()
 
@@ -140,7 +140,7 @@ final class TextUtilitiesTests: XCTestCase {
         XCTAssertFalse(LocalFingerprint.fingerprint("Secret clipboard text").isEmpty)
     }
 
-    // MARK: Shift state machine
+    
 
     func testShiftOneShotConsumesAfterLetter() {
         var machine = ShiftStateMachine()
@@ -177,7 +177,7 @@ final class TextUtilitiesTests: XCTestCase {
         XCTAssertEqual(machine.state, .off)
     }
 
-    // MARK: Layout data
+    
 
     func testEnglishLetterLayoutHasFullAlphabetAndRequiredKeys() {
         let layout = KeyboardLayoutProvider.layout(language: .english, page: .letters, needsGlobe: true)
@@ -249,7 +249,7 @@ final class TextUtilitiesTests: XCTestCase {
 
         let arabicSymbols = KeyboardLayoutProvider.layout(language: .arabic, page: .symbols)
         XCTAssertEqual(arabicSymbols.rows[3].keys.first { $0.kind == .modeSwitch }?.label, "ABC")
-        // Each mode-key label names the page it navigates to.
+        
         XCTAssertEqual(KeyboardLayoutProvider.modeKeyLabel(language: .english, page: .numbers), "#+=")
         XCTAssertEqual(KeyboardLayoutProvider.modeKeyLabel(language: .arabic, page: .arabicDiacritics), "١٢٣")
 
@@ -269,7 +269,7 @@ final class TextUtilitiesTests: XCTestCase {
             if case .character = key.kind { return key.label == key.label.uppercased() }
             return true
         })
-        // The shift state never rewrites Arabic layouts.
+        
         let arabic = KeyboardLayoutProvider.layout(language: .arabic, page: .letters, shifted: true)
         XCTAssertEqual(arabic.rows[0].keys.first?.label, "ض")
     }
@@ -289,7 +289,7 @@ final class TextUtilitiesTests: XCTestCase {
         XCTAssertTrue(withoutGlobe.rows[3].keys.contains { $0.kind == .returnKey })
     }
 
-    // MARK: Heuristic detector (fallback)
+    
 
     func testHeuristicDetectorIsApproximate() async {
         let detector = HeuristicLanguageDetector()
