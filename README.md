@@ -11,7 +11,7 @@ The app interface is in Arabic (RTL).
 >
 > | Check | Result |
 > | --- | --- |
-> | GitHub Actions run [50521611313](https://github.com/jepthoniq/LingoKey/actions/runs/50521611313) (commit `f4c55f0`) | **All 3 jobs green**: core tests, iOS Simulator build + hosted tests, unsigned IPA; 108 hosted iOS test cases passed (87 core + 21 iOS) in 13 suites, `** TEST SUCCEEDED **` |
+> | GitHub Actions run [50523550208](https://github.com/jepthoniq/LingoKey/actions/runs/50523550208) (commit `6f39be3`) | **All 3 jobs green**: core tests, iOS Simulator build + hosted tests, unsigned IPA; 108 hosted iOS test cases passed (87 core + 21 iOS) in 13 suites, `** TEST SUCCEEDED **` |
 > | Core unit tests (`swift test`, Linux Swift 6.4.2 via WSL) | **87 tests, 0 failures** |
 > | Swift syntax parse of all 60 Swift files (59 project + benchmark; Linux `swiftc -frontend -parse`) | **60 parsed, 0 failures** |
 > | Xcode project structural validator (`Scripts/validate_project.py`) | **782 checks passed** |
