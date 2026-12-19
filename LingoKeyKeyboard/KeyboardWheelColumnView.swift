@@ -164,6 +164,7 @@ final class KeyboardWheelColumnView: UIView, UIScrollViewDelegate {
     private var rowViews: [KeyboardWheelRowView] = []
     private var pendingInitialIndex: Int?
     private var needsOffsetUpdate = false
+    private var offsetRetryCount = 0
     private var lastReportedIndex = 0
     private var lastLayoutSize: CGSize = .zero
 
@@ -260,6 +261,7 @@ final class KeyboardWheelColumnView: UIView, UIScrollViewDelegate {
         lastReportedIndex = clamped
         pendingInitialIndex = clamped
         needsOffsetUpdate = true
+        offsetRetryCount = 0
 
         for row in rowViews {
             stackView.removeArrangedSubview(row)
@@ -328,6 +330,7 @@ final class KeyboardWheelColumnView: UIView, UIScrollViewDelegate {
         if size != lastLayoutSize {
             lastLayoutSize = size
             needsOffsetUpdate = true
+            offsetRetryCount = 0
         }
 
         if let pending = pendingInitialIndex {
@@ -340,8 +343,19 @@ final class KeyboardWheelColumnView: UIView, UIScrollViewDelegate {
             // The stack's content size is only known after its own layout pass;
             // force it so the offset below is not clamped to the old size.
             scrollView.layoutIfNeeded()
-            needsOffsetUpdate = false
+            let target = targetOffset(for: selectedIndex)
             applyOffset(for: selectedIndex, animated: false)
+            if abs(scrollView.contentOffset.y - target) <= 0.5 {
+                needsOffsetUpdate = false
+                offsetRetryCount = 0
+            } else if offsetRetryCount < 3 {
+                // The content size was not ready yet: retry on the next pass.
+                offsetRetryCount += 1
+                setNeedsLayout()
+            } else {
+                needsOffsetUpdate = false
+                offsetRetryCount = 0
+            }
         }
         updateRowStyles()
     }

@@ -72,16 +72,21 @@ final class KeyboardWheelLayoutTests: XCTestCase {
     // MARK: Wheel alignment
 
     func testSelectedWheelRowAlignsWithHighlightPill() {
-        let column = KeyboardWheelColumnView(iconPlacement: .leading)
-        column.frame = CGRect(x: 0, y: 0, width: 181, height: 200)
-        column.setItems(items, selectedIndex: 1)
-        column.layoutIfNeeded()
+        for selected in [0, 1, 2] {
+            let column = KeyboardWheelColumnView(iconPlacement: .leading)
+            column.frame = CGRect(x: 0, y: 0, width: 181, height: 200)
+            column.setItems(items, selectedIndex: selected)
+            // Two passes: the first one establishes the stack's content size,
+            // the second one settles the scroll offset on the selected row.
+            column.layoutIfNeeded()
+            column.layoutIfNeeded()
 
-        let rows = rows(in: column).sorted { $0.index < $1.index }
-        XCTAssertEqual(rows.count, items.count)
-        guard rows.count > 1 else { return }
-        let selectedFrame = rows[1].convert(rows[1].bounds, to: column)
-        XCTAssertEqual(selectedFrame.midY, column.bounds.midY, accuracy: 1.0)
+            let rows = rows(in: column).sorted { $0.index < $1.index }
+            XCTAssertEqual(rows.count, items.count)
+            guard rows.indices.contains(selected) else { continue }
+            let frame = rows[selected].convert(rows[selected].bounds, to: column)
+            XCTAssertEqual(frame.midY, column.bounds.midY, accuracy: 1.0, "row \(selected) is not centered on the pill")
+        }
     }
 
     // MARK: Helpers
