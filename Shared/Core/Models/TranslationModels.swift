@@ -112,6 +112,7 @@ public enum TranslationNotice: String, Codable, Equatable, Sendable {
     case systemNeedsDownload
     case detectedApproximately
     case systemEngineOnDevice
+    case fallbackEngine
 }
 
 public struct TranslationRequest: Identifiable, Equatable, Sendable {

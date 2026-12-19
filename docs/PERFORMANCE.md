@@ -61,16 +61,16 @@ TranslationManager.translate en->ar (cache-miss cycle, 84 phrases) mean  535.565
 
 ## Core unit-test timing (not a performance claim)
 
-- `swift test`: **82 tests, 0 failures in 0.742 s** (Linux x86_64, debug build, fresh copy after the Arabic UI localization) on 2026-12-18.
-- Release benchmark build: 24.46 s.
-- Earlier runs varied (0.665 s before the benchmark target was added, 0.857 s and 0.788 s on fresh copies with 82 tests); timings are not stable metrics.
+- `swift test`: **87 tests, 0 failures in 1.253 s** (Linux x86_64, debug build, fresh copy after adding the Lingva engine, auto-detect source, and keyboard language picker) on 2026-12-19.
+- Release benchmark build and benchmark numbers above: last measured 2026-12-18 on a fresh copy; **not rerun** for the Lingva/auto-detect/picker changes.
+- Earlier runs varied (0.665 s before the benchmark target was added; 0.742 s and 0.857 s and 0.788 s on fresh copies with 84 tests); timings are not stable metrics.
 
 ## Threading design intent relevant to future iOS measurement
 
 - Key taps: main-thread synchronous work only; no JSON, file I/O, network, or inference. Layout regeneration occurs on page/language/shift changes.
 - Phrasebook JSON load/index: lazy behind `NSLock` guard, triggered from async engine calls handled by the `TranslationManager` actor (off the main thread).
 - History/library writes: serialized on a private utility queue (`TranslationLibrary`) and a separate utility queue in the keyboard's `KeyboardHistoryWriter`.
-- Clipboard language detection on activation runs asynchronously after reading the clipboard once; result handled on MainActor after awaits.
+- Clipboard language detection at activation (and when the visible pasteboard `changeCount` changes) runs asynchronously after reading the clipboard at most once per change; results are handled on MainActor after awaits; the `changeCount` timer only compares an integer.
 - Backspace repeat uses `Timer` on the main run loop in `.common` mode (0.45 s delay, 0.09 s interval), weak captures; timers invalidated on touch-up/teardown.
 
 ## How to measure for real (on a Mac / device)

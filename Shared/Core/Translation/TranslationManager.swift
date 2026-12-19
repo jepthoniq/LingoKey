@@ -231,8 +231,13 @@ public actor TranslationManager {
             let engineName = usableRoutes.max(by: { $0.score < $1.score })?.engineName ?? "المحرك المحدد"
             throw TranslationError.styleUnsupported(style: request.style, engineName: engineName)
         }
-        guard let bestRoute = styleRoutes.max(by: { $0.score < $1.score }),
-              let engine = registry.engine(withID: bestRoute.engineID) else {
+        let rankedRoutes = styleRoutes.enumerated().sorted { lhs, rhs in
+            if lhs.element.score != rhs.element.score {
+                return lhs.element.score > rhs.element.score
+            }
+            return lhs.offset < rhs.offset
+        }.map(\.element)
+        guard !rankedRoutes.isEmpty else {
             throw TranslationError.noEngineAvailable(sourceID: source.id, targetID: target.id)
         }
 
@@ -244,29 +249,67 @@ public actor TranslationManager {
             style: request.style
         )
 
-        let start = DispatchTime.now().uptimeNanoseconds
-        let output = try await runWithTimeout(engine: engine, request: engineRequest, timeoutNanoseconds: timeoutNanoseconds)
-        let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000.0
+        // Try the best route, then the next ones only when no engine was
+        // forced. The result names the engine that actually answered and adds
+        // an explicit fallback notice, so this is never a silent switch. If
+        // every route fails, report the top-ranked engine's error instead of a
+        // secondary phrasebook miss.
+        var firstError: TranslationError?
+        for (index, route) in rankedRoutes.enumerated() {
+            guard let engine = registry.engine(withID: route.engineID) else { continue }
+            do {
+                let start = DispatchTime.now().uptimeNanoseconds
+                let output = try await runWithTimeout(
+                    engine: engine,
+                    request: engineRequest,
+                    timeoutNanoseconds: timeoutNanoseconds
+                )
+                let elapsed = Double(DispatchTime.now().uptimeNanoseconds - start) / 1_000_000.0
 
-        for notice in output.notices where !notices.contains(notice) {
-            notices.append(notice)
+                var resultNotices = notices
+                for notice in output.notices where !resultNotices.contains(notice) {
+                    resultNotices.append(notice)
+                }
+                if index > 0 {
+                    resultNotices.append(.fallbackEngine)
+                }
+
+                return TranslationResult(
+                    requestID: request.id,
+                    sourceText: trimmedText,
+                    translatedText: output.text,
+                    sourceLanguageID: source.id,
+                    targetLanguageID: target.id,
+                    style: request.style,
+                    engineID: engine.id,
+                    engineName: engine.displayName,
+                    quality: route.capabilities.quality,
+                    notices: resultNotices,
+                    durationMilliseconds: elapsed
+                )
+            } catch let error as TranslationError {
+                if error == .cancelled || error == .timedOut {
+                    throw error
+                }
+                if firstError == nil {
+                    firstError = error
+                }
+                if request.preferredEngineID != nil {
+                    throw error
+                }
+            } catch is CancellationError {
+                throw TranslationError.cancelled
+            } catch {
+                let wrapped = TranslationError.engineFailed(error.localizedDescription)
+                if firstError == nil {
+                    firstError = wrapped
+                }
+                if request.preferredEngineID != nil {
+                    throw wrapped
+                }
+            }
         }
-
-        let quality = bestRoute.capabilities.quality
-
-        return TranslationResult(
-            requestID: request.id,
-            sourceText: trimmedText,
-            translatedText: output.text,
-            sourceLanguageID: source.id,
-            targetLanguageID: target.id,
-            style: request.style,
-            engineID: engine.id,
-            engineName: engine.displayName,
-            quality: quality,
-            notices: notices,
-            durationMilliseconds: elapsed
-        )
+        throw firstError ?? .noEngineAvailable(sourceID: source.id, targetID: target.id)
     }
 
     private static func runWithTimeout(

@@ -29,16 +29,19 @@ Notes:
 
 | Run | Commit | Result |
 | --- | --- | --- |
+| [50363539682](https://github.com/jepthoniq/LingoKey/actions/runs/50363539682) | `63766d2` | 3/3 jobs green; Arabic last-row order + long-press alternates + two-column language picker base; 99 hosted test cases passed (82 core + 17 iOS); artifact uploaded |
+| [50330890633](https://github.com/jepthoniq/LingoKey/actions/runs/50330890633) | `31b7312` | 3/3 jobs green; Google 429 retry + compact toolbar follow-up |
 | [50313500494](https://github.com/jepthoniq/LingoKey/actions/runs/50313500494) | `0e6e154` | 3/3 jobs green; standard-order Arabic rows, compact toolbar, Google 429 retry |
 | [50309327166](https://github.com/jepthoniq/LingoKey/actions/runs/50309327166) | `3ec9e91` | 3/3 jobs green; Google engine, automatic clipboard bubble, direct replace; 99 hosted test cases passed |
 | [50288025474](https://github.com/jepthoniq/LingoKey/actions/runs/50288025474) | `e5924c8` | 3/3 jobs green after the Arabic UI localization |
 | [50281194163](https://github.com/jepthoniq/LingoKey/actions/runs/50281194163) | `8f7af9e` | 3/3 jobs green (core tests, Simulator build + hosted tests, unsigned IPA) |
 | [50279824987](https://github.com/jepthoniq/LingoKey/actions/runs/50279824987) | `5318071` | 3/3 jobs green; 94 hosted test cases passed (77 core + 17 iOS), `** TEST SUCCEEDED **`; archive succeeded |
 
-Earlier runs: `50278020543` (cancelled while queued on `macos-15`), `50279560526` (first real Xcode
-compile error in `KeyboardViewController.swift`, fixed in `5318071`), and `50285822329` (one iOS test
-asserted the old English Simulator message after the UI was localized; fixed in `e5924c8`). They are
-kept in the Actions history.
+Earlier runs: `50363159069` and `50361583328` (cancelled while queued/superseded by later pushes),
+`50358660014` (completed with failure before the green run `50363539682`), `50278020543` (cancelled while queued on
+`macos-15`), `50279560526` (first real Xcode compile error in `KeyboardViewController.swift`, fixed in
+`5318071`), and `50285822329` (one iOS test asserted the old English Simulator message after the UI was
+localized; fixed in `e5924c8`). They are kept in the Actions history.
 
 ## Downloading the unsigned IPA
 
@@ -51,6 +54,19 @@ kept in the Actions history.
    then install it (for example with Apple Configurator, Xcode's Devices window, or another signing tool
    you trust). Free Apple IDs generally **cannot** provision App Groups.
 5. Alternatively, build and sign directly in Xcode on a Mac (see [SETUP.md](SETUP.md)).
+
+### Windows + free Apple ID (Sideloadly)
+
+On a Windows PC without a Mac, Sideloadly can sign and install the unsigned IPA with a free Apple ID.
+Keep **Remove Extensions OFF** in Sideloadly; otherwise the embedded `LingoKeyKeyboard.appex` is
+stripped and the keyboard will not appear. After installing, add LingoKey under
+**Settings → General → Keyboard → Keyboards** and enable **Allow Full Access** for network translation
+and clipboard features.
+
+A free Apple ID cannot provision App Groups. In that setup the app and keyboard each fall back to their
+own local `UserDefaults`/Application Support storage, so they do not share settings, history, or
+favorites. The keyboard still persists its selected language pair and layout across close/reopen. After
+re-signing a new IPA, delete the old app first if Sideloadly cannot upgrade it in place.
 
 ## Enabling the keyboard on iPhone
 

@@ -179,6 +179,84 @@ final class TranslationManagerTests: XCTestCase {
         }
     }
 
+    // MARK: Multi-engine fallback
+
+    func testFailingPrimaryFallsBackToNextEngineWithNotice() async throws {
+        let primary = MockEngine(id: "first.engine", displayName: "First", kind: .webService, isOffline: false)
+        primary.configure(
+            capabilities: TestSupport.makeCapabilities(quality: .general),
+            error: TranslationError.engineFailed("HTTP 429")
+        )
+        let fallback = MockEngine(id: "second.engine", displayName: "Second", kind: .webService, isOffline: false)
+        fallback.configure(
+            capabilities: TestSupport.makeCapabilities(quality: .general),
+            output: EngineTranslationOutput(text: "مرحبا")
+        )
+        let manager = TranslationManager(
+            registry: EngineRegistry(engines: [primary, fallback]),
+            detector: MockDetector(result: LanguageDetectionResult(languageID: "en", confidence: 0.9))
+        )
+
+        let result = try await manager.translate(request("Hello", target: "ar"))
+        XCTAssertEqual(result.translatedText, "مرحبا")
+        XCTAssertEqual(result.engineID, "second.engine")
+        XCTAssertEqual(result.engineName, "Second")
+        XCTAssertEqual(result.quality, .general)
+        XCTAssertTrue(result.notices.contains(.fallbackEngine))
+        XCTAssertEqual(primary.callCount, 1)
+        XCTAssertEqual(fallback.callCount, 1)
+    }
+
+    func testForcedEngineDoesNotFallBackAndKeepsItsError() async {
+        let primary = MockEngine(id: "first.engine", displayName: "First", kind: .webService, isOffline: false)
+        primary.configure(
+            capabilities: TestSupport.makeCapabilities(quality: .general),
+            error: TranslationError.engineFailed("HTTP 429")
+        )
+        let fallback = MockEngine(id: "second.engine", displayName: "Second", kind: .webService, isOffline: false)
+        fallback.configure(
+            capabilities: TestSupport.makeCapabilities(quality: .general),
+            output: EngineTranslationOutput(text: "مرحبا")
+        )
+        let manager = TranslationManager(
+            registry: EngineRegistry(engines: [primary, fallback]),
+            detector: MockDetector(result: LanguageDetectionResult(languageID: "en", confidence: 0.9))
+        )
+
+        await assertThrows(
+            request("Hello", target: "ar", engine: "first.engine"),
+            from: manager,
+            equals: .engineFailed("HTTP 429")
+        )
+        XCTAssertEqual(primary.callCount, 1)
+        XCTAssertEqual(fallback.callCount, 0)
+    }
+
+    func testAllEnginesFailingReportsPrimaryError() async {
+        let primary = MockEngine(id: "first.engine", displayName: "First", kind: .webService, isOffline: false)
+        primary.configure(
+            capabilities: TestSupport.makeCapabilities(quality: .general),
+            error: TranslationError.engineFailed("HTTP 429")
+        )
+        let fallback = MockEngine(id: "second.engine", displayName: "Second", kind: .webService, isOffline: false)
+        fallback.configure(
+            capabilities: TestSupport.makeCapabilities(quality: .general),
+            error: TranslationError.phraseNotFound
+        )
+        let manager = TranslationManager(
+            registry: EngineRegistry(engines: [primary, fallback]),
+            detector: MockDetector(result: LanguageDetectionResult(languageID: "en", confidence: 0.9))
+        )
+
+        await assertThrows(
+            request("Hello", target: "ar"),
+            from: manager,
+            equals: .engineFailed("HTTP 429")
+        )
+        XCTAssertEqual(primary.callCount, 1)
+        XCTAssertEqual(fallback.callCount, 1)
+    }
+
     // MARK: Cancellation, stale results, timeout, debounce
 
     func testNewerRequestSupersedesOlderEvenWhenEngineIgnoresCancellation() async throws {

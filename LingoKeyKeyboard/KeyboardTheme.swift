@@ -121,6 +121,27 @@ enum KeyboardTheme {
             ? UIColor(white: 1.0, alpha: 0.09)
             : UIColor(white: 0.0, alpha: 0.10)
     }
+
+    /// Dark keyboard-height surface for the language picker overlay.
+    static let pickerBackground = UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0.17, green: 0.17, blue: 0.18, alpha: 1)
+            : UIColor(red: 0.93, green: 0.94, blue: 0.96, alpha: 1)
+    }
+
+    /// Center-row highlight behind the selected language in the wheel picker.
+    static let pickerRowHighlight = UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(white: 1.0, alpha: 0.06)
+            : UIColor(white: 0.0, alpha: 0.07)
+    }
+
+    /// Circular checkmark, swap button, and the globe badge behind "auto".
+    static let pickerControlBackground = UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(white: 1.0, alpha: 0.25)
+            : UIColor(white: 0.0, alpha: 0.08)
+    }
 }
 
 /// Layout constants shared by the view hierarchy and the view controller's

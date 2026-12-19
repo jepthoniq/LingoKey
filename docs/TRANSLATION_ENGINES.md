@@ -5,11 +5,12 @@
 | Engine ID | Implementation | Available in | Quality label | Style support | Offline? | Real translation today? |
 | --- | --- | --- | --- | --- | --- | --- |
 | `google.translate` | `GoogleTranslationEngine` | **App and keyboard extension** (keyboard needs Full Access for network) | `general` | `.natural` only | No | Yes, for the catalog languages Google supports, through the public keyless `translate_a/single` endpoint. Text is sent to Google. Not the official paid API; it may change or be blocked. |
+| `lingva.translate` | `LingvaTranslationEngine` | **App and keyboard extension** (keyboard needs Full Access) | `general` | `.natural` only | No | Yes, through a free public Lingva instance (`https://lingva.ml` by default), an open-source Google Translate front-end. Used as a fallback after the first engine fails. Public instances may be rate-limited or offline. |
 | `apple.translation` | `SystemTranslationEngine` + `SystemTranslationCoordinator` | LingoKey **app only**, physical iOS 18+ device | `general` | `.natural` only | No (system-managed) | Yes, for language pairs Apple supports/installs on that device. Availability is queried live per directed pair. Translation is executed only inside SwiftUI's `.translationTask` session. |
 | `offline.phrasebook` | `OfflinePhrasebookEngine` | **App and keyboard extension** | `phrasebookOnly`  | `.natural` only | Yes | Only for the **84 exact phrases** bundled in `Shared/Core/Resources/phrasebook.json`, across `en` and `ar` columns. Not free-form. |
 | `neuralModel` | — | — | — | — | — | **Not implemented or shipped.** `EngineKind.neuralModel` and `ModelManager` exist only to support adding a future reviewed, licence-cleared pack; no weights, runtime, download URL, or downloader are present. |
 
-The keyboard extension registry contains `GoogleTranslationEngine` and `OfflinePhrasebookEngine`. The Apple engine and coordinator are not compiled into the extension. Without Full Access the keyboard forces the phrasebook; with Full Access the registry can choose Google for normal pairs and the phrasebook for exact offline phrases.
+The keyboard extension registry contains `GoogleTranslationEngine`, `LingvaTranslationEngine`, and `OfflinePhrasebookEngine`. The Apple engine and coordinator are not compiled into the extension. Without Full Access the keyboard forces the phrasebook (no network); with Full Access the registry tries Google first, then Lingva when Google fails, and the phrasebook for exact offline phrases. The keyboard toolbar can also set the source to auto-detect (`auto`), in which case `TranslationManager` runs the language detector before routing.
 
 ## 2. Engine contract
 
@@ -45,8 +46,8 @@ Rules encoded in the design and enforced by the UI/tests:
 
 `EngineRegistry` is an immutable list of engines built per process:
 
-- App: `EngineRegistry(engines: [GoogleTranslationEngine(), SystemTranslationEngine(), OfflinePhrasebookEngine()])`
-- Keyboard: `EngineRegistry(engines: [GoogleTranslationEngine(), OfflinePhrasebookEngine()])`
+- App: `EngineRegistry(engines: [GoogleTranslationEngine(), LingvaTranslationEngine(), SystemTranslationEngine(), OfflinePhrasebookEngine()])`
+- Keyboard: `EngineRegistry(engines: [GoogleTranslationEngine(), LingvaTranslationEngine(), OfflinePhrasebookEngine()])`
 
 `routes(for:style:preferredEngineID:)` returns one `EngineRoute` per engine (or only the preferred engine when a preferred ID is set) with live `capabilities`, live `availability`, `supportsPair`, `supportsStyle`, and a score. It never triggers downloads.
 
@@ -56,8 +57,9 @@ Scoring (`EngineRegistry.score`):
 - Quality: `.general` +60, `.phrasebookOnly` +20, `.experimental` +10.
 - Availability: `.ready` +40, `.needsDownload` +10.
 - Style supported +5.
-- Highest usable score wins; ties preserve registry order (Apple before phrasebook when both genuinely apply; in practice only one general engine exists).
+- Highest usable score wins; ties preserve registry order (Google, then Lingva, then Apple in the app, then phrasebook when scores tie).
 - A `.needsDownload` route is still usable so the host app's system session can show iOS's download flow. If the pair is supported but style unsupported, `TranslationManager` throws `styleUnsupported` naming the best usable engine rather than switching styles silently.
+- When no engine is forced, `TranslationManager` tries the next-best route after a non-fatal engine failure (for example Google HTTP 429), names the engine that actually answered, and attaches the `.fallbackEngine` notice. Forced engines never fall back.
 
 ## 4. Apple system translation adapter (host app only)
 
@@ -84,6 +86,16 @@ Scoring (`EngineRegistry.score`):
 - Transport is injectable, so the Linux tests cover URL construction, parsing, HTTP errors, style rejection, and language claims without network access.
 - Privacy: the text is sent to Google. In the keyboard this requires Full Access; see [PRIVACY.md](PRIVACY.md).
 
+## 4c. Lingva translation engine
+
+**File:** `Shared/Core/Translation/LingvaTranslationEngine.swift`.
+
+- Endpoint: `https://lingva.ml/api/v1/<source>/<target>/<url-encoded text>` (configurable `instance`), the public REST API of [Lingva Translate](https://github.com/TheDavidDelta/lingva-translate), an open-source Google Translate front-end.
+- Parses `{"translation": "..."}`. HTTP or JSON failures become explicit `.engineFailed` errors; nothing is invented.
+- Same catalog language codes as Google (`GoogleTranslationEngine.googleCode`).
+- Registered as the second route, so the manager uses it only when the first engine fails and the user has not forced an engine.
+- Transport is injectable for Linux tests. Text leaves the device; see [PRIVACY.md](PRIVACY.md).
+
 ## 5. Offline phrasebook engine
 
 **Files:** `Shared/Core/Translation/PhrasebookEngine.swift`, `Shared/Core/Resources/phrasebook.json`.
@@ -99,22 +111,21 @@ Scoring (`EngineRegistry.score`):
 
 ### Keyboard clipboard auto-detection flow
 
-`KeyboardTranslationController.translateClipboard(text:targetLanguageID:)`:
+`KeyboardTranslationController.translateClipboard(text:targetLanguageID:preferredEngineID:)`:
 
-1. Reject empty or >600-character clipboard text with explicit states.
-2. Detect language via `TranslationManager.detectLanguage` (NaturalLanguage on device; heuristic for Arabic script).
-3. Arabic script: translate as Modern Standard Arabic (`ar`), or report an explicit error when the phrase is unknown or already the target.
-4. Non-Arabic: if detected language equals target → explicit "already the target language" error; if not in `{en, ar}` → explicit limited message naming the detected language; if detection fails → explicit "couldn't identify as English or Arabic".
-5. Requests use `preferredEngineID = OfflinePhrasebookEngine.engineID`.
-6. Insert/Copy only on explicit user tap; results are never auto-inserted.
+1. Reject empty or >600-character clipboard text with explicit states (the activation-time policy may already ignore over-limit text before this call).
+2. Detect language off-main via `TranslationManager.detectLanguage` (NaturalLanguage on device, heuristic fallback); Arabic script is treated as Modern Standard Arabic (`ar`).
+3. Target direction is decided by `KeyboardViewController` before calling: usually the selected target; but copied text already in the current target language is translated back into a concrete selected source (bidirectional). With source set to `auto`, copied text is translated into the selected target. Unsupported/same-language pairs are ignored by `ClipboardSuggestionPolicy`.
+4. With Full Access (`preferredEngineID == nil`) the request uses the general routes (Google, then Lingva fallback, then phrasebook) and can handle any detected catalog language. Without Full Access `preferredEngineID` is `OfflinePhrasebookEngine.engineID`, so only exact English/Arabic phrases work and forced engines never fall back.
+5. Results/errors are shown only in the display-only translation bubble (spinner while loading, close button/tap to dismiss). Nothing is inserted or copied automatically.
 
 ### Keyboard typed flow
 
-`translateTyped(text:sourceLanguageID:targetLanguageID:)` uses the toolbar-selected source/target and the phrasebook engine only, with `.natural` style. `replaceableSource` is recorded only when `KeyboardTextExtractor.canReplaceSource(text)` (≤120 characters). The panel's Replace action re-extracts the context at tap time and aborts if it changed.
+`translateTyped(text:sourceLanguageID:targetLanguageID:preferredEngineID:)` uses the toolbar-selected source and target with `.natural` style. `sourceLanguageID == nil` means auto-detect (resolved inside `TranslationManager`); the request carries the exact extracted source text. With Full Access `preferredEngineID == nil` (Google → Lingva fallback → phrasebook); without Full Access it is forced to the phrasebook. On success `KeyboardViewController` sets `pendingAutoReplace`, re-extracts the prefix before the cursor, replaces it with the translation automatically only if it still matches (≤120-character verified source), and hides the panel with no extra result interface; failures show the explicit error panel. Typed text longer than the 500-character context limit is never extracted.
 
 ## 6. Language catalog (labels, not promises)
 
-`TranslationLanguage.catalog` (14 IDs):
+`TranslationLanguage.catalog` (13 IDs):
 
 | ID | Name | Direction | Apple identifier | Phrasebook column | Notes |
 | --- | --- | --- | --- | --- | --- |
@@ -135,4 +146,4 @@ Do not add unlicensed weights. Before registering any neural engine:
 3. Implement `TranslationEngine` (async, cancellable, honest `capabilities(for:)`/`availability(for:)`, explicit errors, never fake progress).
 4. Add a `ModelPack` with a real `downloadURL`, implement `ModelDownloading`, and keep `ModelManager`'s validation/size checks; only show download controls that are wired to the real downloader.
 5. Register it in `AppModel` (and in the keyboard only if it meets the extension constraints), add tests, measure real latency in [PERFORMANCE.md](PERFORMANCE.md), and label limited/experimental quality accurately.
-6. Never silently fall back to the phrasebook for a failed general engine; forced-engine failures must stay explicit.
+6. Make any fallback explicit: `TranslationManager` tries the next-ranked route only when no engine was forced and appends `.fallbackEngine`, naming the engine that actually answered. Forced-engine failures stay explicit.

@@ -45,7 +45,7 @@ final class KeyboardTranslationController {
     /// so the caller can verify it before offering Replace.
     func translateTyped(
         text: String,
-        sourceLanguageID: String,
+        sourceLanguageID: String?,
         targetLanguageID: String,
         preferredEngineID: String?
     ) {
@@ -75,7 +75,10 @@ final class KeyboardTranslationController {
     // MARK: Clipboard text
 
     /// Translates clipboard text after detecting its language. Arabic-script
-    /// text is looked up as Modern Standard Arabic. Nothing is inserted.
+    /// text is treated as Modern Standard Arabic. With Full Access
+    /// (`preferredEngineID == nil`) any catalog language can be detected;
+    /// without network access the phrasebook path stays limited to English and
+    /// Modern Standard Arabic. Nothing is inserted.
     func translateClipboard(text: String, targetLanguageID: String, preferredEngineID: String?) {
         let trimmed = TextUtilities.trimmed(text)
         guard !trimmed.isEmpty else {
@@ -92,41 +95,35 @@ final class KeyboardTranslationController {
             return
         }
 
+        let usesPhrasebookOnly = preferredEngineID == OfflinePhrasebookEngine.engineID
+
         startRequest { [weak self] gen in
             guard let self else { return }
             let detection = await self.manager.detectLanguage(for: trimmed)
             guard !Task.isCancelled, self.isCurrent(gen) else { return }
 
-            let candidates: [String]
+            let detectedID: String?
             if TextUtilities.containsArabicScript(trimmed) {
-                if targetLanguageID == "ar" {
-                    self.setError(
-                        message: "النص المنسوخ يبدو عربيًا، والعربية هي لغة الهدف بالفعل. غيّر لغة الهدف لترجمته.",
-                        badge: "غير متاح",
-                        generation: gen
-                    )
-                    return
-                }
-                candidates = ["ar"]
-            } else if let detectedID = detection?.languageID {
-                let detectedName = TranslationLanguage.language(for: detectedID)?.arabicName ?? detectedID
-                if detectedID == targetLanguageID {
-                    self.setError(
-                        message: "النص المنسوخ يبدو \(detectedName)، وهي لغة الهدف بالفعل. غيّر لغة الهدف لترجمته.",
-                        badge: "غير متاح",
-                        generation: gen
-                    )
-                    return
-                }
-                if detectedID == "ar" {
-                    self.setError(
-                        message: "تعذّر تحديد ما إذا كان النص المنسوخ إنجليزيًا أو عربيًا بثقة. يغطي كتاب العبارات دون اتصال الإنجليزية والعربية فقط.",
-                        badge: "غير متاح",
-                        generation: gen
-                    )
-                    return
-                }
+                detectedID = "ar"
+            } else if let candidate = detection?.languageID,
+                      TranslationLanguage.language(for: candidate) != nil {
+                detectedID = candidate
+            } else {
+                detectedID = nil
+            }
+
+            guard let detectedID else {
+                self.setError(
+                    message: "تعذّر تحديد لغة النص المنسوخ بثقة. جرّب نصًا أطول أو اختر لغة المصدر يدويًا.",
+                    badge: "غير متاح",
+                    generation: gen
+                )
+                return
+            }
+
+            if usesPhrasebookOnly {
                 guard TranslationLanguage.phrasebookLanguageIDs.contains(detectedID) else {
+                    let detectedName = TranslationLanguage.language(for: detectedID)?.arabicName ?? detectedID
                     self.setError(
                         message: "يبدو أن هذا النص \(detectedName). يغطي كتاب العبارات دون اتصال في لوحة المفاتيح الإنجليزية والعربية الفصحى فقط.",
                         badge: "محدودة · كتاب العبارات",
@@ -134,41 +131,32 @@ final class KeyboardTranslationController {
                     )
                     return
                 }
-                candidates = [detectedID]
-            } else {
+            }
+
+            if detectedID == targetLanguageID {
+                let detectedName = TranslationLanguage.language(for: detectedID)?.arabicName ?? detectedID
                 self.setError(
-                    message: "تعذّر تحديد اللغة على أنها إنجليزية أو عربية. يغطي كتاب العبارات دون اتصال الإنجليزية والعربية فقط.",
+                    message: "النص المنسوخ يبدو \(detectedName)، وهي لغة الهدف بالفعل. غيّر لغة الهدف لترجمته.",
                     badge: "غير متاح",
                     generation: gen
                 )
                 return
             }
 
-            var lastError: Error = TranslationError.phraseNotFound
-            for candidate in candidates {
-                if candidate == targetLanguageID { continue }
+            let request = TranslationRequest(
+                text: trimmed,
+                sourceLanguageID: detectedID,
+                targetLanguageID: targetLanguageID,
+                style: .natural,
+                preferredEngineID: preferredEngineID
+            )
+            do {
+                let result = try await self.manager.translate(request)
                 guard !Task.isCancelled, self.isCurrent(gen) else { return }
-                let request = TranslationRequest(
-                    text: trimmed,
-                    sourceLanguageID: candidate,
-                    targetLanguageID: targetLanguageID,
-                    style: .natural,
-                    preferredEngineID: preferredEngineID
-                )
-                do {
-                    let result = try await self.manager.translate(request)
-                    guard !Task.isCancelled, self.isCurrent(gen) else { return }
-                    self.state = .result(result, replaceableSource: nil)
-                    return
-                } catch let error as TranslationError where error == .phraseNotFound {
-                    lastError = error
-                    continue
-                } catch {
-                    self.finish(error: error, generation: gen)
-                    return
-                }
+                self.state = .result(result, replaceableSource: nil)
+            } catch {
+                self.finish(error: error, generation: gen)
             }
-            self.finish(error: lastError, generation: gen)
         }
     }
 

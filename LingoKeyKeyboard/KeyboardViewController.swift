@@ -17,7 +17,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
     private let preferences = SharedPreferences.shared
     private let historyWriter = KeyboardHistoryWriter()
     private lazy var translationController: KeyboardTranslationController = {
-        let registry = EngineRegistry(engines: [GoogleTranslationEngine(), OfflinePhrasebookEngine()])
+        let registry = EngineRegistry(engines: [GoogleTranslationEngine(), LingvaTranslationEngine(), OfflinePhrasebookEngine()])
         let detector = NaturalLanguageDetector()
         let manager = TranslationManager(registry: registry, detector: detector)
         return KeyboardTranslationController(manager: manager)
@@ -148,6 +148,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         NotificationCenter.default.removeObserver(self, name: UIPasteboard.changedNotification, object: nil)
         cancelClipboardCheck()
         clipboardResultInBubble = false
+        keyboardView.hideLanguagePicker()
         keyboardView.hideTranslationBubble()
         stopBackspaceRepeat()
         translationController.cancel()
@@ -180,10 +181,8 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         var source: String
 
         if settings.autoDetectSource {
-            // The compact keyboard toolbar has no auto-detect option. Pick the
-            // opposite language so the first tap does something useful; the
-            // user can change either side explicitly.
-            source = target == "en" ? "ar" : "en"
+            // The compact keyboard supports auto-detection as a source mode.
+            source = "auto"
         } else {
             source = allowed.contains(settings.sourceLanguageID) ? settings.sourceLanguageID : "en"
         }
@@ -206,8 +205,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
     private func refreshToolbar() {
         keyboardView.toolbarView.update(
             sourceID: sourceLanguageID,
-            targetID: targetLanguageID,
-            availableLanguageIDs: availableLanguageIDs
+            targetID: targetLanguageID
         )
     }
 
@@ -227,29 +225,73 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
 
     // MARK: KeyboardToolbarViewDelegate
 
-    func toolbarDidSelectSource(_ languageID: String) {
-        guard availableLanguageIDs.contains(languageID) else { return }
-        if languageID == targetLanguageID {
-            targetLanguageID = sourceLanguageID
-        }
-        sourceLanguageID = languageID
-        languagePairDidChange()
+    func toolbarDidTapSource() {
+        presentLanguagePicker()
     }
 
-    func toolbarDidSelectTarget(_ languageID: String) {
-        guard availableLanguageIDs.contains(languageID) else { return }
-        if languageID == sourceLanguageID {
-            sourceLanguageID = targetLanguageID
-        }
-        targetLanguageID = languageID
-        languagePairDidChange()
+    func toolbarDidTapTarget() {
+        presentLanguagePicker()
     }
 
     func toolbarDidTapSwap() {
-        let oldSource = sourceLanguageID
-        sourceLanguageID = targetLanguageID
-        targetLanguageID = oldSource
-        languagePairDidChange()
+        guard sourceLanguageID != "auto" else { return }
+        applyLanguagePair(sourceID: targetLanguageID, targetID: sourceLanguageID)
+    }
+
+    private func presentLanguagePicker() {
+        cancelClipboardCheck()
+        clipboardResultInBubble = false
+        pendingAutoReplace = false
+        translationController.cancel()
+        keyboardView.hideTranslationBubble()
+        playSelectionHaptic()
+        keyboardView.showLanguagePicker(
+            sourceID: sourceLanguageID,
+            targetID: targetLanguageID,
+            availableLanguageIDs: availableLanguageIDs,
+            onConfirm: { [weak self] sourceID, targetID in
+                self?.languagePickerDidConfirm(sourceID: sourceID, targetID: targetID)
+            },
+            onInteraction: { [weak self] in
+                self?.playSelectionHaptic()
+            }
+        )
+    }
+
+    private func languagePickerDidConfirm(sourceID: String, targetID: String) {
+        keyboardView.hideLanguagePicker()
+        applyLanguagePair(sourceID: sourceID, targetID: targetID)
+    }
+
+    private func applyLanguagePair(sourceID: String, targetID: String) {
+        let allowed = availableLanguageIDs
+        let resolvedSource: String
+        if sourceID == "auto" {
+            resolvedSource = "auto"
+        } else if allowed.contains(sourceID) {
+            resolvedSource = sourceID
+        } else {
+            resolvedSource = allowed.contains("en") ? "en" : (allowed.first ?? "en")
+        }
+        var resolvedTarget = allowed.contains(targetID)
+            ? targetID
+            : (allowed.contains("ar") ? "ar" : (allowed.first ?? "ar"))
+        if resolvedSource != "auto", resolvedSource == resolvedTarget {
+            resolvedTarget = allowed.first(where: { $0 != resolvedSource }) ?? resolvedTarget
+        }
+        guard resolvedSource != resolvedTarget else { return }
+
+        let changed = resolvedSource != sourceLanguageID || resolvedTarget != targetLanguageID
+        sourceLanguageID = resolvedSource
+        targetLanguageID = resolvedTarget
+
+        if changed {
+            languagePairDidChange()
+        } else {
+            pendingAutoReplace = false
+            refreshToolbar()
+            playSelectionHaptic()
+        }
     }
 
     func toolbarDidTapTranslate() {
@@ -276,7 +318,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         pendingAutoReplace = true
         translationController.translateTyped(
             text: source,
-            sourceLanguageID: sourceLanguageID,
+            sourceLanguageID: sourceLanguageID == "auto" ? nil : sourceLanguageID,
             targetLanguageID: targetLanguageID,
             preferredEngineID: preferredTranslationEngineID
         )
@@ -297,8 +339,13 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
     /// falls back to the extension's own defaults and survives a restart.
     private func persistLanguagePair() {
         preferences.update {
-            $0.sourceLanguageID = sourceLanguageID
-            $0.targetLanguageID = targetLanguageID
+            if self.sourceLanguageID == "auto" {
+                $0.autoDetectSource = true
+            } else {
+                $0.sourceLanguageID = self.sourceLanguageID
+                $0.autoDetectSource = false
+            }
+            $0.targetLanguageID = self.targetLanguageID
         }
         settings = preferences.settings
     }
@@ -670,13 +717,13 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         hideBanner()
         lastObservedPasteboardChangeCount = UIPasteboard.general.changeCount
 
-        guard hasFullAccess else { return }
+        guard hasFullAccess, !keyboardView.isLanguagePickerVisible else { return }
         guard let clipboardText = readClipboardIfChanged() else { return }
         let trimmed = TextUtilities.trimmed(clipboardText)
         guard !trimmed.isEmpty else { return }
 
         let fingerprint = LocalFingerprint.fingerprint(trimmed)
-        let primarySource = sourceLanguageID
+        let primarySource = sourceLanguageID == "auto" ? nil : sourceLanguageID
         let primaryTarget = targetLanguageID
         let generation = clipboardCheckGeneration
 
@@ -686,15 +733,19 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
             guard !Task.isCancelled,
                   self.isKeyboardVisible,
                   self.clipboardCheckGeneration == generation,
-                  self.panelState == .hidden else {
+                  self.panelState == .hidden,
+                  !self.keyboardView.isLanguagePickerVisible else {
                 return
             }
 
-            let detectedID = detection?.languageID
+            let detectedID = TextUtilities.containsArabicScript(trimmed)
+                ? "ar"
+                : detection?.languageID
             // Bidirectional: copied text in the current target language is
             // translated back into the current source language.
             let effectiveTarget: String = {
                 guard let detectedID,
+                      let primarySource,
                       detectedID == primaryTarget,
                       primarySource != primaryTarget else {
                     return primaryTarget
@@ -772,7 +823,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
     }
 
     @objc private func clipboardDidChange() {
-        guard isKeyboardVisible, panelState == .hidden else { return }
+        guard isKeyboardVisible, panelState == .hidden, !keyboardView.isLanguagePickerVisible else { return }
         checkClipboardOnActivation()
     }
 
@@ -799,7 +850,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         let count = UIPasteboard.general.changeCount
         guard count != lastObservedPasteboardChangeCount else { return }
         lastObservedPasteboardChangeCount = count
-        guard isKeyboardVisible, panelState == .hidden else { return }
+        guard isKeyboardVisible, panelState == .hidden, !keyboardView.isLanguagePickerVisible else { return }
         checkClipboardOnActivation()
     }
 

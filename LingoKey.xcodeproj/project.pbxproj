@@ -216,6 +216,10 @@
 			isa = PBXBuildFile;
 			fileRef = 9003C4075AAAC40096DAD1E3 /* Theme.swift */;
 		};
+		81AAB5407CFE6F3B34D82EF3 /* LingvaTranslationEngine.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = 3D6972BDC1D48BF38BB725CF /* LingvaTranslationEngine.swift */;
+		};
 		81C2F3A4BF5EC2FF544AC6E0 /* PrivacyView.swift in Sources */ = {
 			isa = PBXBuildFile;
 			fileRef = 4EB09B0B1BFE8909612207D2 /* PrivacyView.swift */;
@@ -268,6 +272,10 @@
 			isa = PBXBuildFile;
 			fileRef = 4DC4ED67FBB5E9EEF2C16962 /* SettingsView.swift */;
 		};
+		BD5E1DC0DC9D95FB208AC0CE /* LingvaTranslationEngine.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = 3D6972BDC1D48BF38BB725CF /* LingvaTranslationEngine.swift */;
+		};
 		C004ADE8B8D0B75677BFC10E /* EngineRegistry.swift in Sources */ = {
 			isa = PBXBuildFile;
 			fileRef = DC2A57DB15DFF0A66269DB2C /* EngineRegistry.swift */;
@@ -291,6 +299,10 @@
 		CEDC7BE7BDDE448E588D61B1 /* KeyboardViewController.swift in Sources */ = {
 			isa = PBXBuildFile;
 			fileRef = 58BC2969005C14DEABBD9978 /* KeyboardViewController.swift */;
+		};
+		D9587393F508EA594A2EE109 /* KeyboardLanguagePickerView.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = 2225ABE781262DA800CD32B4 /* KeyboardLanguagePickerView.swift */;
 		};
 		DB0583F100B574C1F571CDB1 /* SystemTranslationEngineTests.swift in Sources */ = {
 			isa = PBXBuildFile;
@@ -392,6 +404,12 @@
 			path = HistoryModels.swift;
 			sourceTree = "<group>";
 		};
+		2225ABE781262DA800CD32B4 /* KeyboardLanguagePickerView.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = KeyboardLanguagePickerView.swift;
+			sourceTree = "<group>";
+		};
 		2643332F04CDA154690497B0 /* TranslationLanguage.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -433,6 +451,12 @@
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
 			path = HeuristicLanguageDetector.swift;
+			sourceTree = "<group>";
+		};
+		3D6972BDC1D48BF38BB725CF /* LingvaTranslationEngine.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = LingvaTranslationEngine.swift;
 			sourceTree = "<group>";
 		};
 		42B765DCC1466322AD65D4EF /* Info.plist */ = {
@@ -928,6 +952,7 @@
 				DC2A57DB15DFF0A66269DB2C /* EngineRegistry.swift */,
 				2877DB841FD33E998BBF008F /* GoogleTranslationEngine.swift */,
 				367E5D5667F35A28F7FBDDF0 /* HeuristicLanguageDetector.swift */,
+				3D6972BDC1D48BF38BB725CF /* LingvaTranslationEngine.swift */,
 				D6A292575AC4578B001F89D7 /* PhrasebookEngine.swift */,
 				DD97334CA4D12E2C8DDA8F2C /* TranslationEngine.swift */,
 				BEA0C416172BEF46B1BCAEBD /* TranslationManager.swift */,
@@ -961,6 +986,7 @@
 				9C10AC3757D0CE7BA9DBE038 /* Info.plist */,
 				87270BA84A3F90D4974246A2 /* KeyAlternatesPopupView.swift */,
 				4BAA8F75C68308950E49F287 /* KeyboardKeyButton.swift */,
+				2225ABE781262DA800CD32B4 /* KeyboardLanguagePickerView.swift */,
 				0DE79E7B4CE9E349C01E8493 /* KeyboardResultPanelView.swift */,
 				8941BDFA43812AE5D69A8B73 /* KeyboardTheme.swift */,
 				B815A2039D8FC966193709E5 /* KeyboardToolbarView.swift */,
@@ -1137,6 +1163,7 @@
 				CA8BAB481CACBF5790772A2D /* EngineRegistry.swift in Sources */,
 				117E07A260EDC0EF28EC3646 /* GoogleTranslationEngine.swift in Sources */,
 				6EFE48982883ED82C6A0B0AD /* HeuristicLanguageDetector.swift in Sources */,
+				BD5E1DC0DC9D95FB208AC0CE /* LingvaTranslationEngine.swift in Sources */,
 				76B6438BA5EBBE69E9EC1005 /* PhrasebookEngine.swift in Sources */,
 				86744705C5F0434C600D6949 /* TranslationEngine.swift in Sources */,
 				638CCBCAAFE716174E3CC0FD /* TranslationManager.swift in Sources */,
@@ -1158,6 +1185,7 @@
 				FCB8741F2AA1152CFFC4E612 /* ClipboardSuggestionBannerView.swift in Sources */,
 				92C8A037AC6BAC044F87C4C9 /* KeyAlternatesPopupView.swift in Sources */,
 				45D15313A6C7C126EF4A7031 /* KeyboardKeyButton.swift in Sources */,
+				D9587393F508EA594A2EE109 /* KeyboardLanguagePickerView.swift in Sources */,
 				0A72492DB369C74E49F00B6E /* KeyboardResultPanelView.swift in Sources */,
 				5A3EB75942225816208D7FF2 /* KeyboardTheme.swift in Sources */,
 				839593E053E9CFBC03B22B06 /* KeyboardToolbarView.swift in Sources */,
@@ -1173,6 +1201,7 @@
 				C004ADE8B8D0B75677BFC10E /* EngineRegistry.swift in Sources */,
 				FF353BDFCBE1B4BDBB0D2E9B /* GoogleTranslationEngine.swift in Sources */,
 				E05CDDD35493EE2AFBFE7E31 /* HeuristicLanguageDetector.swift in Sources */,
+				81AAB5407CFE6F3B34D82EF3 /* LingvaTranslationEngine.swift in Sources */,
 				2448414F1A01EF1E4E0E9D1D /* PhrasebookEngine.swift in Sources */,
 				68419A4A0A34BED25F32EAC0 /* TranslationEngine.swift in Sources */,
 				B043C074D8D793A432E9F64E /* TranslationManager.swift in Sources */,

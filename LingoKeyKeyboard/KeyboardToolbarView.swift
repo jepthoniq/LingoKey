@@ -1,14 +1,14 @@
 import UIKit
 
 protocol KeyboardToolbarViewDelegate: AnyObject {
-    func toolbarDidSelectSource(_ languageID: String)
-    func toolbarDidSelectTarget(_ languageID: String)
+    func toolbarDidTapSource()
+    func toolbarDidTapTarget()
     func toolbarDidTapSwap()
     func toolbarDidTapTranslate()
 }
 
-/// Compact toolbar shown above the keyboard: source/target phrasebook menus,
-/// swap, Translate, and dismiss.
+/// Compact toolbar shown above the keyboard: source/target language pills
+/// (each opening the wheel picker), swap, and Translate.
 final class KeyboardToolbarView: UIView {
     weak var delegate: KeyboardToolbarViewDelegate?
 
@@ -20,7 +20,6 @@ final class KeyboardToolbarView: UIView {
 
     private var sourceID = "en"
     private var targetID = "ar"
-    private var availableLanguageIDs: [String] = TranslationLanguage.phrasebookLanguageIDs
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -32,13 +31,9 @@ final class KeyboardToolbarView: UIView {
         fatalError("KeyboardToolbarView is created in code")
     }
 
-    func update(
-        sourceID: String,
-        targetID: String,
-        availableLanguageIDs: [String] = TranslationLanguage.phrasebookLanguageIDs
-    ) {        self.sourceID = sourceID
+    func update(sourceID: String, targetID: String) {
+        self.sourceID = sourceID
         self.targetID = targetID
-        self.availableLanguageIDs = availableLanguageIDs
 
         sourceButton.configuration = makeConfiguration(
             title: shortCode(sourceID),
@@ -50,7 +45,9 @@ final class KeyboardToolbarView: UIView {
             leadingInset: 6,
             trailingInset: 6
         )
-        sourceButton.configuration?.image = circularFlagImage(for: sourceID)
+        sourceButton.configuration?.image = sourceID == "auto"
+            ? UIImage(systemName: "globe")
+            : circularFlagImage(for: sourceID)
         sourceButton.configuration?.imagePadding = 3
         targetButton.configuration = makeConfiguration(
             title: shortCode(targetID),
@@ -64,12 +61,12 @@ final class KeyboardToolbarView: UIView {
         )
         targetButton.configuration?.image = circularFlagImage(for: targetID)
         targetButton.configuration?.imagePadding = 3
-        sourceButton.menu = makeLanguageMenu(selectedID: sourceID, title: "الترجمة من", isSource: true)
-        targetButton.menu = makeLanguageMenu(selectedID: targetID, title: "الترجمة إلى", isSource: false)
+        swapButton.isEnabled = sourceID != "auto"
+        swapButton.alpha = sourceID == "auto" ? 0.4 : 1
         sourceButton.accessibilityLabel = "لغة المصدر: \(longTitle(sourceID))"
         targetButton.accessibilityLabel = "لغة الهدف: \(longTitle(targetID))"
-        sourceButton.accessibilityHint = "يعرض لغات المصدر المتاحة"
-        targetButton.accessibilityHint = "يعرض لغات الهدف المتاحة"
+        sourceButton.accessibilityHint = "يفتح قائمة اختيار لغة المصدر"
+        targetButton.accessibilityHint = "يفتح قائمة اختيار لغة الهدف"
     }
 
     /// Replaces the Translate icon with a spinner while a request runs.
@@ -96,9 +93,6 @@ final class KeyboardToolbarView: UIView {
             stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -6),
             stack.centerYAnchor.constraint(equalTo: centerYAnchor)
         ])
-
-        sourceButton.showsMenuAsPrimaryAction = true
-        targetButton.showsMenuAsPrimaryAction = true
 
         swapButton.configuration = makeConfiguration(
             title: nil,
@@ -141,6 +135,8 @@ final class KeyboardToolbarView: UIView {
             button.setContentCompressionResistancePriority(.required, for: .horizontal)
         }
 
+        sourceButton.addTarget(self, action: #selector(sourceTapped), for: .touchUpInside)
+        targetButton.addTarget(self, action: #selector(targetTapped), for: .touchUpInside)
         swapButton.addTarget(self, action: #selector(swapTapped), for: .touchUpInside)
         translateButton.addTarget(self, action: #selector(translateTapped), for: .touchUpInside)
 
@@ -182,29 +178,9 @@ final class KeyboardToolbarView: UIView {
         return configuration
     }
 
-    // MARK: Menus
-
-    private func makeLanguageMenu(selectedID: String, title: String, isSource: Bool) -> UIMenu {
-        let actions = availableLanguageIDs.map { languageID -> UIAction in
-            let state: UIMenuElement.State = languageID == selectedID ? .on : .off
-            return UIAction(
-                title: longTitle(languageID),
-                image: circularFlagImage(for: languageID),
-                state: state
-            ) { [weak self] _ in
-                guard let self else { return }
-                if isSource {
-                    self.delegate?.toolbarDidSelectSource(languageID)
-                } else {
-                    self.delegate?.toolbarDidSelectTarget(languageID)
-                }
-            }
-        }
-        return UIMenu(title: title, children: actions)
-    }
-
     private func shortCode(_ languageID: String) -> String {
         switch languageID {
+        case "auto": return "A"
         case "en": return "EN"
         case "ar": return "AR"
         default: return String(languageID.prefix(2)).uppercased()
@@ -212,10 +188,11 @@ final class KeyboardToolbarView: UIView {
     }
 
     private func longTitle(_ languageID: String) -> String {
-        TranslationLanguage.language(for: languageID)?.arabicName ?? languageID
+        if languageID == "auto" { return "الكشف التلقائي" }
+        return TranslationLanguage.language(for: languageID)?.arabicName ?? languageID
     }
 
-    /// Round flag image used by the language pills and their menus. FlagKit
+    /// Round flag image used by the language pills. FlagKit
     /// assets are rectangular, so the center square is cropped and clipped to
     /// a circle here.
     private func circularFlagImage(for languageID: String, size: CGFloat = 16) -> UIImage? {
@@ -241,6 +218,14 @@ final class KeyboardToolbarView: UIView {
     }
 
     // MARK: Actions
+
+    @objc private func sourceTapped() {
+        delegate?.toolbarDidTapSource()
+    }
+
+    @objc private func targetTapped() {
+        delegate?.toolbarDidTapTarget()
+    }
 
     @objc private func swapTapped() {
         delegate?.toolbarDidTapSwap()

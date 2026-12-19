@@ -47,12 +47,13 @@ The generator scans: `LingoKey/`, `LingoKeyKeyboard/`, `LingoKeyTests/Core/`, `L
 3. Complete Onboarding → **Get started**.
 4. Translate:
    - **Apple Translation (system)** is offered only on a physical device and only for pairs Apple supports on it. The first request may cause iOS to offer/perform a language download; availability is shown live in Models & Packs and on Home. If a pair is unsupported or still needs a download the UI says so — nothing is faked.
-   - **Offline Phrasebook** works for the 84 bundled exact phrases (English and Modern Standard Arabic). Try an example phrase from Home (for example `Hello`, `How are you?`, `Where is the airport?`, `Thank you very much`), or type one of the phrases from `Shared/Core/Resources/phrasebook.json`. Free-form sentences produce an explicit "not in the offline phrasebook" error unless Apple Translation handles the pair.
+   - **Offline Phrasebook** works for the 84 bundled exact phrases (English and Modern Standard Arabic). Try an example phrase from Home (for example `Hello`, `How are you?`, `Where is the airport?`, `Thank you very much`), or type one of the phrases from `Shared/Core/Resources/phrasebook.json`.
+   - **Google Translate** (public keyless web endpoint) handles free-form sentences when the network is available; if Google fails (for example HTTP 429), **Lingva Translate** is tried as a free keyless fallback and the result names the engine that actually answered with a fallback notice. If every route fails, the explicit error from the top-ranked engine is shown — nothing is fabricated. Both web endpoints are unofficial public services and may change or be blocked.
 
 ### Simulator expectations
 
 - `SystemTranslationEngine` deliberately returns `.unavailable("إطار الترجمة من Apple لا يعمل في محاكي iOS…")` when built for the Simulator (`#if targetEnvironment(simulator)`). This is an honest capability report, not a bug.
-- The offline phrasebook, SwiftUI screens, and library work in a Simulator: the iOS Simulator build and the hosted tests (94 cases) pass in CI. The app and keyboard extension targets declare `TARGETED_DEVICE_FAMILY = "1,2"` (iPhone + iPad); iPad and landscape behavior is still unverified.
+- The offline phrasebook, SwiftUI screens, and library work in a Simulator: the iOS Simulator build and the hosted tests pass in CI (99 cases in the last verified run `63766d2`; 104 expected after the current 87-core-test changes). The app and keyboard extension targets declare `TARGETED_DEVICE_FAMILY = "1,2"` (iPhone + iPad); iPad and landscape behavior is still unverified.
 
 The app interface is Arabic (RTL). Translated content keeps its own direction (for example English results stay LTR).
 
@@ -60,23 +61,25 @@ The app interface is Arabic (RTL). Translated content keeps its own direction (f
 
 1. Install and launch the LingoKey app at least once.
 2. Open **Settings → General → Keyboard → Keyboards → Add New Keyboard… → LingoKey**.
-3. Tap **LingoKey** in the keyboard list and turn on **Allow Full Access** only if you want:
-   - clipboard suggestions (also requires the in-app *Clipboard suggestions* toggle, which is off by default), or
-   - keyboard Insert/Copy to save history (also requires *History* enabled in the app).
+3. Tap **LingoKey** in the keyboard list and turn on **Allow Full Access** if you want:
+   - automatic translation of copied text into a display-only bubble,
+   - Google/Lingva network translation for typed or copied text in the keyboard, or
+   - keyboard automatic replace / Insert / Copy to save history (also requires *History* enabled in the app).
 
 ### What works without Full Access
 
-- All typing (English/Arabic layouts, shift, backspace, numbers/symbols, globe).
+- All typing (English/Arabic layouts, shift, backspace, numbers/symbols, globe, long-press alternates).
 - Haptics (if enabled).
-- Translating typed text before the cursor with the bundled phrasebook.
-- Reading shared settings/phrasebook from read-only shared locations.
+- Exact phrasebook translation of typed/copied English↔Arabic text (no network).
+- Reading shared settings when the App Group container exists; with a free Apple ID and no App Group, the keyboard instead uses its own local defaults and still persists the picked language pair/layout across close/reopen.
 
 ### What needs Full Access
 
-- Reading `UIPasteboard` (clipboard toolbar button and the opt-in activation-time suggestion) — code also checks `hasFullAccess` and refuses with an explicit message if it is off.
-- Writing history to the shared App Group library from the keyboard (the keyboard never writes history without Full Access even if history is on).
+- Network translation (Google, then Lingva fallback) for typed text and copied text in the keyboard.
+- Reading `UIPasteboard` automatically at activation / when `changeCount` changes to show the display-only translation bubble — code checks `hasFullAccess` and does not read the clipboard without it.
+- Writing history to the shared App Group library from the keyboard (the keyboard never writes history without Full Access even if history is on; a free Apple ID without App Groups cannot share history with the app anyway).
 
-Full Access does **not** enable any network access in this codebase: no engine in the keyboard performs network I/O, and the extension never logs keystrokes or clipboard text. See [PRIVACY.md](PRIVACY.md).
+Full Access grants the extension network access, which LingoKey uses only for user-initiated/automatic Google and Lingva translation requests. The extension never logs keystrokes or clipboard text, and there is no LingoKey server. See [PRIVACY.md](PRIVACY.md).
 
 4. In any app with a text field, focus the field → tap the globe/next-keyboard key → choose **LingoKey** (you may need to long-press the globe).
 
@@ -88,15 +91,16 @@ Full Access does **not** enable any network access in this codebase: no engine i
 | Shift | One-shot shift, double-tap for caps lock (label updates) |
 | Backspace | Deletes one character; press-and-hold repeats |
 | Globe | `handleInputModeList(from:with:)` → system keyboard picker; advances when no event is supplied |
-| **Translate** (toolbar) | Translates text before the cursor (up to 500 characters context extraction) using selected source → target via the offline phrasebook, asynchronously. Shows a loading panel; typing again cancels/dismisses it. |
-| **Clipboard** (toolbar) | With Full Access, translates the current clipboard text using language auto-detection (English/Arabic; Arabic tries Modern Standard first, then  only if the exact phrase is missing). Without Full Access shows an explicit "Full Access needed" state. |
-| Result panel **Insert** | Inserts the translated text at the cursor; if history is enabled + Full Access + shared container, saves history off the main thread. |
-| Result panel **Copy** | Copies result to the clipboard (needs Full Access; otherwise explicit error). Saves history under the same rules as Insert. |
-| Result panel **Replace** | Offered only for typed requests where the source before the cursor is ≤120 characters. At tap time the controller re-checks the source still matches; if the text changed it cancels and says so. Does not save history. |
+| **Translate** (toolbar, green icon) | Translates text before the cursor (up to 500 characters context extraction) using selected source (or auto-detect) → selected target, asynchronously. With Full Access: Google first, Lingva fallback, phrasebook for exact matches; without Full Access: phrasebook only. On success the source text is automatically replaced by the translation with no extra result interface. Typing again cancels/dismisses a loading or error panel. |
+| **Language pills / swap** (toolbar) | Tapping either language pill opens the keyboard-height `تغيير اللغة` overlay: two snapping wheel columns (right = source with extra `الكشف التلقائي` row, left = target), flags toward the center gap, fixed highlight pill, faded edges, circular ✓ top-left to confirm, circular swap between columns (disabled for auto). Picked pair is saved locally and restored on reopen. Toolbar swap is likewise disabled while source is auto-detect. |
 
-### Clipboard suggestion banner
+### Result panel actions (dormant layout code)
 
-When **Clipboard suggestions** is enabled in the app **and** Full Access is granted, the keyboard checks the clipboard once when it becomes active. If the clipboard holds new, short-enough text that is not the same as the last handled item, a compact "Translate copied text?" banner appears. It does not translate or insert until you tap; dismissing or typing hides it; the same clipboard content is not suggested again after it has been shown. Nothing is read continuously in the background.
+`KeyboardResultPanelView` still contains loading, Insert / Copy / optional Replace / Dismiss, Undo / Copy / Dismiss, and error layouts; the controller's current typed flow only shows a loading panel and an error panel (success replaces the text and hides the panel), so those manual result buttons are not reachable in this build. If enabled later: Insert/Copy would save history under the Full Access + History + shared-container rule, Copy needs Full Access, and manual Replace would never save history and would re-check the ≤120-character source before changing text.
+
+### Clipboard automatic translation bubble
+
+With **Full Access**, the keyboard reads the clipboard once when it becomes active (and when iOS reports a pasteboard change / the `changeCount` timer notices a new change while the keyboard is visible). Eligible new copied text is translated automatically and shown in a display-only bubble with a spinner while loading and a close button; nothing is inserted or copied automatically. Copied text already in the current target language is translated back into the selected source language (bidirectional); with source set to auto-detect it is translated into the selected target. URLs, very short/long text, and already-handled content are ignored. Opening the language picker pauses clipboard checks and hides the bubble.
 
 ## 6. Running from the command line (examples; the Simulator build and tests are verified in CI)
 
@@ -147,4 +151,4 @@ Device-only items to check:
 - **Regenerated project resets signing**: see the caveat above.
 - **Arabic UI issues**: the interface is RTL by design; report mixed-direction text or truncation with a screenshot. Long Arabic error strings in the keyboard result panel (fixed 112 pt height) may need layout tuning.
 
-If the Xcode build surfaces errors in first-party iOS code, fix them in place; the core logic is covered by the 82 SwiftPM tests that can be re-run with `swift test`.
+If the Xcode build surfaces errors in first-party iOS code, fix them in place; the core logic is covered by the 87 SwiftPM tests that can be re-run with `swift test`.

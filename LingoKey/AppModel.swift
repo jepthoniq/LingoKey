@@ -11,6 +11,7 @@ final class AppModel: ObservableObject {
     let preferences: SharedPreferences
     let systemEngine: SystemTranslationEngine
     let googleEngine: GoogleTranslationEngine
+    let lingvaEngine: LingvaTranslationEngine
     let phrasebookEngine: OfflinePhrasebookEngine
     let registry: EngineRegistry
     let detector: NaturalLanguageDetector
@@ -33,13 +34,15 @@ final class AppModel: ObservableObject {
 
         let systemEngine = SystemTranslationEngine()
         let googleEngine = GoogleTranslationEngine()
+        let lingvaEngine = LingvaTranslationEngine()
         let phrasebookEngine = OfflinePhrasebookEngine()
         self.systemEngine = systemEngine
         self.googleEngine = googleEngine
+        self.lingvaEngine = lingvaEngine
         self.phrasebookEngine = phrasebookEngine
-        // Google is listed first so it wins ties against Apple Translation;
-        // the phrasebook remains the offline fallback.
-        let registry = EngineRegistry(engines: [googleEngine, systemEngine, phrasebookEngine])
+        // Google is listed first so it wins ties; Lingva is the free web
+        // fallback, then Apple Translation and the offline phrasebook.
+        let registry = EngineRegistry(engines: [googleEngine, lingvaEngine, systemEngine, phrasebookEngine])
         self.registry = registry
         let detector = NaturalLanguageDetector()
         self.detector = detector

@@ -3,8 +3,8 @@
 ## Short version
 
 - LingoKey has **no accounts, ads, analytics, tracking, telemetry, or LingoKey servers**.
-- Three translation paths exist: **Google Translate** (public keyless Google web endpoint), **Apple system Translation** (host app on physical iOS 18+ devices), and the bundled **offline phrasebook**.
-- **Google translation sends the text you ask to translate to Google over the network.** In the keyboard this requires Full Access. LingoKey adds no tracking of its own.
+- Three translation paths exist: **Google Translate** (public keyless Google web endpoint) with **Lingva Translate** (public keyless Lingva instance) as a fallback, **Apple system Translation** (host app on physical iOS 18+ devices), and the bundled **offline phrasebook**.
+- **Google and Lingva translation send the text you ask to translate to those services over the network.** In the keyboard this requires Full Access. LingoKey adds no tracking of its own.
 - The keyboard reads the clipboard automatically **only with Full Access**, at activation (and when iOS reports a pasteboard change), to show a display-only translation bubble. It does not insert or copy anything by itself.
 - It does **not** log keystrokes or record typed text, clipboard contents, or translations.
 - History is **off by default**; favorites are explicit; local data is clearable.
@@ -20,7 +20,7 @@
 | In-memory translation cache | Process memory only (≤16 results) | During app/keyboard session | Cleared on memory warning, "clear cache", delete-all-data, or process exit. |
 | Clipboard translation state | Keyboard process memory only: clipboard text while translating, local fingerprint, `lastHandledFingerprint` | While the keyboard is active with Full Access | Never persisted; cleared on dismiss/typing/teardown. The fingerprint is a local deterministic digest used only for in-memory deduplication. |
 | Clipboard content | Keyboard memory, then the display-only bubble | Read once when the keyboard activates with Full Access (and on a reported pasteboard change while visible) | Not logged. The bubble shows the translation, not the original clipboard text. Nothing is inserted or copied automatically. |
-| Text sent for translation | Google (network) and/or Apple's Translation framework | Only when you tap Translate/Insert, or when the automatic clipboard translation runs with Full Access | Google and Apple handle the text under their own terms and retention policies. LingoKey keeps no server and no copy. |
+| Text sent for translation | Google, Lingva (network) and/or Apple's Translation framework | Only when you tap Translate/Insert, or when the automatic clipboard translation runs with Full Access | Those services handle the text under their own terms and retention policies. LingoKey keeps no server and no copy. |
 | Typed source/translated text in keyboard panel | Keyboard memory while the panel is visible | Only after you tap Translate | Never logged; discarded when you type, dismiss, or the keyboard goes away. |
 | Model pack state (`model-packs.json`, `ModelPacks/`) | `LingoKeyData` in the App Group container | Only if a future downloadable pack is installed with a real downloader | Currently unused in practice (no pack has a download URL/downloader); the phrasebook is bundled read-only. |
 | Bundled phrasebook | App/keyboard bundle resources | Always | Read-only; not personal data. |
@@ -46,12 +46,12 @@ No iCloud sync, no Keychain usage, no contacts/photos/location/microphone/camera
 | Reading shared settings from the containing app's shared container | Read-only access works | Works |
 | Reading the bundled phrasebook (in the extension's own bundle) | Works | Works |
 | Offline phrasebook translation | Works | Works |
-| Google translation in the keyboard | **Not available** (no network access) | Available (network access) |
+| Google (and Lingva fallback) translation in the keyboard | **Not available** (no network access; phrasebook only) | Available (network access); Lingva is tried when Google fails |
 | Reading the clipboard | **Blocked in code** (`hasFullAccess` check; explicit message) | Read at activation (and on pasteboard change) to show the translation bubble |
 | Writing keyboard history to the shared App Group library | **Not attempted** | Only after automatic replace/Insert/Copy, only if History is enabled at that moment |
-| Network / data transmission | No network access | Google translation requests only; no LingoKey server |
+| Network / data transmission | No network access | User-initiated Google translation requests, with Lingva fallback only if Google fails; no LingoKey server |
 
-LingoKey requests Full Access so clipboard translation, Google translation, and optional keyboard history sharing can work. Grant it only if you want those features.
+LingoKey requests Full Access so clipboard translation, Google/Lingva translation, and optional keyboard history sharing can work. Grant it only if you want those features.
 
 ## 4. Apple system Translation framework
 
@@ -76,4 +76,4 @@ LingoKey requests Full Access so clipboard translation, Google translation, and 
 | Third-party SDKs | None (Google is called through a plain HTTPS endpoint, not a bundled SDK) |
 | Privacy manifest (`PrivacyInfo.xcprivacy`) | Included in both app and keyboard resources; declares `NSPrivacyCollectedDataTypes = []`, UserDefaults reason `1C8F.1`/`CA92.1`, file-timestamp reason `C617.1` |
 
-Because text is sent to Google when the Google engine is used, the App Store privacy answers must be reviewed before submission and should disclose the user content sent off device if Apple's current definitions require it. This document is an engineering record, not legal advice.
+Because text is sent to Google (and Lingva when used as fallback) when a web engine is used, the App Store privacy answers must be reviewed before submission and should disclose the user content sent off device if Apple's current definitions require it. This document is an engineering record, not legal advice.

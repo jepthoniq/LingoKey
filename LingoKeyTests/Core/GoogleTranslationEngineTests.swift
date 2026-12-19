@@ -100,3 +100,66 @@ final class GoogleTranslationEngineTests: XCTestCase {
         XCTAssertEqual(capabilities.supportedStyles, [.natural])
     }
 }
+
+final class LingvaTranslationEngineTests: XCTestCase {
+    private final class Box: @unchecked Sendable {
+        var url: URL?
+    }
+
+    private func request(_ text: String = "Hello", source: String = "en", target: String = "ar") -> EngineTranslationRequest {
+        EngineTranslationRequest(
+            requestID: UUID(),
+            text: text,
+            sourceLanguageID: source,
+            targetLanguageID: target,
+            style: .natural
+        )
+    }
+
+    func testParsesLingvaTranslationAndEncodesThePath() async throws {
+        let box = Box()
+        let engine = LingvaTranslationEngine(
+            instance: URL(string: "https://lingva.example")!,
+            transport: { request in
+                box.url = request.url
+                let response = HTTPURLResponse(
+                    url: request.url!,
+                    statusCode: 200,
+                    httpVersion: nil,
+                    headerFields: nil
+                )!
+                return (Data(#"{"translation":"مرحبا بالعالم"}"#.utf8), response)
+            }
+        )
+        let output = try await engine.translate(request("Hello world"))
+        XCTAssertEqual(output.text, "مرحبا بالعالم")
+        XCTAssertEqual(box.url?.path, "/api/v1/en/ar/Hello world")
+        XCTAssertTrue(box.url?.absoluteString.contains("Hello%20world") == true)
+    }
+
+    func testLingvaHTTPFailureIsExplicit() async {
+        let engine = LingvaTranslationEngine(
+            instance: URL(string: "https://lingva.example")!,
+            transport: { request in
+                let response = HTTPURLResponse(
+                    url: request.url!,
+                    statusCode: 429,
+                    httpVersion: nil,
+                    headerFields: nil
+                )!
+                return (Data(), response)
+            }
+        )
+        do {
+            _ = try await engine.translate(request())
+            XCTFail("Expected an explicit error")
+        } catch let error as TranslationError {
+            guard case .engineFailed(let message) = error else {
+                return XCTFail("Unexpected error \(error)")
+            }
+            XCTAssertTrue(message.contains("429"))
+        } catch {
+            XCTFail("Unexpected error \(error)")
+        }
+    }
+}

@@ -18,6 +18,7 @@ final class KeyboardView: UIView {
     private let rowsContainer = UIStackView()
     private let alternatesPopup = KeyAlternatesPopupView()
     private let translationBubbleView = TranslationBubbleView()
+    let languagePickerView = KeyboardLanguagePickerView()
     private weak var translationBubbleKey: KeyboardKeyButton?
     private var currentLanguage: KeyboardLanguage = .english
     private var bannerHeightConstraint: NSLayoutConstraint?
@@ -42,9 +43,11 @@ final class KeyboardView: UIView {
         bannerView.translatesAutoresizingMaskIntoConstraints = false
         panelView.translatesAutoresizingMaskIntoConstraints = false
         rowsContainer.translatesAutoresizingMaskIntoConstraints = false
+        languagePickerView.translatesAutoresizingMaskIntoConstraints = false
 
         bannerView.isHidden = true
         panelView.isHidden = true
+        languagePickerView.isHidden = true
 
         rowsContainer.axis = .vertical
         rowsContainer.alignment = .fill
@@ -57,6 +60,7 @@ final class KeyboardView: UIView {
         addSubview(rowsContainer)
         addSubview(alternatesPopup)
         addSubview(translationBubbleView)
+        addSubview(languagePickerView)
         translationBubbleView.onClose = { [weak self] in
             self?.hideTranslationBubble()
         }
@@ -85,8 +89,44 @@ final class KeyboardView: UIView {
             rowsContainer.topAnchor.constraint(equalTo: panelView.bottomAnchor, constant: KeyboardMetrics.keysVerticalPadding),
             rowsContainer.leadingAnchor.constraint(equalTo: leadingAnchor, constant: KeyboardMetrics.horizontalInset),
             rowsContainer.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -KeyboardMetrics.horizontalInset),
-            rowsContainer.bottomAnchor.constraint(equalTo: safeAreaLayoutGuide.bottomAnchor, constant: -KeyboardMetrics.keysVerticalPadding)
+            rowsContainer.bottomAnchor.constraint(equalTo: safeAreaLayoutGuide.bottomAnchor, constant: -KeyboardMetrics.keysVerticalPadding),
+
+            languagePickerView.topAnchor.constraint(equalTo: topAnchor),
+            languagePickerView.leadingAnchor.constraint(equalTo: leadingAnchor),
+            languagePickerView.trailingAnchor.constraint(equalTo: trailingAnchor),
+            languagePickerView.bottomAnchor.constraint(equalTo: bottomAnchor)
         ])
+    }
+
+    // MARK: Language picker
+
+    var isLanguagePickerVisible: Bool {
+        !languagePickerView.isHidden
+    }
+
+    func showLanguagePicker(
+        sourceID: String,
+        targetID: String,
+        availableLanguageIDs: [String],
+        onConfirm: @escaping (String, String) -> Void,
+        onInteraction: @escaping () -> Void
+    ) {
+        alternatesPopup.isHidden = true
+        languagePickerView.onConfirm = onConfirm
+        languagePickerView.onInteraction = onInteraction
+        languagePickerView.configure(
+            sourceID: sourceID,
+            targetID: targetID,
+            availableLanguageIDs: availableLanguageIDs
+        )
+        languagePickerView.isHidden = false
+        bringSubviewToFront(languagePickerView)
+        layoutIfNeeded()
+        languagePickerView.layoutIfNeeded()
+    }
+
+    func hideLanguagePicker() {
+        languagePickerView.isHidden = true
     }
 
     // MARK: Optional regions
@@ -352,6 +392,7 @@ final class KeyboardView: UIView {
     }
 
     func showTranslationBubble(text: String, footer: String, isError: Bool = false) {
+        guard !isLanguagePickerVisible else { return }
         translationBubbleView.configure(text: text, footer: footer, isError: isError)
         guard let key = translationBubbleKey else { return }
 
@@ -375,7 +416,7 @@ final class KeyboardView: UIView {
     }
 
     func showExistingTranslationBubble() {
-        guard translationBubbleView.hasContent else { return }
+        guard !isLanguagePickerVisible, translationBubbleView.hasContent else { return }
         translationBubbleView.isHidden = false
         bringSubviewToFront(translationBubbleView)
     }
