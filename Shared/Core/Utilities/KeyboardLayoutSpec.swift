@@ -84,7 +84,7 @@ public enum KeyboardLayoutProvider {
     public static let englishLetterRow3 = ["z", "x", "c", "v", "b", "n", "m"]
 
     public static let arabicLetterRow1 = ["ض", "ص", "ث", "ق", "ف", "غ", "ع", "ه", "خ", "ح", "ج"]
-    public static let arabicLetterRow2 = ["ش", "س", "ي", "ب", "ل", "ا", "ت", "ن", "م", "ك", "ط"]
+    public static let arabicLetterRow2 = ["ش", "س", "ي", "ب", "ل", "ا", "ت", "ن", "م", "ك", "ة"]
     public static let arabicLetterRow3 = ["ء", "ظ", "ط", "ذ", "د", "ز", "ر", "و", "ى"]
 
     public static let arabicDiacriticRow1 = ["َ", "ُ", "ِ", "ً", "ٌ", "ٍ", "ْ", "ّ", "ٰ", "ـ", "أ", "إ"]
