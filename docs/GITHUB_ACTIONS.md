@@ -29,6 +29,7 @@ Notes:
 
 | Run | Commit | Result |
 | --- | --- | --- |
+| [50500662863](https://github.com/jepthoniq/LingoKey/actions/runs/50500662863) | `f25df82` | 3/3 jobs green; Lingva fallback, auto-detect source, keyboard-height wheel language picker; 104 hosted test cases passed (87 core + 17 iOS, confirmed in xcresult); artifact uploaded |
 | [50363539682](https://github.com/jepthoniq/LingoKey/actions/runs/50363539682) | `63766d2` | 3/3 jobs green; Arabic last-row order + long-press alternates + two-column language picker base; 99 hosted test cases passed (82 core + 17 iOS); artifact uploaded |
 | [50330890633](https://github.com/jepthoniq/LingoKey/actions/runs/50330890633) | `31b7312` | 3/3 jobs green; Google 429 retry + compact toolbar follow-up |
 | [50313500494](https://github.com/jepthoniq/LingoKey/actions/runs/50313500494) | `0e6e154` | 3/3 jobs green; standard-order Arabic rows, compact toolbar, Google 429 retry |
@@ -61,7 +62,7 @@ On a Windows PC without a Mac, Sideloadly can sign and install the unsigned IPA 
 Keep **Remove Extensions OFF** in Sideloadly; otherwise the embedded `LingoKeyKeyboard.appex` is
 stripped and the keyboard will not appear. After installing, add LingoKey under
 **Settings → General → Keyboard → Keyboards** and enable **Allow Full Access** for network translation
-and clipboard features.
+(Google, with Lingva fallback) and the automatic clipboard translation bubble.
 
 A free Apple ID cannot provision App Groups. In that setup the app and keyboard each fall back to their
 own local `UserDefaults`/Application Support storage, so they do not share settings, history, or
@@ -73,8 +74,9 @@ re-signing a new IPA, delete the old app first if Sideloadly cannot upgrade it i
 1. Install the app (signed build).
 2. Open **Settings → General → Keyboard → Keyboards → Add New Keyboard…**.
 3. Choose **LingoKey**.
-4. Tap **LingoKey** in the Keyboards list and turn on **Allow Full Access** only if you want clipboard
-   suggestions or keyboard-to-app shared history. Typing and phrasebook translation work without it.
+4. Tap **LingoKey** in the Keyboards list and turn on **Allow Full Access** if you want network
+   translation (Google → Lingva fallback), the automatic clipboard translation bubble, or
+   keyboard-to-app shared history. Typing and exact phrasebook translation work without it.
 5. In any app, tap a text field, then use the globe key (or long-press the globe) to switch to **LingoKey**.
 
 ## Signed device builds via Actions (optional)

@@ -397,22 +397,33 @@ final class KeyboardView: UIView {
         guard let key = translationBubbleKey else { return }
 
         let keyFrame = key.convert(key.bounds, to: self)
-        let width = min(320, bounds.width - 16)
-        let height = translationBubbleView.preferredHeight(forWidth: width)
+        let width = min(320, max(bounds.width - 16, 120))
+        let desiredHeight = translationBubbleView.preferredHeight(forWidth: width)
+        let topMargin: CGFloat = 4
+        let gap: CGFloat = 6
+        let availableAbove = max(keyFrame.minY - gap - topMargin, 0)
+        let availableBelow = max(bounds.height - keyFrame.maxY - gap - topMargin, 0)
+        let placeAbove = availableAbove >= availableBelow
+        let height = min(desiredHeight, max(placeAbove ? availableAbove : availableBelow, 1))
         var x = keyFrame.midX - width / 2
         x = min(max(x, 8), max(bounds.width - width - 8, 8))
-        var y = keyFrame.minY - height - 6
-        if y < 2 {
-            y = keyFrame.maxY + 6
-        }
+        let y = placeAbove
+            ? max(keyFrame.minY - gap - height, topMargin)
+            : min(keyFrame.maxY + gap, bounds.height - topMargin - height)
         translationBubbleView.frame = CGRect(x: x, y: y, width: width, height: height)
         translationBubbleView.tailX = min(max(keyFrame.midX - x, 16), width - 16)
         translationBubbleView.alpha = 0
         translationBubbleView.isHidden = false
         bringSubviewToFront(translationBubbleView)
+        translationBubbleView.layoutIfNeeded()
         UIView.animate(withDuration: 0.18) {
             self.translationBubbleView.alpha = 1
         }
+    }
+
+    func clearTranslationBubbleContent() {
+        translationBubbleView.clearContent()
+        setTranslationBubbleLoading(false)
     }
 
     func showExistingTranslationBubble() {

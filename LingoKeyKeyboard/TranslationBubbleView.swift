@@ -10,6 +10,7 @@ final class TranslationBubbleView: UIView {
     }
 
     private let bubbleView = UIView()
+    private let textScrollView = UIScrollView()
     private let textLabel = UILabel()
     private let footerLabel = UILabel()
     private let iconView = UIImageView()
@@ -37,11 +38,30 @@ final class TranslationBubbleView: UIView {
 
         layer.addSublayer(tailLayer)
 
+        textLabel.translatesAutoresizingMaskIntoConstraints = false
         textLabel.font = UIFont.systemFont(ofSize: 14, weight: .medium)
         textLabel.textColor = KeyboardTheme.keyText
-        textLabel.numberOfLines = 3
-        textLabel.lineBreakMode = .byTruncatingTail
+        textLabel.numberOfLines = 0
+        textLabel.lineBreakMode = .byWordWrapping
         textLabel.textAlignment = .natural
+        textLabel.setContentCompressionResistancePriority(.required, for: .vertical)
+
+        textScrollView.translatesAutoresizingMaskIntoConstraints = false
+        textScrollView.backgroundColor = .clear
+        textScrollView.showsVerticalScrollIndicator = true
+        textScrollView.showsHorizontalScrollIndicator = false
+        textScrollView.alwaysBounceVertical = false
+        textScrollView.contentInsetAdjustmentBehavior = .never
+        textScrollView.setContentHuggingPriority(.defaultLow, for: .vertical)
+        textScrollView.setContentCompressionResistancePriority(.defaultLow, for: .vertical)
+        textScrollView.addSubview(textLabel)
+        NSLayoutConstraint.activate([
+            textLabel.leadingAnchor.constraint(equalTo: textScrollView.contentLayoutGuide.leadingAnchor),
+            textLabel.trailingAnchor.constraint(equalTo: textScrollView.contentLayoutGuide.trailingAnchor),
+            textLabel.topAnchor.constraint(equalTo: textScrollView.contentLayoutGuide.topAnchor),
+            textLabel.bottomAnchor.constraint(equalTo: textScrollView.contentLayoutGuide.bottomAnchor),
+            textLabel.widthAnchor.constraint(equalTo: textScrollView.frameLayoutGuide.widthAnchor)
+        ])
 
         footerLabel.font = UIFont.systemFont(ofSize: 10, weight: .regular)
         footerLabel.textColor = KeyboardTheme.secondaryText
@@ -79,7 +99,7 @@ final class TranslationBubbleView: UIView {
         contentStack.alignment = .fill
         contentStack.spacing = 3
         contentStack.translatesAutoresizingMaskIntoConstraints = false
-        [textLabel, footerStack].forEach { contentStack.addArrangedSubview($0) }
+        [textScrollView, footerStack].forEach { contentStack.addArrangedSubview($0) }
         bubbleView.addSubview(contentStack)
         NSLayoutConstraint.activate([
             contentStack.leadingAnchor.constraint(equalTo: bubbleView.leadingAnchor, constant: 10),
@@ -108,10 +128,23 @@ final class TranslationBubbleView: UIView {
             withConfiguration: UIImage.SymbolConfiguration(pointSize: 9, weight: .semibold)
         )
         iconView.tintColor = isError ? KeyboardTheme.errorText : KeyboardTheme.accent
+        textScrollView.setContentOffset(.zero, animated: false)
         accessibilityLabel = isError ? "تعذّرت الترجمة. \(text)" : "الترجمة: \(text). \(footer)"
         setNeedsLayout()
     }
 
+    func clearContent() {
+        hasContent = false
+        textLabel.text = nil
+        footerLabel.text = nil
+        textScrollView.setContentOffset(.zero, animated: false)
+        accessibilityLabel = nil
+        isHidden = true
+    }
+
+    /// Full height needed to show the complete translation without truncating
+    /// any line. The keyboard clamps the bubble to the available space and the
+    /// scroll view inside the bubble keeps longer text fully readable.
     func preferredHeight(forWidth width: CGFloat) -> CGFloat {
         let contentWidth = max(width - 18, 40)
         textLabel.preferredMaxLayoutWidth = contentWidth

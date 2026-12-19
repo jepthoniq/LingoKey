@@ -2,6 +2,9 @@ import UIKit
 
 private enum KeyboardLocalKey {
     static let layoutLanguage = "lingokey.keyboard.layoutLanguage"
+    /// Pasteboard change counter that was already handled automatically, so
+    /// reopening the keyboard does not translate the same clipboard again.
+    static let autoHandledClipboardChangeCount = "lingokey.keyboard.autoHandledClipboardChangeCount"
 }
 
 /// Custom keyboard extension controller.
@@ -10,8 +13,9 @@ private enum KeyboardLocalKey {
 /// cheap state, and (when a layout actually changes) rebuild the key rows.
 /// Translation, language detection, and phrasebook/Google loading happen inside
 /// `TranslationManager` and its engines off the main thread. With Full Access,
-/// the clipboard is read once when the keyboard activates (and when iOS reports
-/// a pasteboard change) to show an automatic translation bubble.
+/// each clipboard change is translated automatically at most once (tracked by
+/// a persisted handled `changeCount`); tapping the translation key shows the
+/// cached bubble or translates the current clipboard on demand.
 final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDelegate {
     private let keyboardView = KeyboardView()
     private let preferences = SharedPreferences.shared
@@ -41,6 +45,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
     private var panelState: KeyboardPanelState = .hidden
 
     private var lastHandledClipboardFingerprint: String?
+    private var autoHandledClipboardChangeCount: Int?
     private var clipboardCheckTask: Task<Void, Never>?
     private var clipboardCheckGeneration = 0
     private var clipboardPollTimer: Timer?
@@ -120,6 +125,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
            let saved = KeyboardLanguage(rawValue: raw) {
             keyboardLanguage = saved
         }
+        autoHandledClipboardChangeCount = UserDefaults.standard.object(
+            forKey: KeyboardLocalKey.autoHandledClipboardChangeCount
+        ) as? Int
         refreshToolbar()
         reloadKeyboardLayout()
     }
@@ -330,6 +338,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         refreshToolbar()
         cancelClipboardCheck()
         hideBanner()
+        clearClipboardBubble()
         translationController.cancel()
         playSelectionHaptic()
     }
@@ -449,7 +458,7 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         } else if keyboardView.hasTranslationBubbleContent {
             keyboardView.showExistingTranslationBubble()
         } else {
-            checkClipboardOnActivation()
+            checkClipboardForUserRequest()
         }
     }
 
@@ -710,17 +719,47 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
         historyWriter.record(result: result)
     }
 
-    // MARK: Clipboard translation (automatic, activation-time only)
+    // MARK: Clipboard translation
 
+    /// Automatic path: runs when the keyboard becomes visible or when iOS
+    /// reports a pasteboard change while it is visible. Each pasteboard change
+    /// is translated automatically at most once, even after closing/reopening
+    /// the keyboard or relaunching the extension. Later requests are explicit:
+    /// the translation key shows the cached bubble or translates on demand.
     private func checkClipboardOnActivation() {
+        checkClipboard(userInitiated: false)
+    }
+
+    /// User tapped the translation key. Translates the current clipboard on
+    /// demand even when its change was already handled automatically earlier.
+    private func checkClipboardForUserRequest() {
+        checkClipboard(userInitiated: true)
+    }
+
+    private func checkClipboard(userInitiated: Bool) {
         cancelClipboardCheck()
+        let wasTranslatingClipboard = clipboardResultInBubble
         hideBanner()
-        lastObservedPasteboardChangeCount = UIPasteboard.general.changeCount
+        if wasTranslatingClipboard {
+            translationController.cancel()
+        }
+        let changeCount = UIPasteboard.general.changeCount
+        lastObservedPasteboardChangeCount = changeCount
 
         guard hasFullAccess, !keyboardView.isLanguagePickerVisible else { return }
-        guard let clipboardText = readClipboardIfChanged() else { return }
+        if !userInitiated, changeCount == autoHandledClipboardChangeCount {
+            return
+        }
+        clearClipboardBubble()
+        guard let clipboardText = readClipboardIfChanged() else {
+            markClipboardChangeHandled(changeCount)
+            return
+        }
         let trimmed = TextUtilities.trimmed(clipboardText)
-        guard !trimmed.isEmpty else { return }
+        guard !trimmed.isEmpty else {
+            markClipboardChangeHandled(changeCount)
+            return
+        }
 
         let fingerprint = LocalFingerprint.fingerprint(trimmed)
         let primarySource = sourceLanguageID == "auto" ? nil : sourceLanguageID
@@ -767,8 +806,9 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
                 detectedLanguageID: detectedID,
                 isPairSupported: pairSupported,
                 fingerprint: fingerprint,
-                lastHandledFingerprint: self.lastHandledClipboardFingerprint
+                lastHandledFingerprint: userInitiated ? nil : self.lastHandledClipboardFingerprint
             )
+            self.markClipboardChangeHandled(changeCount)
             switch decision {
             case .suggest:
                 self.lastHandledClipboardFingerprint = fingerprint
@@ -782,6 +822,19 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
                 self.keyboardView.hideTranslationBubble()
             }
         }
+    }
+
+    private func markClipboardChangeHandled(_ changeCount: Int) {
+        guard autoHandledClipboardChangeCount != changeCount else { return }
+        autoHandledClipboardChangeCount = changeCount
+        UserDefaults.standard.set(
+            changeCount,
+            forKey: KeyboardLocalKey.autoHandledClipboardChangeCount
+        )
+    }
+
+    private func clearClipboardBubble() {
+        keyboardView.clearTranslationBubbleContent()
     }
 
     /// Reads the pasteboard at most once per change. Reusing the cached text

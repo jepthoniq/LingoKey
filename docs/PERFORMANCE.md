@@ -70,7 +70,7 @@ TranslationManager.translate en->ar (cache-miss cycle, 84 phrases) mean  535.565
 - Key taps: main-thread synchronous work only; no JSON, file I/O, network, or inference. Layout regeneration occurs on page/language/shift changes.
 - Phrasebook JSON load/index: lazy behind `NSLock` guard, triggered from async engine calls handled by the `TranslationManager` actor (off the main thread).
 - History/library writes: serialized on a private utility queue (`TranslationLibrary`) and a separate utility queue in the keyboard's `KeyboardHistoryWriter`.
-- Clipboard language detection at activation (and when the visible pasteboard `changeCount` changes) runs asynchronously after reading the clipboard at most once per change; results are handled on MainActor after awaits; the `changeCount` timer only compares an integer.
+- Clipboard language detection at activation (and when the visible pasteboard `changeCount` changes) runs asynchronously after reading the clipboard at most once per change; results are handled on MainActor after awaits; the `changeCount` timer only compares an integer. A persisted handled `changeCount` skips the automatic async path on keyboard reopen, and an explicit translation-key tap runs the same async detection on demand.
 - Backspace repeat uses `Timer` on the main run loop in `.common` mode (0.45 s delay, 0.09 s interval), weak captures; timers invalidated on touch-up/teardown.
 
 ## How to measure for real (on a Mac / device)

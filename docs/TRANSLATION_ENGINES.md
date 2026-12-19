@@ -117,7 +117,7 @@ Scoring (`EngineRegistry.score`):
 2. Detect language off-main via `TranslationManager.detectLanguage` (NaturalLanguage on device, heuristic fallback); Arabic script is treated as Modern Standard Arabic (`ar`).
 3. Target direction is decided by `KeyboardViewController` before calling: usually the selected target; but copied text already in the current target language is translated back into a concrete selected source (bidirectional). With source set to `auto`, copied text is translated into the selected target. Unsupported/same-language pairs are ignored by `ClipboardSuggestionPolicy`.
 4. With Full Access (`preferredEngineID == nil`) the request uses the general routes (Google, then Lingva fallback, then phrasebook) and can handle any detected catalog language. Without Full Access `preferredEngineID` is `OfflinePhrasebookEngine.engineID`, so only exact English/Arabic phrases work and forced engines never fall back.
-5. Results/errors are shown only in the display-only translation bubble (spinner while loading, close button/tap to dismiss). Nothing is inserted or copied automatically.
+5. Results/errors are shown only in the display-only translation bubble (spinner while loading, close button/tap to dismiss, full text without ellipsis; the bubble scrolls internally if the translation is taller than the available keyboard space). Automatic handling records the pasteboard `changeCount` locally so each copied change is translated automatically once; reopening the keyboard with the same clipboard does not auto-translate again, and tapping the translation key shows the cached bubble or translates the current clipboard on demand. Nothing is inserted or copied automatically.
 
 ### Keyboard typed flow
 

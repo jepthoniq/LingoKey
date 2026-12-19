@@ -53,7 +53,7 @@ The generator scans: `LingoKey/`, `LingoKeyKeyboard/`, `LingoKeyTests/Core/`, `L
 ### Simulator expectations
 
 - `SystemTranslationEngine` deliberately returns `.unavailable("إطار الترجمة من Apple لا يعمل في محاكي iOS…")` when built for the Simulator (`#if targetEnvironment(simulator)`). This is an honest capability report, not a bug.
-- The offline phrasebook, SwiftUI screens, and library work in a Simulator: the iOS Simulator build and the hosted tests pass in CI (99 cases in the last verified run `63766d2`; 104 expected after the current 87-core-test changes). The app and keyboard extension targets declare `TARGETED_DEVICE_FAMILY = "1,2"` (iPhone + iPad); iPad and landscape behavior is still unverified.
+- The offline phrasebook, SwiftUI screens, and library work in a Simulator: the iOS Simulator build and the hosted tests pass in CI (104 cases passed in run [50500662863](https://github.com/jepthoniq/LingoKey/actions/runs/50500662863) at commit `f25df82`; 87 core + 17 iOS). The app and keyboard extension targets declare `TARGETED_DEVICE_FAMILY = "1,2"` (iPhone + iPad); iPad and landscape behavior is still unverified. The latest full-text bubble and once-only/on-demand clipboard changes await their own CI run and device verification.
 
 The app interface is Arabic (RTL). Translated content keeps its own direction (for example English results stay LTR).
 
@@ -62,7 +62,7 @@ The app interface is Arabic (RTL). Translated content keeps its own direction (f
 1. Install and launch the LingoKey app at least once.
 2. Open **Settings → General → Keyboard → Keyboards → Add New Keyboard… → LingoKey**.
 3. Tap **LingoKey** in the keyboard list and turn on **Allow Full Access** if you want:
-   - automatic translation of copied text into a display-only bubble,
+   - automatic translation, once per new pasteboard change, of copied text into a display-only full-text bubble,
    - Google/Lingva network translation for typed or copied text in the keyboard, or
    - keyboard automatic replace / Insert / Copy to save history (also requires *History* enabled in the app).
 
@@ -76,7 +76,7 @@ The app interface is Arabic (RTL). Translated content keeps its own direction (f
 ### What needs Full Access
 
 - Network translation (Google, then Lingva fallback) for typed text and copied text in the keyboard.
-- Reading `UIPasteboard` automatically at activation / when `changeCount` changes to show the display-only translation bubble — code checks `hasFullAccess` and does not read the clipboard without it.
+- Reading `UIPasteboard` automatically once per newly copied change at activation / when `changeCount` changes, or on demand from the translation key, to show the display-only translation bubble — code checks `hasFullAccess` and does not read the clipboard without it.
 - Writing history to the shared App Group library from the keyboard (the keyboard never writes history without Full Access even if history is on; a free Apple ID without App Groups cannot share history with the app anyway).
 
 Full Access grants the extension network access, which LingoKey uses only for user-initiated/automatic Google and Lingva translation requests. The extension never logs keystrokes or clipboard text, and there is no LingoKey server. See [PRIVACY.md](PRIVACY.md).
@@ -100,7 +100,7 @@ Full Access grants the extension network access, which LingoKey uses only for us
 
 ### Clipboard automatic translation bubble
 
-With **Full Access**, the keyboard reads the clipboard once when it becomes active (and when iOS reports a pasteboard change / the `changeCount` timer notices a new change while the keyboard is visible). Eligible new copied text is translated automatically and shown in a display-only bubble with a spinner while loading and a close button; nothing is inserted or copied automatically. Copied text already in the current target language is translated back into the selected source language (bidirectional); with source set to auto-detect it is translated into the selected target. URLs, very short/long text, and already-handled content are ignored. Opening the language picker pauses clipboard checks and hides the bubble.
+With **Full Access**, the keyboard reads the clipboard automatically when it becomes active or when iOS reports a pasteboard change / the `changeCount` timer notices a new change while the keyboard is visible, but translates each pasteboard change automatically **only once**. The handled `changeCount` integer is stored in the extension's local defaults, so reopening the keyboard (or relaunching the extension) does not translate the same copied text automatically again; tapping the translation key shows the cached bubble or translates the current clipboard on demand. Eligible copied text is translated and shown in a display-only bubble with a spinner while loading and a close button; nothing is inserted or copied automatically. The bubble wraps the full translation without ellipsis and scrolls internally when the translation is taller than the available space above the key. Copied text already in the current target language is translated back into the selected source language (bidirectional); with source set to auto-detect it is translated into the selected target. URLs, very short/long text, and already-handled content are ignored. Opening the language picker pauses clipboard checks and hides the bubble.
 
 ## 6. Running from the command line (examples; the Simulator build and tests are verified in CI)
 

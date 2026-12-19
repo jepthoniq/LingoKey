@@ -11,15 +11,16 @@ The app interface is in Arabic (RTL).
 >
 > | Check | Result |
 > | --- | --- |
-> | GitHub Actions run [50363539682](https://github.com/jepthoniq/LingoKey/actions/runs/50363539682) (commit `63766d2`) | **All 3 jobs green**: core tests, iOS Simulator build + hosted tests, unsigned IPA; 99 hosted iOS test cases passed (82 core + 17 iOS), `** TEST SUCCEEDED **` |
+> | GitHub Actions run [50500662863](https://github.com/jepthoniq/LingoKey/actions/runs/50500662863) (commit `f25df82`) | **All 3 jobs green**: core tests, iOS Simulator build + hosted tests, unsigned IPA; 104 hosted iOS test cases passed (87 core + 17 iOS), `** TEST SUCCEEDED **` |
 > | Core unit tests (`swift test`, Linux Swift 6.4.2 via WSL) | **87 tests, 0 failures** |
 > | Swift syntax parse of all 58 Swift files (57 project + benchmark; Linux `swiftc -frontend -parse`) | **58 parsed, 0 failures** |
 > | Xcode project structural validator (`Scripts/validate_project.py`) | **763 checks passed** |
 > | Unsigned IPA (CI artifact `LingoKey-unsigned-ipa`) | **Archive succeeded**; `Payload/LingoKey.app` + embedded `PlugIns/LingoKeyKeyboard.appex`; **must be re-signed before installing** |
+> | Current changes (full-text clipboard bubble with internal scrolling; automatic clipboard translation once per pasteboard change, on-demand translation key) | Linux core tests + Swift parse + validators | Local checks passed; **next CI run / physical device pending** |
 >
 > **Verified in CI:** Xcode builds/archives the app and keyboard extension, the iOS unit tests pass on the Simulator, and the unsigned IPA is produced.
 >
-> **Still unverified (no physical device or signing identity):** real device installation, signed provisioning, App Groups on device, Apple Translation on a device, keyboard activation/Full Access/clipboard/haptics behavior, the new wheel language picker's look/touch/VoiceOver behavior, Lingva fallback and auto-detect on a real device, UI/accessibility/iPad/landscape review, and on-device performance.
+> **Still unverified (no physical device or signing identity):** real device installation, signed provisioning, App Groups on device, Apple Translation on a device, keyboard activation/Full Access/clipboard/haptics behavior, the full-text bubble scroll behavior and once-only/on-demand clipboard flow, the wheel language picker's look/touch/VoiceOver behavior, Lingva fallback and auto-detect on a real device, UI/accessibility/iPad/landscape review, and on-device performance.
 >
 > The Arabic UI localization was validated on Linux (parse + core tests) and built/tested successfully in CI (run 50288025474).
 
@@ -60,7 +61,7 @@ The language catalog (`Shared/Core/Models/TranslationLanguage.swift`) lists 13 l
 - Public `handleInputModeList(from:with:)` globe switching (uses `advanceToNextInputMode()` when no event is available); globe omitted when `needsInputModeSwitchKey == false`.
 - Light/dark theme; adaptive height via an auto-layout constraint updated on width/state changes.
 - Translation is async off the main thread through `TranslationManager` (actor) with cancellation, generation tokens, stale-result protection, and explicit errors.
-- Clipboard is read **only** when the keyboard becomes active with Full Access (and when iOS reports a pasteboard change while it is visible). Eligible copied text is translated automatically and shown in a display-only bubble with a close button; nothing is inserted or copied without the user. Copied text in the current target language is translated back into the current source language (when a concrete source language is selected); with auto-detect source it translates into the selected target. Never monitors the clipboard in the background; never logs clipboard text.
+- Clipboard is read **only** with Full Access: automatically when the keyboard becomes active or when iOS reports a pasteboard change while it is visible, and on demand when you tap the translation key. Each pasteboard change is auto-translated **once** (the handled `changeCount` integer is stored locally, so closing and reopening the keyboard does not repeat automatic translation); after that, tapping the translation key shows the cached bubble or translates the current clipboard on demand. Eligible text is shown in a display-only bubble that wraps the **full translation** (with internal scrolling if it exceeds the available keyboard height) and has a close button; nothing is inserted or copied without the user. Copied text in the current target language is translated back into the current source language (when a concrete source language is selected); with auto-detect source it translates into the selected target. Never monitors the clipboard in the background; never logs clipboard text.
 - Typed translation uses the selected source/target (or auto-detects the source). With Full Access Google is tried first, Lingva is the free network fallback, and the phrasebook handles exact offline phrases; without Full Access only the offline phrasebook is available. When the user taps Translate, a successful result automatically replaces the source text before the cursor (up to the 500-character context limit) with no extra result interface. Typing dismisses/cancels the panel.
 - History from the keyboard is written off the main thread only when an automatic replace or an explicit Insert/Copy saves a result, only when history is enabled, and requires Full Access (App Group write).
 - The keyboard's notices, result panel, toolbar and clipboard bubble are labeled in Arabic; the key layouts stay English/Arabic.
