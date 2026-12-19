@@ -72,13 +72,19 @@ final class KeyboardWheelLayoutTests: XCTestCase {
     // MARK: Wheel alignment
 
     func testSelectedWheelRowAlignsWithHighlightPill() {
+        // A window matches the real keyboard and lets UIKit settle the scroll
+        // view's content size before the offset is asserted.
+        let window = UIWindow(frame: CGRect(x: 0, y: 0, width: 390, height: 300))
+        window.isHidden = false
+        defer { window.isHidden = true }
+
         for selected in [0, 1, 2] {
             let column = KeyboardWheelColumnView(iconPlacement: .leading)
+            window.addSubview(column)
             column.frame = CGRect(x: 0, y: 0, width: 181, height: 200)
             column.setItems(items, selectedIndex: selected)
-            // Two passes: the first one establishes the stack's content size,
-            // the second one settles the scroll offset on the selected row.
-            column.layoutIfNeeded()
+            window.layoutIfNeeded()
+            RunLoop.current.run(until: Date(timeIntervalSinceNow: 0.05))
             column.layoutIfNeeded()
 
             let rows = rows(in: column).sorted { $0.index < $1.index }
@@ -89,6 +95,7 @@ final class KeyboardWheelLayoutTests: XCTestCase {
                 print("WHEEL DEBUG selected=\(selected)\n\(dump(column))")
             }
             XCTAssertEqual(frame.midY, column.bounds.midY, accuracy: 1.0, "row \(selected) is not centered on the pill")
+            column.removeFromSuperview()
         }
     }
 
