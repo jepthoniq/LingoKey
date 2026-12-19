@@ -397,7 +397,7 @@ final class KeyboardView: UIView {
         guard let key = translationBubbleKey else { return }
 
         let keyFrame = key.convert(key.bounds, to: self)
-        let maxWidth = min(320, max(bounds.width - 16, 120))
+        let maxWidth = max(bounds.width - 16, 120)
         let width = translationBubbleView.preferredWidth(maxWidth: maxWidth)
         let desiredHeight = translationBubbleView.preferredHeight(forWidth: width)
         let topMargin: CGFloat = 4

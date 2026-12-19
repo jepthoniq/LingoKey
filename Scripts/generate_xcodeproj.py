@@ -95,6 +95,7 @@ TEST_SOURCES = (
     + [
         "LingoKeyKeyboard/KeyboardTheme.swift",
         "LingoKeyKeyboard/KeyboardWheelColumnView.swift",
+        "LingoKeyKeyboard/TranslationBubbleView.swift",
     ]
 )
 

@@ -402,6 +402,7 @@ def main() -> int:
     test_support_sources = [
         "LingoKeyKeyboard/KeyboardTheme.swift",
         "LingoKeyKeyboard/KeyboardWheelColumnView.swift",
+        "LingoKeyKeyboard/TranslationBubbleView.swift",
     ]
     expect_equal(sorted(test_sources), sorted(test_swift + test_support_sources), "test target sources")
     expect_equal(

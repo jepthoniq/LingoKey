@@ -63,6 +63,10 @@
 			isa = PBXBuildFile;
 			fileRef = D0CD8573965CE38D937717F8 /* Assets.xcassets */;
 		};
+		274ED96965DC690AD9DE22D6 /* TranslationBubbleView.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = 6BAE3EAFE801F06043F465B7 /* TranslationBubbleView.swift */;
+		};
 		289722737AE677E90DEECC34 /* ModelManagerTests.swift in Sources */ = {
 			isa = PBXBuildFile;
 			fileRef = 7A0E11F063A63AC4F5389151 /* ModelManagerTests.swift */;
@@ -115,6 +119,10 @@
 		4D09CD1775036E3118E8D0D5 /* HomeView.swift in Sources */ = {
 			isa = PBXBuildFile;
 			fileRef = B523CA6A96B95580F4A7E40D /* HomeView.swift */;
+		};
+		4D82A5BB05F971BB32EA23DB /* TranslationBubbleLayoutTests.swift in Sources */ = {
+			isa = PBXBuildFile;
+			fileRef = B62F46E1B748694D93BCF625 /* TranslationBubbleLayoutTests.swift */;
 		};
 		4E468B897D848F7C8AA37DD9 /* NaturalLanguageDetectorTests.swift in Sources */ = {
 			isa = PBXBuildFile;
@@ -693,6 +701,12 @@
 			path = HomeView.swift;
 			sourceTree = "<group>";
 		};
+		B62F46E1B748694D93BCF625 /* TranslationBubbleLayoutTests.swift */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = sourcecode.swift;
+			path = TranslationBubbleLayoutTests.swift;
+			sourceTree = "<group>";
+		};
 		B815A2039D8FC966193709E5 /* KeyboardToolbarView.swift */ = {
 			isa = PBXFileReference;
 			lastKnownFileType = sourcecode.swift;
@@ -894,6 +908,7 @@
 				51C3A5BA267865AD707C4F5E /* NaturalLanguageDetectorTests.swift */,
 				E513DB4CCBA1941CC4DCD8D0 /* SharedPreferencesTests.swift */,
 				C6381FC370A8EBA1E7DE2EAC /* SystemTranslationEngineTests.swift */,
+				B62F46E1B748694D93BCF625 /* TranslationBubbleLayoutTests.swift */,
 			);
 			path = iOS;
 			sourceTree = "<group>";
@@ -1262,8 +1277,10 @@
 				4E468B897D848F7C8AA37DD9 /* NaturalLanguageDetectorTests.swift in Sources */,
 				490C141B5BE4C138FADA8B74 /* SharedPreferencesTests.swift in Sources */,
 				DB0583F100B574C1F571CDB1 /* SystemTranslationEngineTests.swift in Sources */,
+				4D82A5BB05F971BB32EA23DB /* TranslationBubbleLayoutTests.swift in Sources */,
 				5FB20110F6A4BBB9F1BDB383 /* KeyboardTheme.swift in Sources */,
 				ED501031C0B43C03AFD2D5C3 /* KeyboardWheelColumnView.swift in Sources */,
+				274ED96965DC690AD9DE22D6 /* TranslationBubbleView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

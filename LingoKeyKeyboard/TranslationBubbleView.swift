@@ -124,8 +124,11 @@ final class TranslationBubbleView: UIView {
 
     
     func preferredWidth(maxWidth: CGFloat) -> CGFloat {
-        let textWidth = ceil(textLabel.intrinsicContentSize.width) + 18
-        return min(maxWidth, max(textWidth, 120))
+        let savedMaxLayoutWidth = textLabel.preferredMaxLayoutWidth
+        textLabel.preferredMaxLayoutWidth = 0
+        let naturalWidth = ceil(textLabel.intrinsicContentSize.width)
+        textLabel.preferredMaxLayoutWidth = savedMaxLayoutWidth
+        return min(maxWidth, max(naturalWidth + 18, 120))
     }
 
     
