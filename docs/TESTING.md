@@ -7,19 +7,19 @@ This file separates **what was actually executed** (with dates, environment, and
 | Layer | How verified | Result | Date |
 | --- | --- | --- | --- |
 | SwiftPM core package + core tests (`Shared/Core`, `LingoKeyTests/Core`) | `swift test` on Linux x86_64 (WSL2 Ubuntu 26.04, Swift 6.4.2) | **87 tests, 0 failures** | 2026-12-19 |
-| Syntax of all Swift files (project + benchmark) | `swiftc -frontend -parse -swift-version 5` per file | **60/60 parsed, 0 failures** (syntax only) | 2026-12-19 |
+| Syntax of all Swift files (project + benchmark) | `swiftc -frontend -parse -swift-version 5` per file | **61/61 parsed, 0 failures** (syntax only) | 2026-12-19 |
 | Core benchmark | `swift build -c release --product LingoKeyBench` + run binary | Build complete; results in [PERFORMANCE.md](PERFORMANCE.md) | 2026-12-18 |
-| Xcode project structure | `python Scripts/validate_project.py` | **782 checks passed** across 203 reachable objects | 2026-12-19 |
+| Xcode project structure | `python Scripts/validate_project.py` | **792 checks passed** across 206 reachable objects | 2026-12-19 |
 | Workflow YAML + shell syntax + docs links | Temp Python/PyYAML helper + WSL `bash -n` | **96 checks passed** | 2026-12-19 |
-| App target, keyboard extension target, iOS-only code | GitHub Actions `ios` job: Xcode 27.1 Simulator build (run [50523550208](https://github.com/jepthoniq/LingoKey/actions/runs/50523550208)) | **Build succeeded** | 2026-12-19 |
-| iOS tests (87 core + 21 iOS hosted XCTest methods) | GitHub Actions `ios` job: `xcodebuild test` | **108 test cases passed** (87 core + 21 iOS) in 13 suites, `** TEST SUCCEEDED **` | 2026-12-19 |
+| App target, keyboard extension target, iOS-only code | GitHub Actions `ios` job: Xcode 27.1 Simulator build (run [50531070853](https://github.com/jepthoniq/LingoKey/actions/runs/50531070853)) | **Build succeeded** | 2026-12-19 |
+| iOS tests (87 core + 25 iOS hosted XCTest methods) | GitHub Actions `ios` job: `xcodebuild test` | **112 test cases passed** (87 core + 25 iOS) in 14 suites, `** TEST SUCCEEDED **` | 2026-12-19 |
 | Device archive + unsigned IPA | GitHub Actions `unsigned-ipa` job | **`** ARCHIVE SUCCEEDED **`**, artifact uploaded (`LingoKey-unsigned.ipa` with embedded `LingoKeyKeyboard.appex`) | 2026-12-19 |
 | Lingva fallback, auto-detect source, keyboard language picker | GitHub Actions run [50500662863](https://github.com/jepthoniq/LingoKey/actions/runs/50500662863) at commit `f25df82` + local validators | **CI build/tests passed** (104 hosted cases); picker/Lingva/auto-detect still **unverified on a physical device** | 2026-12-19 |
 | Full-text clipboard bubble (internal scroll, no ellipsis) + automatic clipboard translation once per pasteboard change with on-demand translation key | GitHub Actions run [50502813061](https://github.com/jepthoniq/LingoKey/actions/runs/50502813061) at commit `5224b76` + local checks | **CI build/tests passed** (104 hosted cases); **physical-device scroll/clipboard behavior pending** | 2026-12-19 |
-| Wheel picker row layout (explicit constraints, visible language names, selected row centered on the pill) + day/night appearance setting + ة beside ك in the Arabic middle row | GitHub Actions run [50523550208](https://github.com/jepthoniq/LingoKey/actions/runs/50523550208) at commit `6f39be3` + local checks | **CI build/tests passed** (108 hosted cases, 13 suites); **physical-device picker/appearance behavior pending** | 2026-12-19 |
+| Wheel picker row layout (explicit constraints, visible language names, selected row centered on the pill) + day/night appearance setting + ة beside ك in the Arabic middle row | GitHub Actions run [50531070853](https://github.com/jepthoniq/LingoKey/actions/runs/50531070853) at commit `5e1d025` + local checks | **CI build/tests passed** (112 hosted cases, 14 suites); **physical-device picker/appearance behavior pending** | 2026-12-19 |
 | Physical-device install/signing, Apple Translation on device, keyboard activation on device, UI/accessibility/iPad/landscape review, on-device performance | No device or signing identity available | **NOT VERIFIED** | — |
 
-> The Xcode build and hosted tests are verified in CI (most recently run [50523550208](https://github.com/jepthoniq/LingoKey/actions/runs/50523550208) at commit `6f39be3`, 3/3 jobs green). Static checks and Linux core tests do not prove behavior on a physical device.
+> The Xcode build and hosted tests are verified in CI (most recently run [50531070853](https://github.com/jepthoniq/LingoKey/actions/runs/50531070853) at commit `5e1d025`, 3/3 jobs green). Static checks and Linux core tests do not prove behavior on a physical device.
 
 ## 2. Test inventory
 
@@ -53,7 +53,7 @@ Environment: `/opt/swift-6.4.2/usr/bin/swift`, WSL2 Ubuntu 26.04, x86_64; copied
 
 Timings vary by run (observed 0.665–1.358 s) and are not a performance claim.
 
-### iOS-only tests (`LingoKeyTests/iOS/`, 21 XCTest methods, all verified in CI)
+### iOS-only tests (`LingoKeyTests/iOS/`, 25 XCTest methods, all verified in CI)
 
 | File | Methods | Intended coverage |
 | --- | --- | --- |
@@ -62,8 +62,9 @@ Timings vary by run (observed 0.665–1.358 s) and are not a performance claim.
 | `SystemTranslationEngineTests.swift` | 4 | Engine metadata/capabilities (natural-only, not keyboard-usable), direct `translate` refuses with `.systemSessionRequired`, Simulator reports explicit unavailability / device base availability ready |
 | `NaturalLanguageDetectorTests.swift` | 3 | Empty/whitespace → nil, English detection, Arabic script maps to `ar` |
 | `KeyboardWheelLayoutTests.swift` | 4 | Leading row shows the flag before a non-empty, in-bounds language name; trailing row shows the name before the flag; long names stay inside the row; the selected wheel row lines up with the fixed highlight pill |
+| `TranslationBubbleLayoutTests.swift` | 4 | Short text keeps the minimum bubble width; long text uses the full available width; the width is not stuck after an earlier height measurement at a narrow width; height grows with text length |
 
-Verified total in run [50523550208](https://github.com/jepthoniq/LingoKey/actions/runs/50523550208) (commit `6f39be3`): **108 hosted test cases passed** (87 core + 21 iOS) in 13 suites, 0 failures, with `** TEST SUCCEEDED **`. Earlier verified runs: [50502813061](https://github.com/jepthoniq/LingoKey/actions/runs/50502813061) (`5224b76`, 104 cases), [50500662863](https://github.com/jepthoniq/LingoKey/actions/runs/50500662863) (`f25df82`, 104 cases), and [50363539682](https://github.com/jepthoniq/LingoKey/actions/runs/50363539682) (`63766d2`, 99 cases). Runs `50513920279`, `50516374407`, and `50518651074` failed only on the new wheel alignment test while its scroll-offset timing was being fixed; `f4c55f0` (run `50521611313`) was the first green run with it, and `6f39be3` (run `50523550208`) is the latest green run after removing source comments.
+Verified total in run [50531070853](https://github.com/jepthoniq/LingoKey/actions/runs/50531070853) (commit `5e1d025`): **112 hosted test cases passed** (87 core + 25 iOS) in 14 suites, 0 failures, with `** TEST SUCCEEDED **`. Earlier verified runs: [50502813061](https://github.com/jepthoniq/LingoKey/actions/runs/50502813061) (`5224b76`, 104 cases), [50500662863](https://github.com/jepthoniq/LingoKey/actions/runs/50500662863) (`f25df82`, 104 cases), and [50363539682](https://github.com/jepthoniq/LingoKey/actions/runs/50363539682) (`63766d2`, 99 cases). Runs `50513920279`, `50516374407`, and `50518651074` failed only on the new wheel alignment test while its scroll-offset timing was being fixed; `f4c55f0` (run `50521611313`) was the first green run with it. Run `50523550208` (`6f39be3`) then passed after all source comments were removed, and `5e1d025` (run `50531070853`) is the latest green run with the full-width translation bubble.
 
 Command used by CI (adapt the simulator name locally):
 
@@ -88,7 +89,7 @@ swiftc -frontend -parse -swift-version 5 <file.swift>
 Run over every Swift file under `LingoKey/`, `LingoKeyKeyboard/`, `LingoKeyTests/`, `Shared/`, and `Benchmarks/` (58 files: 57 project files + the benchmark):
 
 ```
-PARSED=58 FAILED=0
+PARSED=61 FAILED=0
 ```
 
 What this proves: no syntax errors. What it does **not** prove: type correctness, availability of Apple-only APIs, protocol conformance, concurrency diagnostics, or linking. It was also run on all iOS-only Swift files.
@@ -113,16 +114,16 @@ python Scripts/validate_project.py
 Actual output (repeated after splitting the picker wheel into its own file and adding the wheel layout tests):
 
 ```
-Wrote LingoKey.xcodeproj\project.pbxproj (59384 bytes)
+Wrote LingoKey.xcodeproj\project.pbxproj (60198 bytes)
 Wrote LingoKey.xcodeproj\xcshareddata\xcschemes\LingoKey.xcscheme (3951 bytes)
-Targets: LingoKey (34 sources, 3 resources), LingoKeyKeyboard (30 sources, 3 resources), LingoKeyTests (15 sources)
-Validated 782 checks on LingoKey.xcodeproj\project.pbxproj and related files.
-Objects: 203 (reachable: 203)
-Sources: app=34 keyboard=30 tests=15; resources: app=3 keyboard=3; embed=1
+Targets: LingoKey (34 sources, 3 resources), LingoKeyKeyboard (30 sources, 3 resources), LingoKeyTests (17 sources)
+Validated 792 checks on LingoKey.xcodeproj\project.pbxproj and related files.
+Objects: 206 (reachable: 206)
+Sources: app=34 keyboard=30 tests=17; resources: app=3 keyboard=3; embed=1
 All structural checks passed.
 ```
 
-The validator actually parses `project.pbxproj` (OpenStep plist) and verifies: every 24-hex reference resolves; all 203 objects reachable from root; every group path resolves to a real file on disk (including asset catalog and icon PNG); target source/resource phases match an independent directory scan; duplicate membership absent; keyboard extension embedded via `PBXCopyFilesBuildPhase` (`dstSubfolderSpec=13`, `RemoveHeadersOnCopy`) with target dependency; test target hosted by app via `TEST_HOST`/`BUNDLE_LOADER` and depends on app; bundle IDs; deployment target 18.0; Swift 5.0; Debug testability; keyboard `APPLICATION_EXTENSION_API_ONLY=YES`, `SKIP_INSTALL=YES`, runpaths; `SystemTranslationEngine`/`Coordinator` excluded from keyboard; Info.plist extension keys and `RequestsOpenAccess`/`IsASCIICapable`; entitlements App Group consistency with `AppStorageLocation`; privacy manifests declarations; shared scheme XML targets/actions; asset catalog JSON and 1024×1024 8-bit RGB PNG header. Plists are parsed with Python `plistlib`; JSON with `json`.
+The validator actually parses `project.pbxproj` (OpenStep plist) and verifies: every 24-hex reference resolves; all 206 objects reachable from root; every group path resolves to a real file on disk (including asset catalog and icon PNG); target source/resource phases match an independent directory scan; duplicate membership absent; keyboard extension embedded via `PBXCopyFilesBuildPhase` (`dstSubfolderSpec=13`, `RemoveHeadersOnCopy`) with target dependency; test target hosted by app via `TEST_HOST`/`BUNDLE_LOADER` and depends on app; bundle IDs; deployment target 18.0; Swift 5.0; Debug testability; keyboard `APPLICATION_EXTENSION_API_ONLY=YES`, `SKIP_INSTALL=YES`, runpaths; `SystemTranslationEngine`/`Coordinator` excluded from keyboard; Info.plist extension keys and `RequestsOpenAccess`/`IsASCIICapable`; entitlements App Group consistency with `AppStorageLocation`; privacy manifests declarations; shared scheme XML targets/actions; asset catalog JSON and 1024×1024 8-bit RGB PNG header. Plists are parsed with Python `plistlib`; JSON with `json`.
 
 ### Docs / workflow checks (temporary helper)
 
@@ -179,4 +180,4 @@ Run these once Xcode builds the project; record actual device/iOS version and re
 
 ## 5. Continuous integration
 
-GitHub Actions is configured in `.github/workflows/ios.yml` and has run successfully on the public repository. It runs three jobs on the `xcode-27` runner: core tests + benchmark, iOS Simulator build + hosted tests, and an unsigned device archive packaged as an IPA artifact. The most recent verified run [50523550208](https://github.com/jepthoniq/LingoKey/actions/runs/50523550208) (commit `6f39be3`) passed all three jobs with 108 hosted test cases (87 core + 21 iOS) in 13 suites, including the full-text bubble, once-only/on-demand clipboard, wheel picker layout tests, day/night appearance, and the ة key beside ك; physical-device verification is still required. See [GITHUB_ACTIONS.md](GITHUB_ACTIONS.md) for run IDs, artifacts, and re-signing notes.
+GitHub Actions is configured in `.github/workflows/ios.yml` and has run successfully on the public repository. It runs three jobs on the `xcode-27` runner: core tests + benchmark, iOS Simulator build + hosted tests, and an unsigned device archive packaged as an IPA artifact. The most recent verified run [50531070853](https://github.com/jepthoniq/LingoKey/actions/runs/50531070853) (commit `5e1d025`) passed all three jobs with 112 hosted test cases (87 core + 25 iOS) in 14 suites, including the full-text bubble, once-only/on-demand clipboard, wheel picker layout tests, day/night appearance, and the ة key beside ك; physical-device verification is still required. See [GITHUB_ACTIONS.md](GITHUB_ACTIONS.md) for run IDs, artifacts, and re-signing notes.

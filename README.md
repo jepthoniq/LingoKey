@@ -11,13 +11,13 @@ The app interface is in Arabic (RTL).
 >
 > | Check | Result |
 > | --- | --- |
-> | GitHub Actions run [50523550208](https://github.com/jepthoniq/LingoKey/actions/runs/50523550208) (commit `6f39be3`) | **All 3 jobs green**: core tests, iOS Simulator build + hosted tests, unsigned IPA; 108 hosted iOS test cases passed (87 core + 21 iOS) in 13 suites, `** TEST SUCCEEDED **` |
+> | GitHub Actions run [50531070853](https://github.com/jepthoniq/LingoKey/actions/runs/50531070853) (commit `5e1d025`) | **All 3 jobs green**: core tests, iOS Simulator build + hosted tests, unsigned IPA; 112 hosted iOS test cases passed (87 core + 25 iOS) in 14 suites, `** TEST SUCCEEDED **` |
 > | Core unit tests (`swift test`, Linux Swift 6.4.2 via WSL) | **87 tests, 0 failures** |
-> | Swift syntax parse of all 60 Swift files (59 project + benchmark; Linux `swiftc -frontend -parse`) | **60 parsed, 0 failures** |
-> | Xcode project structural validator (`Scripts/validate_project.py`) | **782 checks passed** |
+> | Swift syntax parse of all 61 Swift files (60 project + benchmark; Linux `swiftc -frontend -parse`) | **61 parsed, 0 failures** |
+> | Xcode project structural validator (`Scripts/validate_project.py`) | **792 checks passed** |
 > | Unsigned IPA (CI artifact `LingoKey-unsigned-ipa`) | **Archive succeeded**; `Payload/LingoKey.app` + embedded `PlugIns/LingoKeyKeyboard.appex`; **must be re-signed before installing** |
 >
-> **Verified in CI:** Xcode builds/archives the app and keyboard extension (including the full-text scrollable clipboard bubble, the persisted once-only/on-demand clipboard flow, the rewritten wheel picker rows with their layout tests, and the day/night appearance toggle), the 108 iOS unit tests pass on the Simulator, and the unsigned IPA is produced.
+> **Verified in CI:** Xcode builds/archives the app and keyboard extension (including the full-text scrollable clipboard bubble, the persisted once-only/on-demand clipboard flow, the rewritten wheel picker rows with their layout tests, and the day/night appearance toggle), the 112 iOS unit tests pass on the Simulator, and the unsigned IPA is produced.
 >
 > **Still unverified (no physical device or signing identity):** real device installation, signed provisioning, App Groups on device, Apple Translation on a device, keyboard activation/Full Access/clipboard/haptics behavior, the full-text bubble's scrolling/legibility and the once-only/on-demand clipboard flow on a real keyboard, the wheel language picker's look/touch/VoiceOver behavior, Lingva fallback and auto-detect on a real device, UI/accessibility/iPad/landscape review, and on-device performance.
 >
@@ -140,9 +140,9 @@ Local core validation runs from a copy of the repo at an ASCII temp path (`C:\Us
 | --- | --- |
 | `swift test` | Executed **87 tests, 0 failures** |
 | `swift build -c release --product LingoKeyBench` | Build complete |
-| `swiftc -frontend -parse -swift-version 5 <each Swift file>` | 60/60 parsed, 0 failures (syntax only; does not resolve Apple-only imports) |
+| `swiftc -frontend -parse -swift-version 5 <each Swift file>` | 61/61 parsed, 0 failures (syntax only; does not resolve Apple-only imports) |
 | `python Scripts/generate_xcodeproj.py` | Regenerated project + shared scheme (deterministic) |
-| `python Scripts/validate_project.py` | **782 checks passed** (dangling refs, group paths, target membership, embed phase, deps, build settings, plist/entitlement consistency, scheme, privacy manifests, icon) |
+| `python Scripts/validate_project.py` | **792 checks passed** (dangling refs, group paths, target membership, embed phase, deps, build settings, plist/entitlement consistency, scheme, privacy manifests, icon) |
 | GitHub Actions `core` job | `swift test` + release benchmark on the CI runner |
 | GitHub Actions `ios` job | Simulator build + hosted tests (`** TEST SUCCEEDED **`), xcresult artifact |
 | GitHub Actions `unsigned-ipa` job | `** ARCHIVE SUCCEEDED **`, unsigned IPA artifact |
