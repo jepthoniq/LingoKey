@@ -32,6 +32,7 @@ final class SharedPreferencesTests: XCTestCase {
         XCTAssertFalse(settings.historyEnabled)
         XCTAssertFalse(settings.clipboardSuggestionsEnabled)
         XCTAssertTrue(settings.hapticsEnabled)
+        XCTAssertEqual(settings.appearanceMode, .system)
         XCTAssertNil(settings.preferredEngineID)
         XCTAssertFalse(settings.hasCompletedOnboarding)
     }
@@ -46,6 +47,7 @@ final class SharedPreferencesTests: XCTestCase {
             settings.historyEnabled = true
             settings.clipboardSuggestionsEnabled = true
             settings.hapticsEnabled = false
+            settings.appearanceMode = .dark
             settings.preferredEngineID = "apple.translation"
             settings.hasCompletedOnboarding = true
         }
@@ -58,6 +60,7 @@ final class SharedPreferencesTests: XCTestCase {
         XCTAssertTrue(reloaded.historyEnabled)
         XCTAssertTrue(reloaded.clipboardSuggestionsEnabled)
         XCTAssertFalse(reloaded.hapticsEnabled)
+        XCTAssertEqual(reloaded.appearanceMode, .dark)
         XCTAssertEqual(reloaded.preferredEngineID, "apple.translation")
         XCTAssertTrue(reloaded.hasCompletedOnboarding)
     }
@@ -101,7 +104,7 @@ final class SharedPreferencesTests: XCTestCase {
         let allowedSuffixes: Set<String> = [
             "sourceLanguageID", "targetLanguageID", "style", "autoDetectSource",
             "historyEnabled", "clipboardSuggestionsEnabled", "hapticsEnabled",
-            "hasCompletedOnboarding", "preferredEngineID"
+            "appearanceMode", "hasCompletedOnboarding", "preferredEngineID"
         ]
         let writtenKeys = defaults.dictionaryRepresentation().keys.filter { $0.hasPrefix(keyPrefix) }
         XCTAssertFalse(writtenKeys.isEmpty)

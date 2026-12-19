@@ -87,7 +87,16 @@ KEYBOARD_SOURCES = (
     + KEYBOARD_SHARED_IOS
 )
 
-TEST_SOURCES = swift_files("LingoKeyTests/Core") + swift_files("LingoKeyTests/iOS")
+TEST_SOURCES = (
+    swift_files("LingoKeyTests/Core")
+    + swift_files("LingoKeyTests/iOS")
+    # Keyboard-only views compiled into the test bundle so their UIKit layout
+    # can be asserted on the Simulator without depending on the extension.
+    + [
+        "LingoKeyKeyboard/KeyboardTheme.swift",
+        "LingoKeyKeyboard/KeyboardWheelColumnView.swift",
+    ]
+)
 
 APP_RESOURCES = [
     "LingoKey/Assets.xcassets",

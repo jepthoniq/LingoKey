@@ -1,10 +1,18 @@
 import Foundation
 
+/// Appearance chosen for the app interface and the keyboard. `system` follows
+/// the device setting; `light` and `dark` force day or night mode.
+public enum KeyboardAppearanceMode: String, Codable, CaseIterable, Sendable {
+    case system
+    case light
+    case dark
+}
+
 /// Preferences shared by the host app and keyboard extension through the App
 /// Group's UserDefaults suite. The keyboard only reads settings. When the
 /// shared suite is unavailable (or settings were never written), safe defaults
 /// apply: English -> Modern Standard Arabic, history OFF, clipboard
-/// suggestions OFF, haptics ON.
+/// suggestions OFF, haptics ON, appearance follows the system.
 public struct SharedSettings: Codable, Equatable, Sendable {
     public var sourceLanguageID: String
     public var targetLanguageID: String
@@ -13,6 +21,7 @@ public struct SharedSettings: Codable, Equatable, Sendable {
     public var historyEnabled: Bool
     public var clipboardSuggestionsEnabled: Bool
     public var hapticsEnabled: Bool
+    public var appearanceMode: KeyboardAppearanceMode
     public var preferredEngineID: String?
     public var hasCompletedOnboarding: Bool
 
@@ -24,6 +33,7 @@ public struct SharedSettings: Codable, Equatable, Sendable {
         historyEnabled: Bool = false,
         clipboardSuggestionsEnabled: Bool = false,
         hapticsEnabled: Bool = true,
+        appearanceMode: KeyboardAppearanceMode = .system,
         preferredEngineID: String? = nil,
         hasCompletedOnboarding: Bool = false
     ) {
@@ -34,6 +44,7 @@ public struct SharedSettings: Codable, Equatable, Sendable {
         self.historyEnabled = historyEnabled
         self.clipboardSuggestionsEnabled = clipboardSuggestionsEnabled
         self.hapticsEnabled = hapticsEnabled
+        self.appearanceMode = appearanceMode
         self.preferredEngineID = preferredEngineID
         self.hasCompletedOnboarding = hasCompletedOnboarding
     }
@@ -47,6 +58,7 @@ public struct SharedSettings: Codable, Equatable, Sendable {
         self.historyEnabled = try container.decodeIfPresent(Bool.self, forKey: .historyEnabled) ?? false
         self.clipboardSuggestionsEnabled = try container.decodeIfPresent(Bool.self, forKey: .clipboardSuggestionsEnabled) ?? false
         self.hapticsEnabled = try container.decodeIfPresent(Bool.self, forKey: .hapticsEnabled) ?? true
+        self.appearanceMode = try container.decodeIfPresent(KeyboardAppearanceMode.self, forKey: .appearanceMode) ?? .system
         self.preferredEngineID = try container.decodeIfPresent(String.self, forKey: .preferredEngineID)
         self.hasCompletedOnboarding = try container.decodeIfPresent(Bool.self, forKey: .hasCompletedOnboarding) ?? false
     }
@@ -111,6 +123,10 @@ public final class SharedPreferences: @unchecked Sendable {
         settings.clipboardSuggestionsEnabled = bool(forKey: "clipboardSuggestionsEnabled", default: settings.clipboardSuggestionsEnabled)
         settings.hapticsEnabled = bool(forKey: "hapticsEnabled", default: settings.hapticsEnabled)
         settings.hasCompletedOnboarding = bool(forKey: "hasCompletedOnboarding", default: settings.hasCompletedOnboarding)
+        if let raw = defaults.string(forKey: prefix + "appearanceMode"),
+           let mode = KeyboardAppearanceMode(rawValue: raw) {
+            settings.appearanceMode = mode
+        }
         let engine = defaults.string(forKey: prefix + "preferredEngineID")
         settings.preferredEngineID = (engine?.isEmpty ?? true) ? nil : engine
         return settings
@@ -124,6 +140,7 @@ public final class SharedPreferences: @unchecked Sendable {
         defaults.set(settings.historyEnabled, forKey: prefix + "historyEnabled")
         defaults.set(settings.clipboardSuggestionsEnabled, forKey: prefix + "clipboardSuggestionsEnabled")
         defaults.set(settings.hapticsEnabled, forKey: prefix + "hapticsEnabled")
+        defaults.set(settings.appearanceMode.rawValue, forKey: prefix + "appearanceMode")
         defaults.set(settings.hasCompletedOnboarding, forKey: prefix + "hasCompletedOnboarding")
         if let preferred = settings.preferredEngineID, !preferred.isEmpty {
             defaults.set(preferred, forKey: prefix + "preferredEngineID")

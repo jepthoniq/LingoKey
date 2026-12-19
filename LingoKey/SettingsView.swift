@@ -43,12 +43,24 @@ struct SettingsView: View {
             }
 
             Section {
+                Picker("المظهر", selection: appearanceBinding) {
+                    Text("تلقائي (حسب النظام)").tag(KeyboardAppearanceMode.system)
+                    Text("نهاري").tag(KeyboardAppearanceMode.light)
+                    Text("ليلي").tag(KeyboardAppearanceMode.dark)
+                }
+            } header: {
+                Text("المظهر")
+            } footer: {
+                Text("يتبع الوضع التلقائي إعداد الجهاز. يُطبَّق الاختيار على التطبيق ولوحة المفاتيح عند توفر مشاركة الإعدادات بينهما؛ ويمكنك أيضًا تبديل مظهر لوحة المفاتيح مباشرة من زر الشمس/القمر في شريط أدواتها.")
+            }
+
+            Section {
                 Toggle("اقتراح ترجمة النص المنسوخ", isOn: clipboardBinding)
                 Toggle("ردود فعل لمسية", isOn: hapticsBinding)
             } header: {
                 Text("لوحة مفاتيح LingoKey")
             } footer: {
-                Text("اقتراحات الحافظة متوقفة افتراضيًا. عند تفعيلها والسماح بالوصول الكامل، تقرأ لوحة المفاتيح الحافظة فقط عند تفعيلها، لعرض اقتراح صغير «ترجمة النص المنسوخ؟». لا تراقب الحافظة في الخلفية أبدًا، ولا تترجم أو تُدرج دون ضغطك، ولا تسجّل محتوى الحافظة. تنطبق الردود اللمسية على مفاتيح لوحة المفاتيح. الكتابة والترجمة من كتاب العبارات تعملان دون الوصول الكامل.")
+                Text("عند تفعيل اقتراحات الحافظة والسماح بالوصول الكامل، تُترجم آخر نص منسوخ تلقائيًا مرة واحدة فقط لكل عملية نسخ وتُعرض الترجمة في فقاعة للعرض دون إدراج أو نسخ. لا تراقب الحافظة في الخلفية، ولا تسجّل محتواها. مفتاح الترجمة يعيد عرض الفقاعة أو يترجم الحافظة عند الطلب. الكتابة وترجمة كتاب العبارات تعملان دون الوصول الكامل. تنطبق الردود اللمسية على مفاتيح لوحة المفاتيح.")
             }
 
             Section("التعلّم والدعم") {
@@ -121,6 +133,15 @@ struct SettingsView: View {
             get: { model.settings.clipboardSuggestionsEnabled },
             set: { newValue in
                 model.updateSettings { $0.clipboardSuggestionsEnabled = newValue }
+            }
+        )
+    }
+
+    private var appearanceBinding: Binding<KeyboardAppearanceMode> {
+        Binding(
+            get: { model.settings.appearanceMode },
+            set: { newValue in
+                model.updateSettings { $0.appearanceMode = newValue }
             }
         )
     }

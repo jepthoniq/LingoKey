@@ -18,6 +18,7 @@ struct RootView: View {
         }
         .tint(Brand.accent)
         .environment(\.layoutDirection, .rightToLeft)
+        .preferredColorScheme(model.settings.appearanceMode.colorScheme)
         .animation(.easeInOut(duration: 0.25), value: model.settings.hasCompletedOnboarding)
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)) { _ in
             Task { await model.handleMemoryWarning() }

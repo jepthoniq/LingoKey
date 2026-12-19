@@ -13,9 +13,11 @@ The app interface is in Arabic (RTL).
 > | --- | --- |
 > | GitHub Actions run [50502813061](https://github.com/jepthoniq/LingoKey/actions/runs/50502813061) (commit `5224b76`) | **All 3 jobs green**: core tests, iOS Simulator build + hosted tests, unsigned IPA; 104 hosted iOS test cases passed (87 core + 17 iOS), `** TEST SUCCEEDED **` |
 > | Core unit tests (`swift test`, Linux Swift 6.4.2 via WSL) | **87 tests, 0 failures** |
-> | Swift syntax parse of all 58 Swift files (57 project + benchmark; Linux `swiftc -frontend -parse`) | **58 parsed, 0 failures** |
-> | Xcode project structural validator (`Scripts/validate_project.py`) | **763 checks passed** |
+> | Swift syntax parse of all 60 Swift files (59 project + benchmark; Linux `swiftc -frontend -parse`) | **60 parsed, 0 failures** |
+> | Xcode project structural validator (`Scripts/validate_project.py`) | **782 checks passed** |
 > | Unsigned IPA (CI artifact `LingoKey-unsigned-ipa`) | **Archive succeeded**; `Payload/LingoKey.app` + embedded `PlugIns/LingoKeyKeyboard.appex`; **must be re-signed before installing** |
+>
+> **Added after the last run:** the rewritten wheel picker rows and the day/night appearance toggle. They pass local syntax/core/project checks and need their own CI run before being claimed as built.
 >
 > **Verified in CI:** Xcode builds/archives the app and keyboard extension (including the full-text scrollable clipboard bubble and the persisted once-only/on-demand clipboard flow), the 104 iOS unit tests pass on the Simulator, and the unsigned IPA is produced.
 >
@@ -58,7 +60,7 @@ The language catalog (`Shared/Core/Models/TranslationLanguage.swift`) lists 13 l
 - iOS-style long-press alternates on letter keys (accented Latin letters, Arabic hamza/letter variants) with slide-to-select.
 - The Arabic letter page matches the stock iOS structure: 9 letters plus Backspace on the third row, a dedicated diacritics key in the bottom row, and no Shift key.
 - Public `handleInputModeList(from:with:)` globe switching (uses `advanceToNextInputMode()` when no event is available); globe omitted when `needsInputModeSwitchKey == false`.
-- Light/dark theme; adaptive height via an auto-layout constraint updated on width/state changes.
+- Light/dark theme: follows the system by default, with a day/night button in the toolbar (system → light → dark) and an appearance setting in the app. Adaptive height via an auto-layout constraint updated on width/state changes.
 - Translation is async off the main thread through `TranslationManager` (actor) with cancellation, generation tokens, stale-result protection, and explicit errors.
 - Clipboard is read **only** with Full Access: automatically when the keyboard becomes active or when iOS reports a pasteboard change while it is visible, and on demand when you tap the translation key. Each pasteboard change is auto-translated **once** (the handled `changeCount` integer is stored locally, so closing and reopening the keyboard does not repeat automatic translation); after that, tapping the translation key shows the cached bubble or translates the current clipboard on demand. Eligible text is shown in a display-only bubble that wraps the **full translation** (with internal scrolling if it exceeds the available keyboard height) and has a close button; nothing is inserted or copied without the user. Copied text in the current target language is translated back into the current source language (when a concrete source language is selected); with auto-detect source it translates into the selected target. Never monitors the clipboard in the background; never logs clipboard text.
 - Typed translation uses the selected source/target (or auto-detects the source). With Full Access Google is tried first, Lingva is the free network fallback, and the phrasebook handles exact offline phrases; without Full Access only the offline phrasebook is available. When the user taps Translate, a successful result automatically replaces the source text before the cursor (up to the 500-character context limit) with no extra result interface. Typing dismisses/cancels the panel.
@@ -140,9 +142,9 @@ Local core validation runs from a copy of the repo at an ASCII temp path (`C:\Us
 | --- | --- |
 | `swift test` | Executed **87 tests, 0 failures** |
 | `swift build -c release --product LingoKeyBench` | Build complete |
-| `swiftc -frontend -parse -swift-version 5 <each Swift file>` | 58/58 parsed, 0 failures (syntax only; does not resolve Apple-only imports) |
+| `swiftc -frontend -parse -swift-version 5 <each Swift file>` | 60/60 parsed, 0 failures (syntax only; does not resolve Apple-only imports) |
 | `python Scripts/generate_xcodeproj.py` | Regenerated project + shared scheme (deterministic) |
-| `python Scripts/validate_project.py` | **763 checks passed** (dangling refs, group paths, target membership, embed phase, deps, build settings, plist/entitlement consistency, scheme, privacy manifests, icon) |
+| `python Scripts/validate_project.py` | **782 checks passed** (dangling refs, group paths, target membership, embed phase, deps, build settings, plist/entitlement consistency, scheme, privacy manifests, icon) |
 | GitHub Actions `core` job | `swift test` + release benchmark on the CI runner |
 | GitHub Actions `ios` job | Simulator build + hosted tests (`** TEST SUCCEEDED **`), xcresult artifact |
 | GitHub Actions `unsigned-ipa` job | `** ARCHIVE SUCCEEDED **`, unsigned IPA artifact |

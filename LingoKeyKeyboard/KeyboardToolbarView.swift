@@ -5,10 +5,11 @@ protocol KeyboardToolbarViewDelegate: AnyObject {
     func toolbarDidTapTarget()
     func toolbarDidTapSwap()
     func toolbarDidTapTranslate()
+    func toolbarDidTapAppearance()
 }
 
 /// Compact toolbar shown above the keyboard: source/target language pills
-/// (each opening the wheel picker), swap, and Translate.
+/// (each opening the wheel picker), swap, appearance (day/night) and Translate.
 final class KeyboardToolbarView: UIView {
     weak var delegate: KeyboardToolbarViewDelegate?
 
@@ -16,6 +17,7 @@ final class KeyboardToolbarView: UIView {
     private let sourceButton = UIButton(type: .system)
     private let targetButton = UIButton(type: .system)
     private let swapButton = UIButton(type: .system)
+    private let appearanceButton = UIButton(type: .system)
     private let translateButton = UIButton(type: .system)
 
     private var sourceID = "en"
@@ -74,6 +76,33 @@ final class KeyboardToolbarView: UIView {
         translateButton.configuration?.showsActivityIndicator = translating
     }
 
+    /// Updates the day/night button icon and accessibility value.
+    func updateAppearance(_ mode: KeyboardAppearanceMode) {
+        let symbol: String
+        let title: String
+        switch mode {
+        case .system:
+            symbol = "circle.lefthalf.filled"
+            title = "تلقائي حسب النظام"
+        case .light:
+            symbol = "sun.max.fill"
+            title = "نهاري"
+        case .dark:
+            symbol = "moon.fill"
+            title = "ليلي"
+        }
+        appearanceButton.configuration = makeConfiguration(
+            title: nil,
+            systemImage: symbol,
+            background: KeyboardTheme.specialKeyBackground,
+            foreground: KeyboardTheme.keyText,
+            font: UIFont.systemFont(ofSize: 13, weight: .semibold)
+        )
+        appearanceButton.accessibilityLabel = "مظهر لوحة المفاتيح"
+        appearanceButton.accessibilityValue = title
+        appearanceButton.accessibilityHint = "يبدّل بين الوضع التلقائي والنهاري والليلي"
+    }
+
     // MARK: Setup
 
     private func setup() {
@@ -115,7 +144,7 @@ final class KeyboardToolbarView: UIView {
         translateButton.accessibilityLabel = "ترجمة"
         translateButton.accessibilityHint = "يترجم النص قبل المؤشر ويستبدله، أو يترجم نص الحافظة المحدد"
 
-        let buttons = [sourceButton, swapButton, targetButton, translateButton]
+        let buttons = [sourceButton, swapButton, targetButton, appearanceButton, translateButton]
         for button in buttons {
             button.translatesAutoresizingMaskIntoConstraints = false
         }
@@ -128,6 +157,7 @@ final class KeyboardToolbarView: UIView {
             stack.addArrangedSubview(button)
         }
         stack.addArrangedSubview(spacer)
+        stack.addArrangedSubview(appearanceButton)
         stack.addArrangedSubview(translateButton)
 
         for button in buttons {
@@ -138,9 +168,11 @@ final class KeyboardToolbarView: UIView {
         sourceButton.addTarget(self, action: #selector(sourceTapped), for: .touchUpInside)
         targetButton.addTarget(self, action: #selector(targetTapped), for: .touchUpInside)
         swapButton.addTarget(self, action: #selector(swapTapped), for: .touchUpInside)
+        appearanceButton.addTarget(self, action: #selector(appearanceTapped), for: .touchUpInside)
         translateButton.addTarget(self, action: #selector(translateTapped), for: .touchUpInside)
 
         update(sourceID: sourceID, targetID: targetID)
+        updateAppearance(.system)
     }
 
     private func makeConfiguration(
@@ -229,6 +261,10 @@ final class KeyboardToolbarView: UIView {
 
     @objc private func swapTapped() {
         delegate?.toolbarDidTapSwap()
+    }
+
+    @objc private func appearanceTapped() {
+        delegate?.toolbarDidTapAppearance()
     }
 
     @objc private func translateTapped() {

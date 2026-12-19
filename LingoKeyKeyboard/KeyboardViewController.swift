@@ -7,6 +7,17 @@ private enum KeyboardLocalKey {
     static let autoHandledClipboardChangeCount = "lingokey.keyboard.autoHandledClipboardChangeCount"
 }
 
+private extension KeyboardAppearanceMode {
+    /// UIKit style applied to the whole keyboard extension.
+    var userInterfaceStyle: UIUserInterfaceStyle {
+        switch self {
+        case .system: return .unspecified
+        case .light: return .light
+        case .dark: return .dark
+        }
+    }
+}
+
 /// Custom keyboard extension controller.
 ///
 /// Main-thread typing path: key taps only call `UITextDocumentProxy`, toggle
@@ -181,6 +192,12 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
 
     private func reloadSettings() {
         settings = preferences.settings
+        applyAppearance()
+    }
+
+    private func applyAppearance() {
+        view.overrideUserInterfaceStyle = settings.appearanceMode.userInterfaceStyle
+        keyboardView.toolbarView.updateAppearance(settings.appearanceMode)
     }
 
     private func initializeLanguagePairFromSettings() {
@@ -244,6 +261,16 @@ final class KeyboardViewController: UIInputViewController, KeyboardToolbarViewDe
     func toolbarDidTapSwap() {
         guard sourceLanguageID != "auto" else { return }
         applyLanguagePair(sourceID: targetLanguageID, targetID: sourceLanguageID)
+    }
+
+    func toolbarDidTapAppearance() {
+        let modes = KeyboardAppearanceMode.allCases
+        let index = modes.firstIndex(of: settings.appearanceMode) ?? 0
+        let next = modes[(index + 1) % modes.count]
+        settings.appearanceMode = next
+        _ = preferences.update { $0.appearanceMode = next }
+        applyAppearance()
+        playSelectionHaptic()
     }
 
     private func presentLanguagePicker() {

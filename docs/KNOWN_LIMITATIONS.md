@@ -9,7 +9,7 @@ This file is deliberately blunt. It separates what was tested from what was only
 - **Linux core unit tests**: 87 XCTest methods, 0 failures, Swift 6.4.2 on WSL2 Ubuntu 26.04 x86_64 (including Lingva engine, multi-engine fallback, auto-detect source, and the Arabic last-row changes).
 - **Swift syntax parse**: all 58 Swift files (57 project files + benchmark) parsed by Linux `swiftc -frontend -parse -swift-version 5` (syntax only).
 - **Release core benchmarks** built and run on Linux earlier (numbers in [PERFORMANCE.md](PERFORMANCE.md); not rerun for the latest changes).
-- **Xcode project structural validation**: `Scripts/validate_project.py` (763 checks: parse of pbxproj, IDs unique/reachable across 197 objects, group paths resolve to files on disk, target source/resource membership exactly matches the directory scan, embed phase + dependencies, build settings, plist/entitlements consistency, App Group IDs match `AppStorageLocation`, shared scheme XML, Privacy manifests, asset catalog and 1024×1024 RGB PNG icon header).
+- **Xcode project structural validation**: `Scripts/validate_project.py` (782 checks: parse of pbxproj, IDs unique/reachable across 203 objects, group paths resolve to files on disk, target source/resource membership exactly matches the directory scan, embed phase + dependencies, build settings, plist/entitlements consistency, App Group IDs match `AppStorageLocation`, shared scheme XML, Privacy manifests, asset catalog and 1024×1024 RGB PNG icon header).
 - **Icon generation**: original PNG produced by `Scripts/generate_app_icon.py`.
 
 ### Verified in CI, but not on a physical device

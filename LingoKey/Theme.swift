@@ -109,6 +109,17 @@ struct ScreenBackground: View {
     }
 }
 
+extension KeyboardAppearanceMode {
+    /// SwiftUI color scheme for the app interface, or nil to follow the device.
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: return nil
+        case .light: return .light
+        case .dark: return .dark
+        }
+    }
+}
+
 struct QualityBadge: View {
     let quality: TranslationQuality
 

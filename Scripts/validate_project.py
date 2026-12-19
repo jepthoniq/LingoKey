@@ -397,7 +397,13 @@ def main() -> int:
 
     expect_equal(sorted(app_sources), sorted(top_app + shared_core + shared_ios), "app target sources")
     expect_equal(sorted(keyboard_sources), sorted(keyboard_only + shared_core + keyboard_ios), "keyboard target sources")
-    expect_equal(sorted(test_sources), test_swift, "test target sources")
+    # The test bundle also compiles two keyboard-only UIKit files so the wheel
+    # picker layout can be asserted on the Simulator.
+    test_support_sources = [
+        "LingoKeyKeyboard/KeyboardTheme.swift",
+        "LingoKeyKeyboard/KeyboardWheelColumnView.swift",
+    ]
+    expect_equal(sorted(test_sources), sorted(test_swift + test_support_sources), "test target sources")
     expect_equal(
         sorted(app_resources),
         ["LingoKey/Assets.xcassets", "LingoKey/PrivacyInfo.xcprivacy", "Shared/Core/Resources/phrasebook.json"],
