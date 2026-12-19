@@ -11,14 +11,14 @@ This file separates **what was actually executed** (with dates, environment, and
 | Core benchmark | `swift build -c release --product LingoKeyBench` + run binary | Build complete; results in [PERFORMANCE.md](PERFORMANCE.md) | 2026-12-18 |
 | Xcode project structure | `python Scripts/validate_project.py` | **763 checks passed** across 197 reachable objects | 2026-12-19 |
 | Workflow YAML + shell syntax + docs links | Temp Python/PyYAML helper + WSL `bash -n` | **96 checks passed** | 2026-12-19 |
-| App target, keyboard extension target, iOS-only code | GitHub Actions `ios` job: Xcode 27.1 Simulator build (run [50500662863](https://github.com/jepthoniq/LingoKey/actions/runs/50500662863)) | **Build succeeded** | 2026-12-19 |
-| iOS tests (87 core + 17 iOS hosted XCTest methods) | GitHub Actions `ios` job: `xcodebuild test` | **104 test cases passed** (87 core + 17 iOS), `** TEST SUCCEEDED **` (confirmed in xcresult) | 2026-12-19 |
-| Device archive + unsigned IPA | GitHub Actions `unsigned-ipa` job | **`** ARCHIVE SUCCEEDED **`**, artifact uploaded | 2026-12-19 |
+| App target, keyboard extension target, iOS-only code | GitHub Actions `ios` job: Xcode 27.1 Simulator build (run [50502813061](https://github.com/jepthoniq/LingoKey/actions/runs/50502813061)) | **Build succeeded** | 2026-12-19 |
+| iOS tests (87 core + 17 iOS hosted XCTest methods) | GitHub Actions `ios` job: `xcodebuild test` | **104 test cases passed** (87 core + 17 iOS), `** TEST SUCCEEDED **` | 2026-12-19 |
+| Device archive + unsigned IPA | GitHub Actions `unsigned-ipa` job | **`** ARCHIVE SUCCEEDED **`**, artifact uploaded (`LingoKey-unsigned.ipa` with embedded `LingoKeyKeyboard.appex`) | 2026-12-19 |
 | Lingva fallback, auto-detect source, keyboard language picker | GitHub Actions run [50500662863](https://github.com/jepthoniq/LingoKey/actions/runs/50500662863) at commit `f25df82` + local validators | **CI build/tests passed** (104 hosted cases); picker/Lingva/auto-detect still **unverified on a physical device** | 2026-12-19 |
-| Current changes: full-text clipboard bubble (internal scroll, no ellipsis) + automatic clipboard translation once per pasteboard change with on-demand translation key | Linux core tests + Swift syntax parse + project validator above | Local checks passed; **next CI run / physical device pending** | 2026-12-19 |
+| Full-text clipboard bubble (internal scroll, no ellipsis) + automatic clipboard translation once per pasteboard change with on-demand translation key | GitHub Actions run [50502813061](https://github.com/jepthoniq/LingoKey/actions/runs/50502813061) at commit `5224b76` + local checks | **CI build/tests passed** (104 hosted cases); **physical-device scroll/clipboard behavior pending** | 2026-12-19 |
 | Physical-device install/signing, Apple Translation on device, keyboard activation on device, UI/accessibility/iPad/landscape review, on-device performance | No device or signing identity available | **NOT VERIFIED** | — |
 
-> The Xcode build and hosted tests are verified in CI (most recently run [50500662863](https://github.com/jepthoniq/LingoKey/actions/runs/50500662863) at commit `f25df82`, 3/3 jobs green). Static checks and Linux core tests do not prove behavior on a physical device.
+> The Xcode build and hosted tests are verified in CI (most recently run [50502813061](https://github.com/jepthoniq/LingoKey/actions/runs/50502813061) at commit `5224b76`, 3/3 jobs green). Static checks and Linux core tests do not prove behavior on a physical device.
 
 ## 2. Test inventory
 
@@ -61,7 +61,7 @@ Timings vary by run (observed 0.665–1.358 s) and are not a performance claim.
 | `SystemTranslationEngineTests.swift` | 4 | Engine metadata/capabilities (natural-only, not keyboard-usable), direct `translate` refuses with `.systemSessionRequired`, Simulator reports explicit unavailability / device base availability ready |
 | `NaturalLanguageDetectorTests.swift` | 3 | Empty/whitespace → nil, English detection, Arabic script maps to `ar` |
 
-Verified total in run [50500662863](https://github.com/jepthoniq/LingoKey/actions/runs/50500662863) (commit `f25df82`): **104 hosted test cases passed** (87 core + 17 iOS), 0 failures, confirmed in the uploaded `LingoKeyTests-xcresult` artifact. The previous run [50363539682](https://github.com/jepthoniq/LingoKey/actions/runs/50363539682) (commit `63766d2`) had 99 cases (82 core + 17 iOS) before the Lingva/fallback/auto-detect tests were added.
+Verified total in run [50502813061](https://github.com/jepthoniq/LingoKey/actions/runs/50502813061) (commit `5224b76`): **104 hosted test cases passed** (87 core + 17 iOS), 0 failures, with `** TEST SUCCEEDED **` and all 12 suites passing. The previous run [50500662863](https://github.com/jepthoniq/LingoKey/actions/runs/50500662863) (commit `f25df82`) also passed 104 cases, and [50363539682](https://github.com/jepthoniq/LingoKey/actions/runs/50363539682) (commit `63766d2`) had 99 cases (82 core + 17 iOS) before the Lingva/fallback/auto-detect tests were added.
 
 Command used by CI (adapt the simulator name locally):
 
@@ -177,4 +177,4 @@ Run these once Xcode builds the project; record actual device/iOS version and re
 
 ## 5. Continuous integration
 
-GitHub Actions is configured in `.github/workflows/ios.yml` and has run successfully on the public repository. It runs three jobs on the `xcode-27` runner: core tests + benchmark, iOS Simulator build + hosted tests, and an unsigned device archive packaged as an IPA artifact. The most recent verified run [50500662863](https://github.com/jepthoniq/LingoKey/actions/runs/50500662863) (commit `f25df82`) passed all three jobs with 104 hosted test cases (87 core + 17 iOS); the current full-text bubble and once-only/on-demand clipboard changes have local checks and await their CI run plus physical-device verification. See [GITHUB_ACTIONS.md](GITHUB_ACTIONS.md) for run IDs, artifacts, and re-signing notes.
+GitHub Actions is configured in `.github/workflows/ios.yml` and has run successfully on the public repository. It runs three jobs on the `xcode-27` runner: core tests + benchmark, iOS Simulator build + hosted tests, and an unsigned device archive packaged as an IPA artifact. The most recent verified run [50502813061](https://github.com/jepthoniq/LingoKey/actions/runs/50502813061) (commit `5224b76`) passed all three jobs with 104 hosted test cases (87 core + 17 iOS), including the full-text bubble and once-only/on-demand clipboard changes; physical-device verification is still required. See [GITHUB_ACTIONS.md](GITHUB_ACTIONS.md) for run IDs, artifacts, and re-signing notes.

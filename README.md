@@ -11,16 +11,15 @@ The app interface is in Arabic (RTL).
 >
 > | Check | Result |
 > | --- | --- |
-> | GitHub Actions run [50500662863](https://github.com/jepthoniq/LingoKey/actions/runs/50500662863) (commit `f25df82`) | **All 3 jobs green**: core tests, iOS Simulator build + hosted tests, unsigned IPA; 104 hosted iOS test cases passed (87 core + 17 iOS), `** TEST SUCCEEDED **` |
+> | GitHub Actions run [50502813061](https://github.com/jepthoniq/LingoKey/actions/runs/50502813061) (commit `5224b76`) | **All 3 jobs green**: core tests, iOS Simulator build + hosted tests, unsigned IPA; 104 hosted iOS test cases passed (87 core + 17 iOS), `** TEST SUCCEEDED **` |
 > | Core unit tests (`swift test`, Linux Swift 6.4.2 via WSL) | **87 tests, 0 failures** |
 > | Swift syntax parse of all 58 Swift files (57 project + benchmark; Linux `swiftc -frontend -parse`) | **58 parsed, 0 failures** |
 > | Xcode project structural validator (`Scripts/validate_project.py`) | **763 checks passed** |
 > | Unsigned IPA (CI artifact `LingoKey-unsigned-ipa`) | **Archive succeeded**; `Payload/LingoKey.app` + embedded `PlugIns/LingoKeyKeyboard.appex`; **must be re-signed before installing** |
-> | Current changes (full-text clipboard bubble with internal scrolling; automatic clipboard translation once per pasteboard change, on-demand translation key) | Linux core tests + Swift parse + validators | Local checks passed; **next CI run / physical device pending** |
 >
-> **Verified in CI:** Xcode builds/archives the app and keyboard extension, the iOS unit tests pass on the Simulator, and the unsigned IPA is produced.
+> **Verified in CI:** Xcode builds/archives the app and keyboard extension (including the full-text scrollable clipboard bubble and the persisted once-only/on-demand clipboard flow), the 104 iOS unit tests pass on the Simulator, and the unsigned IPA is produced.
 >
-> **Still unverified (no physical device or signing identity):** real device installation, signed provisioning, App Groups on device, Apple Translation on a device, keyboard activation/Full Access/clipboard/haptics behavior, the full-text bubble scroll behavior and once-only/on-demand clipboard flow, the wheel language picker's look/touch/VoiceOver behavior, Lingva fallback and auto-detect on a real device, UI/accessibility/iPad/landscape review, and on-device performance.
+> **Still unverified (no physical device or signing identity):** real device installation, signed provisioning, App Groups on device, Apple Translation on a device, keyboard activation/Full Access/clipboard/haptics behavior, the full-text bubble's scrolling/legibility and the once-only/on-demand clipboard flow on a real keyboard, the wheel language picker's look/touch/VoiceOver behavior, Lingva fallback and auto-detect on a real device, UI/accessibility/iPad/landscape review, and on-device performance.
 >
 > The Arabic UI localization was validated on Linux (parse + core tests) and built/tested successfully in CI (run 50288025474).
 

@@ -5,7 +5,7 @@ This file is deliberately blunt. It separates what was tested from what was only
 ## 1. Verification status (2026-12-19)
 
 ### Actually run and passed
-- **GitHub Actions CI** on the public repo (https://github.com/jepthoniq/LingoKey): all three jobs green in the last verified run [50500662863](https://github.com/jepthoniq/LingoKey/actions/runs/50500662863) at commit `f25df82` (core tests, iOS Simulator build + hosted tests, unsigned IPA), with 104 hosted test cases passing (87 core + 17 iOS). The later full-text bubble and once-only/on-demand clipboard changes have local checks only until their own CI run completes.
+- **GitHub Actions CI** on the public repo (https://github.com/jepthoniq/LingoKey): all three jobs green in the last verified run [50502813061](https://github.com/jepthoniq/LingoKey/actions/runs/50502813061) at commit `5224b76` (core tests, iOS Simulator build + hosted tests, unsigned IPA), with 104 hosted test cases passing (87 core + 17 iOS), including the full-text bubble and once-only/on-demand clipboard changes. Physical-device behavior remains unverified.
 - **Linux core unit tests**: 87 XCTest methods, 0 failures, Swift 6.4.2 on WSL2 Ubuntu 26.04 x86_64 (including Lingva engine, multi-engine fallback, auto-detect source, and the Arabic last-row changes).
 - **Swift syntax parse**: all 58 Swift files (57 project files + benchmark) parsed by Linux `swiftc -frontend -parse -swift-version 5` (syntax only).
 - **Release core benchmarks** built and run on Linux earlier (numbers in [PERFORMANCE.md](PERFORMANCE.md); not rerun for the latest changes).
@@ -13,7 +13,7 @@ This file is deliberately blunt. It separates what was tested from what was only
 - **Icon generation**: original PNG produced by `Scripts/generate_app_icon.py`.
 
 ### Verified in CI, but not on a physical device
-- The iOS app, keyboard extension, and iOS test bundle compiled under Xcode 27.1 at commit `f25df82` and the hosted tests passed on the iOS 27.1 Simulator (104 cases, 0 failures). The current bubble/clipboard changes still need their first Xcode compile/test run in CI.
+- The iOS app, keyboard extension, and iOS test bundle compiled under Xcode 27.1 at commit `5224b76` and the hosted tests passed on the iOS 27.1 Simulator (104 cases, 0 failures), including the scrollable full-text bubble and persisted once-only/on-demand clipboard logic.
 - The device archive succeeds without signing and produces `Payload/LingoKey.app` with the embedded keyboard extension.
 - **Not yet verified:** installing on a real device (the IPA is unsigned and must be re-signed), App Group provisioning on device, Apple Translation on a real device, keyboard activation/Full Access/clipboard/haptics behavior, the full-text bubble's internal scrolling/legibility and the once-only automatic clipboard + on-demand translation key flow on a real keyboard, the wheel language picker's visual layout/scroll/touch/VoiceOver behavior, Lingva fallback/auto-detect on a real device, VoiceOver/Dynamic Type, iPad and landscape layout, and on-device performance. The Arabic UI and picker have not been visually reviewed on a device or Simulator screenshot yet.
 

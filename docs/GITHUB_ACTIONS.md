@@ -29,6 +29,7 @@ Notes:
 
 | Run | Commit | Result |
 | --- | --- | --- |
+| [50502813061](https://github.com/jepthoniq/LingoKey/actions/runs/50502813061) | `5224b76` | 3/3 jobs green; full-text clipboard bubble (scrollable, no ellipsis) + automatic clipboard translation once per pasteboard change with persisted handled `changeCount` and on-demand translation key; 104 hosted test cases passed (87 core + 17 iOS); `LingoKey-unsigned-ipa` artifact uploaded (`LingoKey-unsigned.ipa` with embedded `LingoKeyKeyboard.appex`) |
 | [50500662863](https://github.com/jepthoniq/LingoKey/actions/runs/50500662863) | `f25df82` | 3/3 jobs green; Lingva fallback, auto-detect source, keyboard-height wheel language picker; 104 hosted test cases passed (87 core + 17 iOS, confirmed in xcresult); artifact uploaded |
 | [50363539682](https://github.com/jepthoniq/LingoKey/actions/runs/50363539682) | `63766d2` | 3/3 jobs green; Arabic last-row order + long-press alternates + two-column language picker base; 99 hosted test cases passed (82 core + 17 iOS); artifact uploaded |
 | [50330890633](https://github.com/jepthoniq/LingoKey/actions/runs/50330890633) | `31b7312` | 3/3 jobs green; Google 429 retry + compact toolbar follow-up |

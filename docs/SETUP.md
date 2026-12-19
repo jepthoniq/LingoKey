@@ -53,7 +53,7 @@ The generator scans: `LingoKey/`, `LingoKeyKeyboard/`, `LingoKeyTests/Core/`, `L
 ### Simulator expectations
 
 - `SystemTranslationEngine` deliberately returns `.unavailable("إطار الترجمة من Apple لا يعمل في محاكي iOS…")` when built for the Simulator (`#if targetEnvironment(simulator)`). This is an honest capability report, not a bug.
-- The offline phrasebook, SwiftUI screens, and library work in a Simulator: the iOS Simulator build and the hosted tests pass in CI (104 cases passed in run [50500662863](https://github.com/jepthoniq/LingoKey/actions/runs/50500662863) at commit `f25df82`; 87 core + 17 iOS). The app and keyboard extension targets declare `TARGETED_DEVICE_FAMILY = "1,2"` (iPhone + iPad); iPad and landscape behavior is still unverified. The latest full-text bubble and once-only/on-demand clipboard changes await their own CI run and device verification.
+- The offline phrasebook, SwiftUI screens, and library work in a Simulator: the iOS Simulator build and the hosted tests pass in CI (104 cases passed in run [50502813061](https://github.com/jepthoniq/LingoKey/actions/runs/50502813061) at commit `5224b76`; 87 core + 17 iOS). The app and keyboard extension targets declare `TARGETED_DEVICE_FAMILY = "1,2"` (iPhone + iPad); iPad and landscape behavior is still unverified. The full-text bubble and once-only/on-demand clipboard changes compiled and passed CI tests; their on-device behavior still needs physical verification.
 
 The app interface is Arabic (RTL). Translated content keeps its own direction (for example English results stay LTR).
 
